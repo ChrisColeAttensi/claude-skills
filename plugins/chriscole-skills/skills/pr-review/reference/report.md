@@ -81,7 +81,7 @@ Only you can make these calls.
 
 Pre-existing, and this change works without them. None of it blocks the merge.
 
-- **`path:line`** — <what happens, plain words> — <who sees it, and when>
+- **<k>. `path:line`** — <what happens, plain words> — <who sees it, and when>
   ↳ *present since* <before this branch | commit>
 
 ---
@@ -97,7 +97,7 @@ Rules for the shape:
 - **Findings are H3 and numbered**, so `#2` is a thing a person can say in a reply.
 - **No tables anywhere in the report.** Most of this is read in a terminal, where a markdown table wraps into rubble at the first long sentence. Labelled bullets say the same thing and survive any width.
 - **The labelled bullets are the finding**, exactly as the template shows: `What happens`, `Why`, `Repro`, `Fix` always; `Repro` is the skeptic's line, copied. `Decided` only when step 6c chose among real alternatives; `PR says` only when the PR declared the behaviour. No other labels, nothing outside the bullets.
-- **Decided for you and Needs your decision are numbered with the findings**, continuing the count, so "overrule 4" is a thing a person can say.
+- **Decided for you, Needs your decision and Worth its own PR are numbered with the findings**, continuing the count, so "overrule 4" or "fold 7" is a thing a person can say.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".
 - **`---` between sections only**, never between findings.
 - **The emoji vocabulary is closed**: the template's, 🛑 and ❌ as the rules above use them, plus 🔁 and 🔧 after the fix loop and ⚠️ on a `↳` line flagging an unproved fix. One per heading, none in a finding's sentences.

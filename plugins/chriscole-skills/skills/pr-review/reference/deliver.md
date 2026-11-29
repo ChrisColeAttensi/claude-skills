@@ -34,7 +34,7 @@ Recommend one in a sentence, with the reason. Then ask, in one question:
 - **post the comment**;
 - or fix once and post a short note at **Closing**.
 
-On fix, the **Worth its own PR** list is asked in loop.md L8's question. On comment, ask about it separately, and name the tracker if the repo has one.
+On fix, the **Worth its own PR** list is asked in loop.md L8's question. On comment, ask about it separately, and name the tracker if the repo has one. Either way, take the answer by number — "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A fold given up front, alongside the fix choice, counts: those items join the fix batch from the start.
 
 Fixes are always committed locally — editing and running checks is reversible on any branch, so where they land is never a reason not to do the work.
 
