@@ -63,7 +63,7 @@ The author is reading this at the end of their day, on a phone, on a change they
 
 Ruled fine as it is. Reply with the number to overrule one.
 
-- **<k>. `path:line`** — <the decision, in plain words>
+- **<k>. <title, a few words>** · `path:line` — <the decision, in plain words>
   ↳ *basis:* <the evidence, short> · *instead of* <the rejected option>
 
 ---
@@ -72,7 +72,7 @@ Ruled fine as it is. Reply with the number to overrule one.
 
 Only you can make these calls.
 
-- **<k>. `path:line`** — <the question, with its options, in plain words>
+- **<k>. <title, a few words>** · `path:line` — <the question, with its options, in plain words>
   ↳ *because* <irreversible | security | no evidence either way | the profile says ask>
 
 ---
@@ -81,7 +81,7 @@ Only you can make these calls.
 
 Pre-existing, and this change works without them. None of it blocks the merge.
 
-- **<k>. `path:line`** — <what happens, plain words> — <who sees it, and when>
+- **<k>. <title, a few words>** · `path:line` — <what happens, plain words> — <who sees it, and when>
   ↳ *present since* <before this branch | commit>
 
 ---
