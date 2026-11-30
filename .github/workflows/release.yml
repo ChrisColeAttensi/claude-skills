@@ -3,6 +3,11 @@ name: Release
 # Every push to main: bump the version from the conventional commits since the
 # last release, commit it, tag it, and publish a GitHub release. The release
 # commit is pushed with GITHUB_TOKEN, so it does not trigger this workflow again.
+#
+# main requires the `conventional-commits` check, and a personal repo can't let
+# the Actions bot bypass that. So the release commit goes to a temporary branch
+# first, gets a passing `conventional-commits` status (it is one), and only then
+# is pushed to main.
 on:
   push:
     branches: [main]
@@ -14,6 +19,7 @@ concurrency:
 
 permissions:
   contents: write
+  statuses: write
 
 jobs:
   release:
@@ -36,6 +42,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .claude-plugin/marketplace.json plugins/chriscole-skills/.claude-plugin/plugin.json
           git commit -m "chore(release): $VERSION"
+          SHA=$(git rev-parse HEAD)
+          TMP="release-bot/v$VERSION"
+          trap 'git push -q origin --delete "$TMP" || true' EXIT
+          git push origin "HEAD:refs/heads/$TMP"
+          python3 scripts/release.py lint "$SHA~1" "$SHA"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=success \
+            -f context=conventional-commits -f description="Release commit"
           git tag "v$VERSION"
           git push --atomic origin HEAD:main "v$VERSION"
           gh release create "v$VERSION" --title "v$VERSION" --notes-file .release-notes.md
