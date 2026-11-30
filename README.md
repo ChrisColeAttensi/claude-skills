@@ -28,12 +28,25 @@ skills go inside this plugin rather than beside it: adding one needs no new inst
 |---|---|
 | `plugins/chriscole-skills/skills/pr-review/` | The `pr-review` skill. Its fix loop lives in `reference/loop.md`: fix test-first in subagents, prove each fix, re-review, then verify the whole PR before calling it green — one round on "fix", or until green with `/pr-review loop`. |
 | `plugins/chriscole-skills/agents/` | `pr-review-finder`, `pr-review-verifier`, `pr-review-live-checker`, `pr-review-decider` and `pr-review-fixer` — the subagents pr-review spawns. They move with the skill; the skill is broken without them. |
+| `scripts/release.py` | The conventional-commit check and the release bump, run by the two workflows in `.github/workflows/`. |
 | `scripts/review-stats.py` | Cost and latency of one `/pr-review` run, read back from its session transcript. Per-agent turns, tokens and minutes. |
 
 ## Editing a skill
 
-Edit here, bump `version` in **both** `plugin.json` and the marketplace entry (they must agree, and
-without a bump nobody sees the change), commit, push. On each machine,
+Edit here and open a PR. Don't bump `version` by hand: releases are automatic.
+
+- **Commits must be [Conventional Commits](https://www.conventionalcommits.org/)**
+  (`feat(pr-review): …`, `fix: …`). The `conventional-commits` check fails a PR with any commit or
+  PR title that isn't one, and `main` requires that check to pass.
+- **Every push to `main` releases** (`.github/workflows/release.yml`, `scripts/release.py`). The bump
+  comes from the commits since the last `v*` tag: breaking (`feat!:` or a `BREAKING CHANGE:` footer)
+  is major, `feat` is minor, `fix`/`perf`/`refactor`/`revert` are patch, and any other type that
+  touches `plugins/` is patch too, since an unbumped change never reaches an install. `docs`/`ci`/
+  `chore` outside `plugins/` release nothing. The workflow writes the version into both manifests,
+  commits `chore(release): X.Y.Z`, tags `vX.Y.Z` and publishes a GitHub release.
+- Preview the next release locally: `scripts/release.py release --dry-run`.
+
+Machines with auto-update pick it up on the next start; otherwise
 `claude plugin update chriscole-skills@chriscole`.
 
 Do **not** also keep a copy in `~/.claude/skills/` — two definitions of the same skill name
@@ -42,7 +55,7 @@ collide. If a machine has an old hand-installed copy, delete it after installing
 ## Adding a skill
 
 Drop it in `plugins/chriscole-skills/skills/<name>/SKILL.md`, agents in
-`plugins/chriscole-skills/agents/`, bump the version in both manifests, push.
+`plugins/chriscole-skills/agents/`, and open a PR with a `feat:` commit.
 
 A separate plugin is only worth it for something you'd want to install or disable on its own; it
 gets its own namespace prefix and its own entry in `.claude-plugin/marketplace.json`.
