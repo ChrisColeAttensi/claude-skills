@@ -428,8 +428,9 @@ this order:
    or keep it.
 3. **After fix once, with anything still open** — fix until green, which runs from L2 with the
    ledger kept and the cap at 4 counting the round already run.
-4. **Worth its own PR** items — fold any into this branch (they join the ledger as `open` and the
-   loop runs from L2), or leave them for their own work; name the tracker if the repo has one.
+4. **Worth its own PR** items — fold any into this branch, answered by number as
+   [deliver.md](./deliver.md) takes it (they join the ledger as `open` and the loop runs from L2), or
+   leave them for their own work; name the tracker if the repo has one.
 
 An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision is handled like 1,
 and logged as [deliver.md](./deliver.md) says.
