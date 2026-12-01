@@ -1,7 +1,7 @@
 {
   "name": "chriscole-skills",
   "description": "Chris Cole's personal skills. Currently: pr-review (with its fix loop) plus the subagents it spawns, and status-update (what you shipped since the last run or a date, ranked for a non-technical update, with release and gate per item).",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "author": {
     "name": "Chris Cole"
   }
