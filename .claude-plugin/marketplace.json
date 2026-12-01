@@ -11,14 +11,14 @@
   "plugins": [
     {
       "name": "chriscole-skills",
-      "description": "Personal skills: pr-review (machine facts first, then the repo's own rules and a per-repo review profile, then one risk-first reading of the diff, then a skeptic per finding, then a decider per open question so the user is asked only what truly needs them), then a fix loop (fix test-first, prove, re-review, verify — once, or until green with /pr-review loop).",
+      "description": "Personal skills: pr-review (machine facts first, then the repo's own rules and a per-repo review profile, then one risk-first reading of the diff, then a skeptic per finding, then a decider per open question so the user is asked only what truly needs them), then a fix loop (fix test-first, prove, re-review, verify — once, or until green with /pr-review loop); status-update (what you shipped since the last run or a date, ranked by impact, with release and flag/claim gates).",
       "version": "1.17.0",
       "author": {
         "name": "Chris Cole"
       },
       "source": "./plugins/chriscole-skills",
       "category": "engineering",
-      "keywords": ["code-review", "pr", "review"]
+      "keywords": ["code-review", "pr", "review", "status-update"]
     }
   ]
 }
