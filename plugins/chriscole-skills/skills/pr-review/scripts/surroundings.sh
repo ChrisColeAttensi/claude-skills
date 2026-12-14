@@ -8,8 +8,7 @@
 set -uo pipefail
 
 fp=${1:?usage: surroundings.sh <fixed-point> [search-root]}
-root=${2:-}
-[ -z "$root" ] && root=.
+root=${2:-.}
 # git grep: tracked files only, so node_modules and build output never match. Docs and styles are not callers.
 skip=(':!*.md' ':!*.css' ':!*.scss' ':!*.lock' ':!*.snap')
 
