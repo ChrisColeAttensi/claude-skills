@@ -19,12 +19,14 @@ if [ "${1:-}" != "--" ]; then to=$1; shift; fi
 loop=$(git rev-list "$start".."$rev" | tr '\n' ' ')
 
 git diff -U0 "$rev" ${to:+"$to"} -- "$@" | awk '
-  /^--- a\// { file = substr($0, 7); next }
-  /^--- /    { file = ""; next }
+  function flush() { if (args != "") print file, args; args = "" }
+  /^--- a\// { flush(); file = substr($0, 7); next }
+  /^--- /    { flush(); file = ""; next }
   /^@@/ && file != "" {
     split($2, a, ","); line = substr(a[1], 2); count = (2 in a) ? a[2] : 1
-    if (count > 0) print file, line, count
-  }' | while read -r file line count; do
-  git blame -s -l "$fp".."$rev" -L "$line",+"$count" -- "$file" 2>/dev/null \
+    if (count > 0) args = args " -L" line ",+" count
+  }
+  END { flush() }' | while read -r file args; do
+  git blame -s -l "$fp".."$rev" $args -- "$file" 2>/dev/null \
     | awk -v loop="$loop" -v f="$file" 'substr($0,1,1) != "^" && index(loop, substr($0,1,40)) == 0 { print f ": " $0 }'
 done

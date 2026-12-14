@@ -32,11 +32,10 @@ case "$mode" in
   in)
     patch=${1:?patch path}
     if [ ! -s "$patch" ]; then echo "hold: $patch is empty, nothing to apply"; exit 0; fi
-    git apply "$patch"
-    files=$(git apply --numstat "$patch" | cut -f3)
-    git apply -R --check "$patch" 2>/dev/null \
-      && echo "hold: re-applied $patch" \
+    git apply "$patch" \
       || { echo "hold: FAILED — $patch did not re-apply cleanly; stop, see failure-modes" >&2; exit 1; }
+    files=$(git apply --numstat "$patch" | cut -f3)
+    echo "hold: re-applied $patch"
     printf '  %s\n' $files ;;
   *) echo "hold: unknown mode $mode" >&2; exit 2 ;;
 esac

@@ -8,12 +8,12 @@
 set -uo pipefail
 
 fp=${1:?usage: surroundings.sh <fixed-point> [search-root]}
-root=${2:-}
-[ -z "$root" ] && root=.
+root=${2:-.}
 # git grep: tracked files only, so node_modules and build output never match. Docs and styles are not callers.
 skip=(':!*.md' ':!*.css' ':!*.scss' ':!*.lock' ':!*.snap')
 
 changed=$(git diff --name-only "$fp"...HEAD)
+patch=$(git diff -U0 "$fp"...HEAD)
 n=$(printf '%s\n' "$changed" | grep -c . || true)
 
 # At most six per line; a seventh hit means the list was cut.
@@ -28,7 +28,7 @@ printf '%s\n' "$changed" | while read -r f; do
   echo
 done
 
-names=$(git diff "$fp"...HEAD | grep '^+' \
+names=$(printf '%s\n' "$patch" | grep '^+' \
   | grep -oE 'export (default )?(async )?(function|const|let|class|type|interface|enum) [A-Za-z_][A-Za-z0-9_]*' \
   | awk '{print $NF}' | sort -u)
 echo
@@ -57,7 +57,7 @@ fi
 
 echo
 echo "## Decisions in the code — added comments that state a choice"
-git diff -U0 "$fp"...HEAD | awk '
+printf '%s\n' "$patch" | awk '
   /^\+\+\+ / { file = substr($0, 7) }
   /^\+[^+]/ && tolower($0) ~ /(\/\/|#|--|\/?\*|<!--).*(deliberate|on purpose|intentional|by design|never|always|instead of|rather than|stays|keeps|must not|so that|so we|we accept|as entered|on the assumption|by choice|we want|we chose)/ \
     { print file ": " substr($0, 2) }' | head -150
