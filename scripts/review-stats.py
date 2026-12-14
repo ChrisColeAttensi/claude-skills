@@ -10,6 +10,8 @@ the square of it, and its latency grows linearly.
 """
 import json, sys, glob, os, datetime
 
+FIELDS = dict(out='output_tokens', cw='cache_creation_input_tokens', cr='cache_read_input_tokens')
+
 def load(path):
     for line in open(path):
         try:
@@ -18,10 +20,9 @@ def load(path):
             continue
 
 def usage(path):
-    tot = dict(out=0, cw=0, cr=0)
+    tot = dict.fromkeys(FIELDS, 0)
     turns = 0
     first = last = None
-    keys = dict(out='output_tokens', cw='cache_creation_input_tokens', cr='cache_read_input_tokens')
     for d in load(path):
         ts = d.get('timestamp')
         if ts:
@@ -30,7 +31,7 @@ def usage(path):
         u = (d.get('message') or {}).get('usage')
         if u:
             turns += 1
-            for k, src in keys.items():
+            for k, src in FIELDS.items():
                 tot[k] += u.get(src, 0) or 0
     return turns, tot, first, last
 
@@ -59,7 +60,7 @@ def main():
         rows.append((meta['agentType'].split(':')[-1], t, u, mins(a, b)))
 
     print(f'{"agent":<22}{"turns":>6}{"out":>9}{"cache wr":>10}{"cache rd":>11}{"mins":>7}')
-    agg = dict(out=0, cw=0, cr=0)
+    agg = dict.fromkeys(FIELDS, 0)
     for name, t, u, m in rows:
         print(f'{name:<22}{t:>6}{u["out"]:>9}{u["cw"]:>10}{u["cr"]:>11}{m:>7.1f}')
     for _, _, u, _ in rows[1:]:
