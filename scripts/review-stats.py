@@ -50,7 +50,8 @@ def main():
     print(f'session: {sess}')
 
     turns, tot, first, last = usage(sess)
-    rows = [('main session', turns, tot, mins(first, last))]
+    wall = mins(first, last)
+    rows = [('main session', turns, tot, wall)]
 
     for f in sorted(glob.glob(root + '/subagents/*.jsonl')):
         meta = json.load(open(f.replace('.jsonl', '.meta.json')))
@@ -61,11 +62,11 @@ def main():
     agg = dict(out=0, cw=0, cr=0)
     for name, t, u, m in rows:
         print(f'{name:<22}{t:>6}{u["out"]:>9}{u["cw"]:>10}{u["cr"]:>11}{m:>7.1f}')
-        if name != 'main session':
-            for k in agg:
-                agg[k] += u[k]
+    for _, _, u, _ in rows[1:]:
+        for k in agg:
+            agg[k] += u[k]
     print(f'{"agents total":<22}{"":>6}{agg["out"]:>9}{agg["cw"]:>10}{agg["cr"]:>11}')
-    print(f'\nwall clock (whole session): {mins(first, last):.1f} min')
+    print(f'\nwall clock (whole session): {wall:.1f} min')
     print('critical path is the slowest single agent, not the sum.')
 
 main()
