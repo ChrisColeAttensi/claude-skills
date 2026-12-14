@@ -41,8 +41,8 @@ fi
 
 git fetch -q --tags origin 2>/dev/null || echo "warning: git fetch failed, tags may be stale" >&2
 
-base=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
-repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+repo_info=$(gh repo view --json defaultBranchRef,nameWithOwner --jq '.defaultBranchRef.name + " " + .nameWithOwner')
+read -r base repo <<< "$repo_info"
 me_name=$(git config user.name || true)
 me_email=$(git config user.email || true)
 latest_tag=$(git tag --sort=-creatordate | head -1)
