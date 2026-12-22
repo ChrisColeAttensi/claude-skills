@@ -20,21 +20,23 @@ says how to check it cheaply; the rule itself stays where it lives.
 ## 1. Find the profile
 
 Work from the repo root, since the paths below and in every later step start there:
-`cd "$(git rev-parse --show-toplevel)"`. Run `git fetch origin`, then the lookup in pr-review's step 0. When it
-prints nothing, look for the same paths on the default branch:
-`git ls-tree --name-only origin/<default branch> -- <the lookup's paths>`. It prints them in tree order; the first
-in the lookup's order counts.
+`cd "$(git rev-parse --show-toplevel)"`. `<default branch>` is what
+`gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` prints, and `<skill dir>` is the base directory
+this skill was loaded from.
 
-**A profile exists** → this is an update. First run
-`git log --oneline HEAD..origin/<default branch> -- <the lookup's paths>`. When it prints anything, the checkout
-lacks profile changes that are already merged: tell the user, and have them bring in the default branch. Edit
-nothing until it prints nothing, then run the lookup again. Now read [reference/update.md](./reference/update.md),
-with the Read tool, and follow it; it says when to use steps 2 to 6 below.
+Run `git fetch origin`, then
+`git log --oneline HEAD..origin/<default branch> -- <the paths in pr-review's step 0 lookup>`. When it prints
+anything, the checkout lacks profile changes that are already merged: tell the user, and have them bring in the
+default branch. Edit nothing until it prints nothing. Then run the lookup.
 
-**Only the default branch has one** → this is an update too, but the user's branch predates the profile. Tell
-them so, and have them bring in the default branch. Edit nothing until the lookup finds it in the checkout.
+**It names a file** → this is an update. Read [reference/update.md](./reference/update.md), with the Read tool, and
+follow it; it says when to use steps 2 to 6 below.
 
-**None** → this is a new one. Go on through steps 2 to 6. Its path is `docs/agents/pr-review.md` when `docs/agents/` exists or
+**It prints nothing** → when `git log --oneline -1 -- <the lookup's paths>` prints a commit, the repo had a profile
+and it was removed: tell the user, and ask whether to restore it or start a new one. Once restored as it last was,
+it is an update, as above.
+
+Otherwise this is a new one: go on through steps 2 to 6. Its path is `docs/agents/pr-review.md` when `docs/agents/` exists or
 `git check-ignore .claude/pr-review.md` matches, and `.claude/pr-review.md` when neither holds.
 
 ## 2. Explore
@@ -58,37 +60,14 @@ Go through every row. The sources are independent, so read them together.
 | the repo's own skills, `docs/adr/`, the glossary | which skill or ADR to digest for which files; the repo's nouns |
 | the source tree, and the paths in the sample | areas: what changes together |
 | API clients, message contracts, published packages, clones beside the main checkout | counterparts: who reads what this repo writes, and the reverse |
-| how the app starts, what login it needs, seeded or offline modes | the live check |
+| how the app starts, what login it needs, seeded or offline modes, and what its startup code does to the outside world: mail sent, jobs run, migrations applied, production written | the live check, and step 3's question about starting the app |
 | the bodies of fixes and reverts, red runs on the default branch, open issues | what slips through here: the body says what broke, the subject rarely does |
 | review comments, pr-review's overrides log | what reviewers wave off, and what they keep asking for |
 | a profile in a sibling repo of the same owner | the user's house style for reports, by majority; counterparts seen from the other side |
 
-```bash
-gh repo view --json defaultBranchRef,squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed
-gh pr list --state merged --limit 60 --json number,title,author,mergeCommit,files \
-  --jq '[.[] | select(.author.is_bot | not)][:20][] | "#\(.number) \(.mergeCommit.oid) \(.title)", (.files[].path | "  " + .)'
-gh pr list --state merged --limit 100 --json number,title,body \
-  --jq '.[] | select(.title | test("^(fix|revert)"; "i")) | "#\(.number) \(.title)\n\(.body[0:1200])\n"'
-git log --no-merges -i -E --grep='fix|crash|revert' -60 --format='%h %cs %s'   # also finds fixes that had no PR
-for run in $(gh run list --branch <default branch> --status failure --limit 10 --json databaseId --jq '.[].databaseId'); do
-  gh run view $run --json displayTitle,createdAt,jobs \
-    --jq '"\(.createdAt) \(.displayTitle): \([.jobs[] | select(.conclusion == "failure") | .name] | join(", "))"'
-done
-gh issue list --limit 40
-for kind in pulls issues; do
-  gh api "repos/{owner}/{repo}/$kind/comments?sort=created&direction=desc&per_page=100" \
-    --jq '.[] | select(.user.type != "Bot") | "\(.html_url) \(.path // "") \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])"'
-done
-gh api graphql -F owner='{owner}' -F repo='{repo}' -f query='query($owner: String!, $repo: String!) {
-  repository(owner: $owner, name: $repo) { pullRequests(states: MERGED, first: 60,
-    orderBy: {field: UPDATED_AT, direction: DESC}) { nodes {
-    reviews(first: 100) { nodes { url state body author { __typename } } } } } } }' \
-  --jq '.data.repository.pullRequests.nodes[].reviews.nodes[] | select(.body != "" and .author.__typename != "Bot")
-    | "\(.url) \(.state) \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])"'   # text sent with a review
-cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
-beside="$(git rev-parse --path-format=absolute --git-common-dir)/../.."   # holds in a worktree too
-for repo in "$beside"/*/; do ls "$repo".claude/pr-review.md "$repo"docs/agents/pr-review.md 2>/dev/null; done; true
-```
+`bash <skill dir>/scripts/explore.sh <default branch> <out dir>` writes the lists from GitHub, the git history and
+the clones beside this one, a file for each, and prints what each holds. Put `<out dir>` outside the checkout, and
+read every file with the Read tool.
 
 Then read whole what those lists only name: the long comments, since a review's findings come after its
 opening, and the PR or commit body of each fix that hurt. Where neither list names a fix, the repo hides
@@ -149,9 +128,6 @@ to production. Every row of the step 0 table is a possible section. These need m
   review already gives its deciders the overrides log, so copy an entry only to make it the whole team's rule.
 - **What not to report** — each with its reason, so a reviewer can tell when the reason stops holding.
 
-A profile adds checks, names commands and rules findings out of scope. Whether a finding is verified,
-and what counts as blocking, stay with pr-review.
-
 ## 5. Prove
 
 An unproven line misleads every review after it. Break things only in step 2's worktree, so the user's
@@ -168,15 +144,11 @@ cut what fails:
   catch-all area holds only what no feature owns.
 - **Tripwires with a command** — the check goes **red** on each way its rule can be broken: the commit that
   caused the bug (`refs/pull/<n>/head` when it was fixed before the squash), and breaks you plant. If a test
-  or CI already fails on that same line, cut the check. Then run it over the sample
-  (`git diff -w <merge>^1 <merge>`, or a checkout of the few commits that touch its files when it reads the
-  tree) and look at every hit. A rebase merge leaves only the PR's last commit in `<merge>`, so replay that
-  PR whole: `git diff -w <merge>~<N> <merge>`. N is how many dates this prints, since a rebase drops the
-  branch's own merge commits:
-  `gh api --paginate "repos/{owner}/{repo}/pulls/<n>/commits" --jq '.[] | select(.parents | length == 1) | .commit.author.date'`.
-  It is a rebase merge when the last date is the same instant as `git show -s --format=%aI <merge>`; a squash
-  gets a new date. A real defect proves the check. A check whose hit is the verdict, and that
-  fires on harmless merges, is noise or a rule the team no longer holds: cut it, or ask. One that only finds
+  or CI already fails on that same line, cut the check. Then run it over the sample and look
+  at every hit: `git diff -w <base> <head>`, or a checkout of the few heads that touch its files when it reads
+  the tree. `bash <skill dir>/scripts/pr-range.sh <n>` prints a merged PR's `<base> <head>`, whatever the merge
+  method; a sample commit's are `<commit>^ <commit>`. A real defect proves the check. A check whose hit is the
+  verdict, and that fires on harmless merges, is noise or a rule the team no longer holds: cut it, or ask. One that only finds
   the lines the row's condition is about may hit harmlessly, as long as the hits are few.
 - **Rules in the standards digest** — the source says what the rule claims, and the sample PRs that trigger
   it, bodies included, mostly live up to it.
@@ -184,11 +156,9 @@ cut what fails:
   rule fire.
 - **References** — every path, skill and ADR resolves, every counterpart path exists on the branch named
   after a `git fetch`, and every cited source says what the line claims.
-- **Anything that starts the app** — only when the user said yes to it in step 3. Read the startup code
-  before you ask, for what a start does to the outside world: mail sent, jobs run, migrations applied,
-  production written. Start it with dummy credentials wherever it does any of that, and put that in the
-  recipe. It is proven when the first page, the login host or the health endpoint answers. Test
-  HTTPS without `curl -k`: a certificate the browser refuses stops the live check. On Windows add
+- **Anything that starts the app** — only when the user said yes to it in step 3. Start it with dummy
+  credentials wherever step 2 found that a start reaches the outside world, and put that in the recipe. It
+  is proven when the first page, the login host or the health endpoint answers. Test HTTPS without `curl -k`: a certificate the browser refuses stops the live check. On Windows add
   `--ssl-no-revoke`, since a local certificate has no revocation list to check. Then stop what
   you started, child processes included: a server can outlive the command that launched it.
 

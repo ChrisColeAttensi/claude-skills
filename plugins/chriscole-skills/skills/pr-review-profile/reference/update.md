@@ -7,8 +7,8 @@ what a rule demands, and edits in place.
 ## U1. Explore
 
 Read the profile first: its limits on what to run here bind this update too. Then run SKILL.md step 2 in
-full, over the repo's whole history rather than only what came after the profile's last edit: a gap is
-often as old as the profile. Proving needs what this turns up.
+full, with the same sample a new profile gets: a gap is often as old as the profile. Proving needs what
+this turns up.
 
 `git log --follow -p --format='%h %cs %s%n%b' -- <profile>` shows why its claims were added and what was taken out.
 
@@ -16,9 +16,11 @@ often as old as the profile. Proving needs what this turns up.
 
 Prove the profile as it stands, by SKILL.md step 5, and give every **claim** one verdict. A bullet or a
 table row can hold several. Step 5 says how to prove a claim; this table says what happens to one that
-fails or can't be proven. The profile to prove is the one SKILL.md step 1 found in the user's checkout, uncommitted
-edits included; the worktree can hold an older one. Where a claim rests on something the user's branch changed, such
-as a folder it renamed, copy that change into the worktree and prove the claim there.
+fails or can't be proven. U4 proves again, so keep the worktree until then.
+
+The profile to prove is the one SKILL.md step 1 found in the user's checkout, uncommitted edits included; the
+worktree can hold an older one. Where a claim rests on something the user's branch changed, such as a folder it
+renamed, copy that change into the worktree and prove the claim there.
 
 | Verdict | When | What to do |
 |---|---|---|
@@ -38,8 +40,8 @@ new demand added to an old row is a gap, and so gets asked about.
 **A profile can hand its rules to another file**, such as a `REVIEW.md` that other tools read. Prove the
 pointer and the claims that rest on it. A gap that belongs in that file is proposed for it in U3, by name.
 
-A recipe that starts the app is checked on paper here: its paths, scripts and flags, and what the startup
-code does to the outside world. Running it waits for a yes in U3.
+A recipe that starts the app is checked on paper here: its paths, scripts and flags. Running it waits for a
+yes in U3.
 
 Done when every claim has a verdict and every candidate is covered, a gap, or dropped.
 

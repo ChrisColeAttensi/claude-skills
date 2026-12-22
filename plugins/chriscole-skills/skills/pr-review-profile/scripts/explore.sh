@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# The lists behind step 2's source table, each in a file of its own, so a long one is read whole
+# instead of losing its middle in shell output.
+#
+#   explore.sh <default branch> <out dir>
+#
+# Run from the repo root, with an out dir outside it. Prints one line per list: file, line count,
+# what it holds. A list that fails says so, and the others still run. Needs git and an authenticated gh.
+set -uo pipefail
+
+default=${1:?usage: explore.sh <default branch> <out dir>}
+out=${2:?usage: explore.sh <default branch> <out dir>}
+mkdir -p "$out" || exit 1
+
+list() { # <file> <what it holds> <function>
+  if "$3" >"$out/$1" 2>"$out/$1.err"; then
+    rm -f "$out/$1.err"
+    echo "$out/$1 · $(wc -l <"$out/$1" | tr -d ' ') lines · $2"
+  else
+    echo "$out/$1 · FAILED, see $out/$1.err · $2"
+  fi
+}
+
+settings() { gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed; }
+
+merged_prs() {
+  gh pr list --state merged --limit 60 --json number,title,author,files \
+    --jq '[.[] | select(.author.is_bot | not)][:20][] | "#\(.number) \(.title)", (.files[].path | "  " + .)'
+}
+
+fix_prs() {
+  gh pr list --state merged --limit 100 --json number,title,body \
+    --jq '.[] | select(.title | test("^(fix|revert)"; "i")) | "#\(.number) \(.title) · \(.body | length) chars\n\(.body[0:1200])\n"'
+}
+
+fix_commits() { git log --no-merges -i -E --grep='fix|crash|revert' -60 --format='%h %cs %s'; }
+
+failed_runs() {
+  local runs run
+  runs=$(gh run list --branch "$default" --status failure --limit 10 --json databaseId --jq '.[].databaseId') || return 1
+  for run in $runs; do
+    gh run view "$run" --json displayTitle,createdAt,jobs \
+      --jq '"\(.createdAt) \(.displayTitle): \([.jobs[] | select(.conclusion == "failure") | .name] | join(", "))"' || return 1
+  done
+}
+
+issues() { gh issue list --limit 40; }
+
+comments() {
+  local kind
+  for kind in pulls issues; do
+    gh api "repos/{owner}/{repo}/$kind/comments?sort=created&direction=desc&per_page=100" \
+      --jq '.[] | select(.user.type != "Bot") | "\(.html_url) \(.path // "") \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])"' || return 1
+  done
+}
+
+# Text sent with a review: neither comments endpoint returns it.
+reviews() {
+  gh api graphql -F owner='{owner}' -F repo='{repo}' -f query='query($owner: String!, $repo: String!) {
+    repository(owner: $owner, name: $repo) { pullRequests(states: MERGED, first: 60,
+      orderBy: {field: UPDATED_AT, direction: DESC}) { nodes {
+      reviews(first: 100) { nodes { url state body author { __typename } } } } } } }' \
+    --jq '.data.repository.pullRequests.nodes[].reviews.nodes[] | select(.body != "" and .author.__typename != "Bot")
+      | "\(.url) \(.state) \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])"'
+}
+
+overrides() {
+  local log
+  log="$(git rev-parse --git-common-dir)/pr-review-overrides.md"
+  if [ -f "$log" ]; then cat "$log"; fi
+}
+
+# The common dir, so that it also finds the clones beside the main checkout from inside a worktree.
+siblings() {
+  local beside repo f
+  beside="$(git rev-parse --path-format=absolute --git-common-dir)/../.."
+  for repo in "$beside"/*/; do
+    for f in .claude/pr-review.md docs/agents/pr-review.md; do
+      if [ -f "$repo$f" ]; then echo "$repo$f"; fi
+    done
+  done
+}
+
+list settings.json "the merge methods the repo allows" settings
+list merged-prs.txt "the last 20 merged PRs no bot wrote, with their files" merged_prs
+list fix-prs.txt "merged fix and revert PRs, the first 1200 characters of each body" fix_prs
+list fix-commits.txt "fix, crash and revert commits, also those that had no PR" fix_commits
+list failed-runs.txt "red CI runs on $default, with the jobs that failed" failed_runs
+list issues.txt "open issues" issues
+list comments.txt "PR and issue comments, the first 200 characters of each" comments
+list reviews.txt "text sent with a review, the first 200 characters of each" reviews
+list overrides.txt "pr-review decisions the user has overruled" overrides
+list sibling-profiles.txt "profiles in the clones beside this one" siblings
