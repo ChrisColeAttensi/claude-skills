@@ -80,10 +80,12 @@ A file, and you read it whole — it is short by construction — and fold it in
 kind of change — and what to run when it fires. Evaluate every trigger against the diff you
 already have from step 1. A pass that does not fire costs nothing and is not mentioned again.
 
-A pass that fires produces one of two things:
+A pass that fires produces one of three things:
 
 - **Findings** — they join the candidate pool and go through a skeptic in step 6, like any
   other. A pass does not get to skip verification because the repo asked for it.
+- **A question** — the profile says a hit is one. It claims no defect, so a skeptic has nothing to
+  refute: it skips step 6 and goes to step 6c.
 - **A fact** — it ran, it passed, nothing to report. Say so in one clause in the report's
   second line, next to build and tests.
 
@@ -360,10 +362,11 @@ A review that ends in a list of questions has handed its hardest work back to th
 default is to decide, and show the reasoning so a wrong call costs one line to overrule.** The
 user is asked only what genuinely needs them.
 
-An open question is every **unsettled** verdict from step 6, every finding 6b sent here, and every
-confirmed finding whose fix has **more than one reasonable shape** with different effects. When
-there is at least one, read [reference/decide.md](./reference/decide.md) now and follow it — the
-decider prompt, the overrides log, and how to apply and check what comes back.
+An open question is every **unsettled** verdict from step 6, every finding 6b sent here, every
+question an extra pass raised, and every confirmed finding whose fix has **more than one reasonable
+shape** with different effects. When there is at least one, read
+[reference/decide.md](./reference/decide.md) now and follow it — the decider prompt, the overrides log,
+and how to apply and check what comes back.
 
 No open questions: skip this step and say nothing about it.
 
@@ -426,7 +429,7 @@ whole — how to write for a tired reader, the template, and the rules for its s
 <scratch>/pr-<n>-discarded.md
 ```
 
-One line each: the claim, and the sentence that killed it. Refuted claims, findings dropped at 7a because nobody meets them — with the blank you could not fill — findings dropped as declared intent, findings already in the thread, questions step 6c settled as refuted — with the evidence — and the options every decision rejected, and the finders' dropped-observation counts. The footer line in the template is the only mention it gets in the report.
+One line each: the claim, and the sentence that killed it. Refuted claims, findings dropped at 7a because nobody meets them — with the blank you could not fill — findings dropped as declared intent, findings already in the thread, findings step 6c settled as refuted — with the evidence — and the options every decision rejected, and the finders' dropped-observation counts. The footer line in the template is the only mention it gets in the report.
 
 **Print the report, whole, as your own message text — before any question.** A host may offer a
 question box, buttons or a closing summary (Claude Desktop's wrap-up, `AskUserQuestion`). Those

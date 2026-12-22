@@ -5,6 +5,7 @@ A review that ends in a list of questions has handed its hardest work back to th
 **What counts as an open question:**
 
 - every **unsettled** verdict from step 6, and every finding 6b sent here;
+- every question an extra pass raised;
 - every confirmed finding whose fix has **more than one reasonable shape** with different effects — the finder's or skeptic's `Fix` names a choice ("either reject it or default it"), or the right behaviour is a product call rather than a correction.
 
 A confirmed finding with one obvious fix is not a question. Leave it alone.
@@ -13,9 +14,9 @@ A confirmed finding with one obvious fix is not a question. Leave it alone.
 
 > Answer this open question about `<repo path>`. Scratch directory for probes: `<scratch>`.
 >
-> **Question:** <the claim and what is unknown about it, or the fix and its competing shapes>
+> **Question:** <the claim and what is unknown about it, or the fix and its competing shapes, or the profile's question and the hit that raised it>
 > **Where:** `<path>:<line>`
-> **What would settle it:** <the skeptic's note, or "a choice, not a fact">
+> **What would settle it:** <the skeptic's note, what the profile says would, or "a choice, not a fact">
 >
 > ```diff
 > <the hunk, plus enough surrounding lines to judge it>
@@ -58,7 +59,7 @@ cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
 **Apply what comes back:**
 
 - **settled confirmed** → a finding like any other, with the decider's `REPRO`. It goes through 7a to 7c.
-- **settled refuted** → dropped, into the discarded file with the evidence.
+- **settled refuted** → dropped, into the discarded file with the evidence. An extra pass's question goes to **Decided for you** instead, without the *instead of*: the repo asked for an answer.
 - **decided, `CHANGE: needed`** → a Change-before-merge finding, carrying the decision. It gets a **Decided** bullet in the report.
 - **decided, `CHANGE: none`** → the report's **Decided for you** section, so the user can see what was ruled fine and why.
 - **escalate** → **Needs your decision**, with the decider's `QUESTION` and the bar it cleared.
