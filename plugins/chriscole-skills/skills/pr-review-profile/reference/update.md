@@ -17,7 +17,8 @@ often as old as the profile. Proving needs what this turns up.
 Prove the profile as it stands, by SKILL.md step 5, and give every **claim** one verdict. A bullet or a
 table row can hold several. Step 5 says how to prove a claim; this table says what happens to one that
 fails or can't be proven. The profile to prove is the one SKILL.md step 1 found in the user's checkout, uncommitted
-edits included; the worktree can hold an older one.
+edits included; the worktree can hold an older one. Where a claim rests on something the user's branch changed, such
+as a folder it renamed, copy that change into the worktree and prove the claim there.
 
 | Verdict | When | What to do |
 |---|---|---|
