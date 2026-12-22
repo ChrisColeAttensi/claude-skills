@@ -67,6 +67,8 @@ A file, and you read it whole — it is short by construction — and fold it in
 |---|---|
 | extra tripwires, quoted standards | step 4's digest |
 | how to split this repo into areas | step 1's area split |
+| where the intent lives — the tracker, the spec, the parent issue | step 3's brief |
+| where to read hardest, per area | step 5, pasted into the finders whose files it names |
 | build and test commands | step 2, in place of guessing |
 | **extra passes** — another skill to run, a check only this repo needs | between step 4 and step 5, see below |
 | what to leave alone | drop those findings at step 7, and say the profile dropped them |
