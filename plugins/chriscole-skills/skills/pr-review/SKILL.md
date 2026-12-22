@@ -51,9 +51,11 @@ A generic review does not know that this repo squash-merges, or that its ADRs ha
 rule, or that the one thing worth checking is whether the feature actually runs. The repo knows.
 Let it say so, in a file, instead of making every reviewer rediscover it.
 
-Look for one, first hit wins:
+Look for one from the repo root, first hit wins. The commands in every later step start there too, so `cd`
+again if the shell goes back to a subfolder:
 
 ```bash
+cd "$(git rev-parse --show-toplevel)"
 for f in .claude/pr-review.md docs/agents/pr-review.md .agents/pr-review.md PR_REVIEW.md; do
   [ -f "$f" ] && echo "$f" && break
 done
