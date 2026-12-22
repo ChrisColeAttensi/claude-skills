@@ -44,7 +44,14 @@ failed_runs() {
   done
 }
 
-issues() { gh issue list --limit 40; }
+# Closed ones too: what already hurt and got fixed is the best evidence.
+issues() {
+  local state
+  for state in open closed; do
+    gh issue list --state "$state" --limit 40 --json number,state,title,body \
+      --jq '.[] | "#\(.number) \(.state) \(.title) · \(.body | length) chars"' || return 1
+  done
+}
 
 comments() {
   local kind
@@ -86,7 +93,7 @@ list merged-prs.txt "the last 20 merged PRs no bot wrote, with their files" merg
 list fix-prs.txt "merged fix and revert PRs, the first 1200 characters of each body" fix_prs
 list fix-commits.txt "fix, crash and revert commits, also those that had no PR" fix_commits
 list failed-runs.txt "red CI runs on $default, with the jobs that failed" failed_runs
-list issues.txt "open issues" issues
+list issues.txt "the newest open and closed issues, titles only" issues
 list comments.txt "PR and issue comments, the first 200 characters of each" comments
 list reviews.txt "text sent with a review, the first 200 characters of each" reviews
 list overrides.txt "pr-review decisions the user has overruled" overrides
