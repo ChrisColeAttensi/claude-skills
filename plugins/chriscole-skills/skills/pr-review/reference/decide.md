@@ -60,7 +60,7 @@ cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
 
 - **settled confirmed** → a finding like any other, with the decider's `REPRO`. It goes through 7a to 7c.
 - **settled refuted** → dropped, into the discarded file with the evidence. An extra pass's question goes to **Decided for you** instead, without the *instead of*: the repo asked for an answer.
-- **decided, `CHANGE: needed`** → a Change-before-merge finding, carrying the decision. It gets a **Decided** bullet in the report.
+- **decided, `CHANGE: needed`** → a Change-before-merge finding, carrying the decision. It gets a **Decided** bullet in the report. Its `REPRO` is the skeptic's when it has one, otherwise the decider's.
 - **decided, `CHANGE: none`** → the report's **Decided for you** section, so the user can see what was ruled fine and why.
 - **escalate** → **Needs your decision**, with the decider's `QUESTION` and the bar it cleared.
 

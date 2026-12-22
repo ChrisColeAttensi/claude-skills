@@ -129,7 +129,7 @@ contract — red, then green, per finding; the prompt carries the specifics:
 > `path:line`
 > - **What happens** — <copied from the report>
 > - **Why** — <copied>
-> - **Repro** — <the skeptic's REPRO, copied>
+> - **Repro** — <the skeptic's or decider's REPRO, copied>
 > - **Fix** — <copied>
 > - **Decided** — <copied, when the finding has one>
 >

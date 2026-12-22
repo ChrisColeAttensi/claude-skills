@@ -66,7 +66,7 @@ Your final text is the return value. No preamble.
 OUTCOME: settled | decided | escalate
 TOPIC: one or two words for the kind of question — error-handling, copy, api-shape, validation, ordering, naming, defaults…
 SETTLED: confirmed | refuted — settled only
-REPRO: the state and steps that set it off — settled confirmed only
+REPRO: the state and steps that set it off, or for decided, that show the behaviour the decision changes — settled confirmed, or decided with CHANGE: needed
 DECISION: one sentence — what to do, in plain words; for settled refuted, why it is not a fault
 CHANGE: needed | none — whether the PR has to change because of this decision
 BASIS: intent | rule | override | precedent | default — <the quote, or path:line for each precedent>
