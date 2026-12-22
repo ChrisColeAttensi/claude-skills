@@ -48,7 +48,7 @@ The author is reading this at the end of their day, on a phone, on a change they
 
 - **What happens** — <who is doing what, and what they see — one sentence, no code words>
 - **Why** — <the mechanism, one sentence — this is where the code words go>
-- **Repro** — <the state and steps that set it off — the skeptic's or decider's own words>
+- **Repro** — <the finding's `REPRO`, copied: the state and steps that set it off>
 - **Fix** — <one sentence>
 - **Decided** — <the choice made, plain words> ↳ *basis:* <the evidence, short> · *instead of* <the rejected option>
 - **PR says** — "<the declaring sentence>" — <why it still stands>
@@ -96,7 +96,7 @@ Rules for the shape:
 - **The facts row is two lines, never a paragraph.** Range and counts on the first, machine results on the second, separated by `·`. Include only the checks that ran — drop `🖥️ live check` when there was none, add the findings tally to it when step 6b ran (`🖥️ live check **passed** (staging), 2 of 3 findings reproduced`), and write `🧪 tests **not run**` rather than leaving tests out. `🔌 counterpart` appears only when step 4b had one: **read** when the verdicts that turn on it cite its source, **not read** when any of them rest on a mock or mirror instead — an Approve must not hide that. `🔬 verify` appears only when code was fixed (the loop's verify): **passed** at the SHA it ran on, with the checks that ran, or **failed** with what broke — and an Approve that follows a fix without it is not an Approve. Mark a failure with ❌ and keep the same line.
 - **Findings are H3 and numbered**, so `#2` is a thing a person can say in a reply.
 - **No tables anywhere in the report.** Most of this is read in a terminal, where a markdown table wraps into rubble at the first long sentence. Labelled bullets say the same thing and survive any width.
-- **The labelled bullets are the finding**, exactly as the template shows: `What happens`, `Why`, `Repro`, `Fix` always; `Repro` is the skeptic's line, copied, or the decider's when step 6c supplied it. `Decided` only when step 6c chose among real alternatives; `PR says` only when the PR declared the behaviour. No other labels, nothing outside the bullets.
+- **The labelled bullets are the finding**, exactly as the template shows: `What happens`, `Why`, `Repro`, `Fix` always; `Repro` is the finding's `REPRO`, copied. `Decided` only when step 6c chose among real alternatives; `PR says` only when the PR declared the behaviour. No other labels, nothing outside the bullets.
 - **Decided for you, Needs your decision and Worth its own PR are numbered with the findings**, continuing the count, so "overrule 4" or "fold 7" is a thing a person can say.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".
 - **`---` between sections only**, never between findings.
