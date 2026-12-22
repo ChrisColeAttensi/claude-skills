@@ -19,18 +19,23 @@ says how to check it cheaply; the rule itself stays where it lives.
 
 ## 1. Find the profile
 
-Run the lookup in pr-review's step 0.
+Run `git fetch origin`, then the lookup in pr-review's step 0. When it prints nothing, look for the same paths
+on the default branch: `git ls-tree --name-only origin/<default branch> -- <the lookup's paths>`. It prints
+them in tree order; the first in the lookup's order counts.
 
 **A profile exists** → this is an update. Read [reference/update.md](./reference/update.md) now, with the
 Read tool, and follow it; it says when to use steps 2 to 6 below.
+
+**Only the default branch has one** → this is an update too, but the user's branch predates the profile. Tell
+them so, and have them bring in the default branch. Edit nothing until the lookup finds it in the checkout.
 
 **None** → this is a new one. Go on through steps 2 to 6. Its path is `docs/agents/pr-review.md` when `docs/agents/` exists or
 `git check-ignore .claude/pr-review.md` matches, and `.claude/pr-review.md` when neither holds.
 
 ## 2. Explore
 
-Set up a throwaway worktree of the default branch as `origin` has it (`git fetch origin`, then
-`git worktree add --detach <path> origin/<default branch>`, on a short path, since `node_modules` can
+Set up a throwaway worktree of the default branch as `origin` has it, fetched in step 1
+(`git worktree add --detach <path> origin/<default branch>`, on a short path, since `node_modules` can
 outgrow Windows' limit), with the runtime the repo pins and its dependencies installed. Start the build and
 the tests there now, in the background: they are slow, and what fails belongs in step 3's questions. Keep
 to any limits the repo's docs, or an existing profile, set on a local run.
@@ -69,6 +74,12 @@ for kind in pulls issues; do
   gh api "repos/{owner}/{repo}/$kind/comments?sort=created&direction=desc&per_page=100" \
     --jq '.[] | select(.user.type != "Bot") | "\(.html_url) \(.path // "") \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])"'
 done
+gh api graphql -F owner='{owner}' -F repo='{repo}' -f query='query($owner: String!, $repo: String!) {
+  repository(owner: $owner, name: $repo) { pullRequests(states: MERGED, first: 60,
+    orderBy: {field: UPDATED_AT, direction: DESC}) { nodes {
+    reviews(first: 100) { nodes { url state body author { __typename } } } } } } }' \
+  --jq '.data.repository.pullRequests.nodes[].reviews.nodes[] | select(.body != "" and .author.__typename != "Bot")
+    | "\(.url) \(.state) \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])"'   # text sent with a review
 cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
 beside="$(git rev-parse --path-format=absolute --git-common-dir)/../.."   # holds in a worktree too
 for repo in "$beside"/*/; do ls "$repo".claude/pr-review.md "$repo"docs/agents/pr-review.md 2>/dev/null; done; true
@@ -126,7 +137,9 @@ to production. Every row of the step 0 table is a possible section. These need m
 - **Extra passes** — the trigger, whether it is `ask-first`, and whether a hit is a finding or a question.
   A script that starts the app and reads one answer (a smoke run, a `/health` poll) goes here and runs in
   the main session. An app somebody has to drive is the live check.
-- **Live check** — the medium, how to start the app, the login host, and what the mode **cannot** reach.
+- **Live check** — what [pr-review's live check](../pr-review/reference/live-check.md) leaves to the profile: the
+  medium, how to start the app, the port to prefer, how a local HTTPS certificate gets trusted, the login host,
+  and what the mode **cannot** reach.
 - **Decision policy** — what always goes to a person, and which documents have already decided. Every
   review already gives its deciders the overrides log, so copy an entry only to make it the whole team's rule.
 - **What not to report** — each with its reason, so a reviewer can tell when the reason stops holding.
@@ -153,9 +166,11 @@ cut what fails:
   or CI already fails on that same line, cut the check. Then run it over the sample
   (`git diff -w <merge>^1 <merge>`, or a checkout of the few commits that touch its files when it reads the
   tree) and look at every hit. A rebase merge leaves only the PR's last commit in `<merge>`, so replay that
-  PR whole: `git diff -w <merge>~<number of commits in the PR> <merge>`. It is one when the last
-  `authoredDate` in `gh pr view <n> --json commits` is the same instant as `git show -s --format=%aI <merge>`;
-  a squash gets a new date. A real defect proves the check. A check whose hit is the verdict, and that
+  PR whole: `git diff -w <merge>~<N> <merge>`. N is how many dates this prints, since a rebase drops the
+  branch's own merge commits:
+  `gh api --paginate "repos/{owner}/{repo}/pulls/<n>/commits" --jq '.[] | select(.parents | length == 1) | .commit.author.date'`.
+  It is a rebase merge when the last date is the same instant as `git show -s --format=%aI <merge>`; a squash
+  gets a new date. A real defect proves the check. A check whose hit is the verdict, and that
   fires on harmless merges, is noise or a rule the team no longer holds: cut it, or ask. One that only finds
   the lines the row's condition is about may hit harmlessly, as long as the hits are few.
 - **Rules in the standards digest** — the source says what the rule claims, and the sample PRs that trigger
@@ -167,7 +182,9 @@ cut what fails:
 - **Anything that starts the app** — only when the user said yes to it in step 3. Read the startup code
   before you ask, for what a start does to the outside world: mail sent, jobs run, migrations applied,
   production written. Start it with dummy credentials wherever it does any of that, and put that in the
-  recipe. It is proven when the first page, the login host or the health endpoint answers. Then stop what
+  recipe. It is proven when the first page, the login host or the health endpoint answers. Test
+  HTTPS without `curl -k`: a certificate the browser refuses stops the live check. On Windows add
+  `--ssl-no-revoke`, since a local certificate has no revocation list to check. Then stop what
   you started, child processes included: a server can outlive the command that launched it.
 
 Done when every line is proven, or carries in the profile itself what could not be run and why.
