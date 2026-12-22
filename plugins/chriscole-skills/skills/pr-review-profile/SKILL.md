@@ -29,7 +29,8 @@ Read tool, and follow it; it says when to use steps 2 to 6 below.
 
 ## 2. Explore
 
-Set up a throwaway worktree (`git worktree add --detach <path>`, on a short path, since `node_modules` can
+Set up a throwaway worktree of the default branch as `origin` has it (`git fetch origin`, then
+`git worktree add --detach <path> origin/<default branch>`, on a short path, since `node_modules` can
 outgrow Windows' limit), with the runtime the repo pins and its dependencies installed. Start the build and
 the tests there now, in the background: they are slow, and what fails belongs in step 3's questions. Keep
 to any limits the repo's docs, or an existing profile, set on a local run.
@@ -70,7 +71,7 @@ for kind in pulls issues; do
 done
 cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
 beside="$(git rev-parse --path-format=absolute --git-common-dir)/../.."   # holds in a worktree too
-ls "$beside"/*/.claude/pr-review.md "$beside"/*/docs/agents/pr-review.md 2>/dev/null || true
+for repo in "$beside"/*/; do ls "$repo".claude/pr-review.md "$repo"docs/agents/pr-review.md 2>/dev/null; done; true
 ```
 
 Then read whole what those lists only name: the long comments, since a review's findings come after its
@@ -151,7 +152,10 @@ cut what fails:
   caused the bug (`refs/pull/<n>/head` when it was fixed before the squash), and breaks you plant. If a test
   or CI already fails on that same line, cut the check. Then run it over the sample
   (`git diff -w <merge>^1 <merge>`, or a checkout of the few commits that touch its files when it reads the
-  tree) and look at every hit. A real defect proves the check. A check whose hit is the verdict, and that
+  tree) and look at every hit. A rebase merge leaves only the PR's last commit in `<merge>`, so replay that
+  PR whole: `git diff -w <merge>~<number of commits in the PR> <merge>`. It is one when the last
+  `authoredDate` in `gh pr view <n> --json commits` is the same instant as `git show -s --format=%aI <merge>`;
+  a squash gets a new date. A real defect proves the check. A check whose hit is the verdict, and that
   fires on harmless merges, is noise or a rule the team no longer holds: cut it, or ask. One that only finds
   the lines the row's condition is about may hit harmlessly, as long as the hits are few.
 - **Rules in the standards digest** — the source says what the rule claims, and the sample PRs that trigger

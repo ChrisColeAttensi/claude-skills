@@ -10,13 +10,14 @@ Read the profile first: its limits on what to run here bind this update too. The
 full, over the repo's whole history rather than only what came after the profile's last edit: a gap is
 often as old as the profile. Proving needs what this turns up.
 
-`git log --format='%h %cs %s' -- <profile>` shows why its claims were added and what was taken out.
+`git log -p --format='%h %cs %s%n%b' -- <profile>` shows why its claims were added and what was taken out.
 
 ## U2. Judge what is there
 
 Prove the profile as it stands, by SKILL.md step 5, and give every **claim** one verdict. A bullet or a
 table row can hold several. Step 5 says how to prove a claim; this table says what happens to one that
-fails or can't be proven.
+fails or can't be proven. The profile to prove is the one in the user's checkout, uncommitted edits included;
+the worktree can hold an older one.
 
 | Verdict | When | What to do |
 |---|---|---|
