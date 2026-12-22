@@ -14,7 +14,8 @@ Private repo — installing needs a `git` that can clone it (the `gh` credential
 ```
 
 Then restart Claude Code. `/chriscole-skills:pr-review` (and `/chriscole-skills:pr-review loop`) and the subagents it spawns are
-available everywhere, in every repo, as is `/chriscole-skills:status-update [since]`.
+available everywhere, in every repo, as are `/chriscole-skills:pr-review-profile`, which writes or
+updates a repo's review profile, and `/chriscole-skills:status-update [since]`.
 
 To pick up later changes: `/plugin update chriscole-skills@chriscole`.
 
@@ -27,6 +28,7 @@ skills go inside this plugin rather than beside it: adding one needs no new inst
 | Path | Contents |
 |---|---|
 | `plugins/chriscole-skills/skills/pr-review/` | The `pr-review` skill. Its fix loop lives in `reference/loop.md`: fix test-first in subagents, prove each fix, re-review, then verify the whole PR before calling it green — one round on "fix", or until green with `/pr-review loop`. |
+| `plugins/chriscole-skills/skills/pr-review-profile/` | The `pr-review-profile` skill: explores a repo, asks what only you know, and writes the profile `pr-review` loads at its step 0, with every line proven against the repo's merged PRs. Where a profile exists, it proves that one, looks for gaps and edits it in place (`reference/update.md`). It reads what a profile can say from `pr-review`'s own `SKILL.md`, so the two ship together. |
 | `plugins/chriscole-skills/skills/status-update/` | The `status-update` skill: your PRs and commits in the current repo since the last run (or a date), ranked by impact for a non-technical update, with each item's release tag and the flags or claims it hides behind. `scripts/collect.sh` gathers the facts and keeps the last-run marker in the git common dir. |
 | `plugins/chriscole-skills/agents/` | `pr-review-finder`, `pr-review-verifier`, `pr-review-live-checker`, `pr-review-decider` and `pr-review-fixer` — the subagents pr-review spawns. They move with the skill; the skill is broken without them. |
 | `scripts/release.py` | The conventional-commit check and the release bump, run by the two workflows in `.github/workflows/`. |
