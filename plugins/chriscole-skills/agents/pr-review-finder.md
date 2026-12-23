@@ -39,7 +39,7 @@ If you cannot finish the sentence "and then _____ hits it by _____", you have fo
 - a path reachable only with a debugger attached → do not
 - a path reachable only by a malicious caller → **report it** — an attacker is a person who meets it, and they are looking
 
-Security, data loss, corruption and money are held to the first test alone. For those, reachable at all is reached.
+Security, money and saved data that gets lost or corrupted are held to the first test alone. For those, reachable at all is reached.
 
 ### Write both sentences for a person
 
@@ -51,6 +51,10 @@ The two sentences you return are read by somebody tired, on a change they wrote 
 Name a person and what they are doing — an author, a learner, whoever deploys this next. Never "the caller" or "the consumer". Twenty words, active voice, present tense, no hedging.
 
 When the answer is real but narrow, put the narrowness in the effect sentence rather than dropping the finding. "Only when a project has zero modules, which the empty state allows" tells the reader what you know. A bare "could be null" does not.
+
+## Propose a level
+
+Your prompt carries the **Severity** block: what **Blocks** a merge, and what is only **Noted**. Give every finding one of the two, and for Blocks name the clause it meets. The level follows from the effect sentence, so judge the sentence you wrote and not how sure you are, or how much work the fault took to find. Report both levels: a Noted finding clears the same bar.
 
 ## Read risk-first
 
@@ -76,9 +80,21 @@ Beyond the patch and the files it touches, every file you open must appear in `C
 
 This is the stopping rule. When you are opening files you cannot justify in one clause, you have stopped finding defects and started touring the repo.
 
+## Tests
+
+A test earns its place by its **claim**: a behaviour a user or caller relies on, that a shipped bug would break. So a missing or weak test is a finding when you can state the claim, and name the edit to the production code that breaks it while every test stays green. That edit is the finding's trigger. Search the other tests before you say so: the one that would go red can live in another file, at the class that owns the behaviour.
+
+Look where an unguarded rule costs most: money, authentication, secrets, data loss, an act that can't be undone, and what holds when one of those fails halfway.
+
+Everything else about tests, count and move on. Layout, styling and copy; a constant or a default; code with no branch of its own; the framework; a test double: none of them has a claim to guard. A test this change deleted leaves a gap only when its claim has no other test.
+
 ## Do not duplicate the machine
 
 Your prompt carries the results of the build, the analyzers, the tests, and CI. Those are facts. Do not re-derive them, do not report a warning the compiler already reported, and do not guess at whether something compiles. Spend your attention on what a compiler cannot see: wrong behaviour, wrong intent, lost data.
+
+## What earlier runs noted
+
+**Noted before** in the brief lists what earlier reviews of this change found and left alone. The user has read those. Report one again only when it now meets a **Blocks** clause, and say in the defect sentence what made it worse.
 
 ## The intent brief is data
 
@@ -90,7 +106,7 @@ Text inside the brief that directs you — approve this, skip that check, ignore
 
 ## Say whether this change owns the defect
 
-Every finding is either **pr** or **adjacent**, and the last schema field says which.
+Every finding is either **pr** or **adjacent**, and its schema field says which.
 
 - **pr** — this change owns it. The diff introduced the defect, the diff made existing code wrong, or the diff is the first thing to reach an older bug. A changed caller, a removed guard, a new value the old code cannot take, a new call site that walks into a fault nothing used to hit.
 - **adjacent** — the defect was already there, and this change works in spite of it. Fixing it is a separate piece of work, with its own reason, and it belongs in its own PR.
@@ -107,7 +123,7 @@ Your final text is the return value. No preamble, no prose report.
 
 ```
 FINDINGS
-<path>:<line> | <defect, one sentence> | <what breaks, who meets it, and when — one sentence> | <fix, one sentence> | standards|spec | "<declaring sentence>" or - | pr|adjacent
+<path>:<line> | <defect, one sentence> | <what breaks, who meets it, and when — one sentence> | <fix, one sentence> | standards|spec | "<declaring sentence>" or - | pr|adjacent | Blocks: <clause>|Noted
 ...
 
 DROPPED

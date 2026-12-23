@@ -4,11 +4,11 @@ A review that ends in a list of questions has handed its hardest work back to th
 
 **What counts as an open question:**
 
-- every **unsettled** verdict from step 6, and every finding 6b sent here;
+- every **unsettled** finding from step 6 that would Block if it were true, and every such finding 6b sent here;
 - every question an extra pass raised;
-- every confirmed finding whose fix has **more than one reasonable shape** with different effects — the finder's or skeptic's `Fix` names a choice ("either reject it or default it"), or the right behaviour is a product call rather than a correction.
+- every confirmed finding that Blocks and whose fix has **more than one reasonable shape** with different effects — the finder's or skeptic's `Fix` names a choice ("either reject it or default it"), or the right behaviour is a product call rather than a correction.
 
-A confirmed finding with one obvious fix is not a question. Leave it alone.
+A confirmed finding with one obvious fix is not a question. Leave it alone. Neither is a **Noted** finding: nobody has asked for its fix yet, so its competing shapes stand in its `Fix`, and an unsettled one goes to the discarded file with what would settle it. If the user picks it later, the fix loop decides it then.
 
 **Spawn one `pr-review-decider` per question, all in a single message.** The agent definition holds the evidence ladder and the escalation bar. The prompt carries:
 
@@ -60,7 +60,7 @@ cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
 
 - **settled confirmed** → a finding like any other, with the decider's `REPRO`. It goes through 7a to 7c.
 - **settled refuted** → dropped, into the discarded file with the evidence. An extra pass's question goes to **Decided for you** instead, without the *instead of*: the repo asked for an answer.
-- **decided, `CHANGE: needed`** → rule on 7c first: a Change-before-merge finding when this PR owns it, **Worth its own PR** when it does not, carrying the decision either way. A Change-before-merge finding gets a **Decided** bullet in the report. Its `REPRO` is the skeptic's when it has one, otherwise the decider's.
+- **decided, `CHANGE: needed`** → rule on 7c first: a finding at its own level when this PR owns it, **Worth its own PR** when it does not, carrying the decision either way. A Change-before-merge finding gets a **Decided** bullet in the report. Its `REPRO` is the skeptic's when it has one, otherwise the decider's.
 - **decided, `CHANGE: none`** → the report's **Decided for you** section, so the user can see what was ruled fine and why.
 - **escalate** → **Needs your decision**, with the decider's `QUESTION` and the bar it cleared.
 

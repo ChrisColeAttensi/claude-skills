@@ -37,7 +37,7 @@ later round — runs it fresh.
 
 Then check two things in the output:
 
-- **Every fix's regression test ran and passed.** They are in the suite, so this costs nothing
+- **Every fix's regression test ran and passed**, for the fixes that have one. They are in the suite, so this costs nothing
   extra; it catches a later fix quietly undoing an earlier one. A fix test that did not run at all
   is a failure — the suite does not pick it up, and nothing guards that fix.
 - **Nothing is red.** Step 2 reported every failure as a finding, so none should be left.
@@ -77,12 +77,14 @@ small, and step 5's full paste would cost more than the reading:
 > **Callers of these files:** <the usage map lines for them>
 > **Fixes:** `<id> · path:line · <title> · <the fix's one-sentence change>`, one per line
 > **Counterpart:** <only when a fix crossed the boundary — `<path>`, `<version>`, the fixer's citation>
+> **Severity — the level to propose for each finding:** <SKILL.md's Severity block, whole>
 >
 > Return the schema from your instructions and nothing else.
 
 Each candidate goes to one `pr-review-verifier`, all in one message, as step 6 — at most the four
 of highest consequence; a focused read of a small diff that returns more is guessing. Confirmed with
-a `REPRO`, and through 7a → a verify failure.
+a `REPRO`, through 7a, and it Blocks → a verify failure. One that is only Noted goes to the ledger as `noted`, and
+into the noted log.
 
 ## V3. The premise, in the app
 
@@ -91,12 +93,13 @@ One `pr-review-live-checker` gets the **premise** from [live-check.md](./live-ch
 every fixed finding the app can show, in one list: one app, one login, one driver. Reuse the
 running app; restart it only when a fix touched how it starts.
 
-Premise no longer holds, or a fixed finding reproduces → a verify failure.
+Premise no longer holds, or a fixed finding that Blocks reproduces → a verify failure. A `picked` finding that
+reproduces goes back to `noted` or `adjacent`, with what was seen.
 
 ## Green, or not
 
 **Passes** when, at `<final>`: V1 is green with every fix test in it (flakes named), and V2 and V3
-found nothing — or had no reason to run. Only then is the verdict **✅ Approve**, and only then is
+found nothing that Blocks — or had no reason to run. Only then is the verdict **✅ Approve**, and only then is
 anything pushed. Facts row: `🔬 verify **passed** at <final short sha>`, with what ran — `V1`,
 `V1 V2`, `V1 V2 V3`.
 

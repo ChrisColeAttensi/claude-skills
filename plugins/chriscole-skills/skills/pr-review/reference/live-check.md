@@ -88,8 +88,8 @@ Only when the user said yes to a live check. A skeptic proves a fault from the c
 
 Apply what comes back:
 
-- **reproduced** → keep it; the Repro bullet ends "— seen in the app (<mode>)". An unsettled finding that reproduces is confirmed: move it to Change before merge.
-- **not reproduced** — the steps ran as written and the app behaved → drop it into the discarded file with what the app showed. The exception is a mode that differs from production on exactly that path (seeded data, a missing backend, a locked feature): then it goes to step 6c, naming the difference.
+- **reproduced** → keep it; the Repro bullet ends "— seen in the app (<mode>)". An unsettled finding that reproduces is confirmed: 7c gives it its level.
+- **not reproduced** — the steps ran as written and the app behaved → drop it into the discarded file with what the app showed. The exception is a mode that differs from production on exactly that path (seeded data, a missing backend, a locked feature): then one that Blocks goes to step 6c, naming the difference, and a Noted one keeps its verdict.
 - **unreachable** → unchanged. The skeptic's verdict stands, and the Repro bullet does not claim the app.
 
 No finding the app can show, or no live check approved: skip this step and say nothing about it.

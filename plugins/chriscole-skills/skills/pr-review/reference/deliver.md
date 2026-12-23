@@ -5,14 +5,16 @@ With small findings, a comment is ceremony wrapped around work we could just do.
 **Invoked as `/pr-review loop`** → the user already answered at preflight. Ask nothing here: go
 straight to [loop.md](./loop.md) L1, and come back to **Closing** below from its L8.
 
-**Whose branch it is does not enter this decision.** Not the author, not the remote, not whether we can push. Ask only:
+**Whose branch it is does not enter this decision.** Not the author, not the remote, not whether we can push. Ask only, of the findings under **Change before merge**:
 
-- Is every finding a contained edit — a few files, no open design decision?
+- Is every one a contained edit — a few files, no open design decision?
 - Do the repo's checks run locally, so we can prove the fix?
 
 Both yes, fixing wins. Otherwise comment: a finding that needs the author's decision, or a fix that reshapes the change.
 
-**Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fold it into this branch, or raise it as its own work. Leave them out of the fix batch and the PR comment until the user picks them — a fix to code this PR did not touch grows the diff the author has to defend.
+**Noted findings and Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fix a Noted one or leave it, fold an older one into this branch or raise it as its own work. Leave both out of the fix batch until the user picks them — every fix grows the diff the author has to defend, and brings a test and another re-review along. A PR comment carries the Noted list, without the line that asks for a number, and leaves the older ones out until they are picked.
+
+**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only whether to fix any Noted item by number, and whether to post the comment.
 
 The 7d report is already on screen in full by now. If it is not, print it before asking anything: the user decides fix or comment from the findings, so the question cannot come first.
 
@@ -36,7 +38,7 @@ Recommend one in a sentence, with the reason. Then ask, in one question:
 - **post the comment**;
 - or fix once and post a short note at **Closing**.
 
-On fix, the **Worth its own PR** list is asked in loop.md L8's question. On comment, ask about it separately, and name the tracker if the repo has one. Either way, take the answer by number — "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A fold given up front, alongside the fix choice, counts: those items join the fix batch from the start.
+On fix, the **Noted** and **Worth its own PR** lists are asked in loop.md L8's question. On comment, ask about them separately, and name the tracker if the repo has one. Either way, take the answer by number — "fix 5", "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A pick given up front, alongside the fix choice, counts: those items join the fix batch from the start. So does one from an earlier run's noted log, named by its title.
 
 Fixes are always committed locally — editing and running checks is reversible on any branch, so where they land is never a reason not to do the work.
 
