@@ -41,10 +41,17 @@ fix_prs() {
 
 fix_commits() { git log "origin/$default" --no-merges -i -E --grep='fix|crash|revert' -60 --format='%h %cs %s'; }
 
+# Dependabot's own update runs can fill the newest failures, so they are dropped from a longer list.
 failed_runs() {
-  local runs run
-  runs=$(gh run list --branch "$default" --status failure --limit 10 --json databaseId --jq '.[].databaseId') || return 1
-  for run in $runs; do
+  local runs run oldest
+  # The first row is how far back the list reaches: its last run when cut at 10, else the oldest run fetched.
+  runs=$(gh run list --branch "$default" --status failure --limit 100 --json databaseId,createdAt,workflowName \
+    --jq 'map(select(.workflowName != "Dependabot Updates")) as $kept
+      | (if ($kept | length) > 10 then $kept[9].createdAt[0:10] elif length == 100 then .[-1].createdAt[0:10] else "the first" end),
+        $kept[:10][].databaseId') || return 1
+  oldest=${runs%%$'\n'*}
+  reach=" · back to $oldest, without Dependabot's update runs"
+  for run in $(tail -n +2 <<<"$runs"); do
     gh run view "$run" --json displayTitle,createdAt,jobs \
       --jq '"\(.createdAt) \(.displayTitle): \([.jobs[] | select(.conclusion == "failure") | .name] | join(", "))"' || return 1
   done
