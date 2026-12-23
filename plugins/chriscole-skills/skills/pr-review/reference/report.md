@@ -108,7 +108,7 @@ Rules for the shape:
 - **The labelled bullets are the finding**, exactly as the template shows: `What happens`, `Why`, `Repro`, `Fix` always; `Repro` is the finding's `REPRO`, copied. `Decided` only when step 6c chose among real alternatives; `PR says` only when the PR declared the behaviour. No other labels, nothing outside the bullets.
 - **Decided for you, Needs your decision, Noted and Worth its own PR are numbered with the findings**, continuing the count, so "overrule 4", "fix 6" or "fold 9" is a thing a person can say.
 - **`not this PR's` in Decided for you and Needs your decision** appears only on an item decide.md marked so. A marked question also offers where a change would go: folded in here, or its own PR.
-- **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it; later runs only count it, in the footer, which drops that part when the log held nothing before this run. A decided one adds `↳ *decided:* <decision>`.
+- **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it; later runs only count it, in the footer, which drops that part when the log held nothing before this run. That count is the entries step 3 read that are still in the log, in the loop's report too. A decided one adds `↳ *decided:* <decision>`.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".
 - **`---` between sections only**, never between findings.
 - **The emoji vocabulary is closed**: the template's, 🛑 and ❌ as the rules above use them, plus 🔁 and 🔧 after the fix loop and ⚠️ on a `↳` line flagging an unproved fix. One per heading, none in a finding's sentences.

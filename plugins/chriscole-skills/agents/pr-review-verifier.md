@@ -21,6 +21,7 @@ Read the actual code — the file at HEAD, the callers, the type being used, the
 - **Does the code actually say what the claim says?** Misread hunks are common. Check the line.
 - **Does the outcome turn on another system?** What a service does with a request, how a stored record is read back, what a library does with an edge-case input, whether removing something absent is an error. Then read that system's source — your prompt names the counterpart and where to look — and cite its `path:line` in `WHY`. A copy of its logic kept in this repo — a mock, a fake, a local mirror — is not the system: a verdict that rests on it is **unsettled**, and `WHY` says so. No counterpart in your prompt and the answer lives there: **unsettled**, naming the code that would settle it.
 - **Is it about a missing or weak test?** The claim names an edit to the production code that no test would catch. Look for the test that would go red, in every test file that reaches that code. Found one: **refuted**. None: the edit is your `REPRO`.
+- **Does your prompt carry a Rule?** Then breaching it is the consequence, so set reach and harm aside and ask one thing: does the code breach the rule as quoted? It does: **confirmed**, and `REPRO` is the line and what on it breaches the rule. It does not: **refuted**.
 
 ## Confirm only what you can reproduce on paper
 

@@ -5,7 +5,7 @@ breaks: fix A passes, fix B passes, and together they stop the feature working. 
 the tree you hand over.** So the last thing before a verdict is one pass over the final commit, and
 nothing is green until it passes.
 
-Skip this step when nothing was fixed.
+Skip this step when nothing was committed.
 
 **Verify the tree, not the transcript.** Everything runs at one SHA, `<final>`, on a clean tree.
 Results from before it — a fixer's GREEN, a round's machine run — came from a different tree.
@@ -84,7 +84,7 @@ small, and step 5's full paste would cost more than the reading:
 Each candidate goes to one `pr-review-verifier`, all in one message, as step 6 — at most the four
 of highest consequence; a focused read of a small diff that returns more is guessing. Confirmed with
 a `REPRO`, through 7a, and it Blocks → a verify failure. One that is only Noted goes to the ledger as `noted`,
-and into the noted log.
+and its line to the waiting file, as SKILL.md 7c says.
 
 ## V3. The premise, in the app
 
@@ -127,8 +127,8 @@ findings `↳ fix reverted: <what it broke>`, and rerun **V1 only** on the new `
 fix cannot create what V2 or V3 look for. No single group is the cause → the fixes interact; see
 failure-modes.
 
-A stopped loop that leaves the tree no worse than `<start>` is still not green: the verdict is
-**Request changes**, naming what is left.
+A loop that stopped with something that Blocks left is not green, even when its tree is no worse than
+`<start>`: the verdict is **Request changes**, naming what is left.
 
 Never push a tree that failed verify, and never call it green. A reverted fix and an honest
 **Request changes** costs an afternoon; a broken main costs a week.

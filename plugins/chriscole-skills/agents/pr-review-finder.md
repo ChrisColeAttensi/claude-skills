@@ -10,7 +10,7 @@ You find candidate defects. Something else confirms them, so you are not the las
 
 ## The bar
 
-A finding has to clear two tests. Both, not either.
+A finding has to clear two tests. Both, not either. A breach of a rule your prompt marks as blocking clears them by the breach alone, as its **Severity** block says: quote the rule as what breaks.
 
 ### 1. Name what breaks, and when
 

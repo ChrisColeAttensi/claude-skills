@@ -14,7 +14,7 @@ Both yes, fixing wins. Otherwise comment: a finding that needs the author's deci
 
 **Noted findings and Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fix a Noted one or leave it, fold an older one into this branch or raise it as its own work. Leave both out of the fix batch until the user picks them — every fix grows the diff the author has to defend, and brings a test and another re-review along. A PR comment carries the Noted list, without the line that asks for a number, and leaves the older ones out until they are picked.
 
-**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only whether to fix any Noted item by number, and whether to post the comment.
+**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only whether to fix any Noted item by number, whether to push (as **Whose push** below says), and whether to post the comment. A pick here runs as **fix once**, one round, and the question says so.
 
 The 7d report is already on screen in full by now. If it is not, print it before asking anything: the user decides fix or comment from the findings, so the question cannot come first.
 

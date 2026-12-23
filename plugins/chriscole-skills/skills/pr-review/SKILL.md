@@ -48,7 +48,7 @@ This block is the only definition of the two levels. Where a prompt asks for it,
 > - **Saved data** — what a file, a database or a service already holds, and nobody can make again. Text still in an input box or an open session is Noted.
 > - **What the PR is for** — the main thing its title and summary promise does not work, or what it exists to prevent can still happen. One control or one side case that misbehaves is Noted.
 > - **A missing or weak test** Blocks only when it leaves a rule unguarded about money, authentication, secrets, data loss or an act that can't be undone. Otherwise it is Noted.
-> - **A breach of a written rule, or an analyzer warning** is Noted, unless the repo's profile marks the rule as blocking or a clause above fits.
+> - **A breach of a written rule, or an analyzer warning** is Noted, unless the repo's profile marks the rule as blocking or a clause above fits. Breaching a rule so marked is itself the consequence: quote the rule and the line that breaches it, whether or not anybody meets an effect.
 > - **A false claim in the PR's description** is Noted, unless it would mislead whoever merges about the risk.
 > - **A failing build, a failing test and a merge conflict** always Block.
 
@@ -61,6 +61,10 @@ cat "$(git rev-parse --git-common-dir)/pr-review-noted-<pr-number>.md" 2>/dev/nu
 
 One line per finding, whole enough to fix from later:
 `path:line · <title> · <what happens> · repro: <REPRO> · fix: <Fix> · <date> at <short sha>`.
+
+A line enters the log once the user has seen the finding. Until then it waits in `<scratch>/pr-<n>-noted.md`,
+which each run starts empty. Printing a report that lists the Noted findings moves the waiting lines into
+the log: 7d's, or loop.md L8's under `/pr-review loop` and after any fix round.
 
 ## Process
 
@@ -361,6 +365,7 @@ Each prompt carries **one** claim and nothing else — no other findings, no vot
 > **Claim:** <defect sentence>
 > **Consequence claimed:** <what breaks and when>
 > **Where:** `<path>:<line>`
+> **Rule:** "<the rule, quoted>" — breaching it is the consequence. Omit unless the finding breaches a rule the profile marks as blocking.
 >
 > ```diff
 > <the hunk, plus enough surrounding lines to judge it>
@@ -432,7 +437,7 @@ Drop it when the sentence does not complete — usually a caller that does not e
 
 **Rarity is not the test — reach times consequence is.** A path one customer takes once a year, that silently corrupts their data, is worth the report. A path every user takes every session, whose worst outcome is a redundant log line, is not. Judge the pair, never the frequency alone.
 
-**Security, money and saved data that gets lost or corrupted skip this ruling.** For those, reachable at all is reached.
+**Security, money and saved data that gets lost or corrupted skip this ruling.** For those, reachable at all is reached. A breach of a rule the profile marks as blocking skips it too ([Severity](#severity)).
 
 **Narrow is not the same as unreachable.** Where the answer is real but small, keep the finding and put the narrowness into its own sentence — "only when a project has zero modules, which the empty state allows" is information. "Could be null" is not.
 
@@ -461,8 +466,8 @@ Adjacent findings do not move the verdict — a PR that sits next to an older bu
 
 **What this PR owns goes in at its level**, by the Severity block, from the consequence as steps 6 to 6c left it:
 
-- **Blocks** → **Change before merge**, naming the clause it meets. If the noted log holds it from an earlier run, take its line out.
-- **Noted** → **Noted**, and add its line to the noted log now. If the log holds it already, leave it out of the report.
+- **Blocks** → **Change before merge**, naming the clause it meets. If the noted log or the waiting file holds it, take its line out.
+- **Noted** → **Noted**, and add its line to the waiting file ([Severity](#severity)). If the log holds it already, leave it out of the report.
 
 #### 7d. Write it
 
@@ -485,7 +490,8 @@ question box, buttons or a closing summary (Claude Desktop's wrap-up, `AskUserQu
 end the turn and hold a few hundred characters: a finding squeezed into one loses its `Repro`, and
 the user sees a "fix it" button for a bug they cannot picture. The report goes out first, every
 finding with all its labelled bullets. A box or a button afterwards carries only step 8's decision,
-never a finding.
+never a finding. Once a printed report has listed the Noted findings, move their waiting lines into the
+noted log.
 
 **Under `/pr-review loop`, print only the verdict line and the Change before merge titles here**,
 one line each, and how many are Noted. Nobody decides anything from this report, and loop.md L8 prints the full one for
