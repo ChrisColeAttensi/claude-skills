@@ -22,8 +22,6 @@ list() { # <file> <what it holds> <function>, which can set reach to add to the 
   fi
 }
 
-settings() { gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed; }
-
 merged_prs() {
   gh pr list --state merged --limit 60 --json number,title,author,files \
     --jq '[.[] | select(.author.is_bot | not)][:20][] | "#\(.number) \(.title)", (.files[].path | "  " + .)'
@@ -93,13 +91,12 @@ siblings() {
   local beside repo f
   beside="$(git rev-parse --path-format=absolute --git-common-dir)/../.."
   for repo in "$beside"/*/; do
-    for f in .claude/pr-review.md docs/agents/pr-review.md; do
+    for f in .claude/pr-review.md docs/agents/pr-review.md .agents/pr-review.md PR_REVIEW.md; do
       if [ -f "$repo$f" ]; then echo "$repo$f"; fi
     done
   done
 }
 
-list settings.json "the merge methods the repo allows" settings
 list merged-prs.txt "the last 20 merged PRs no bot wrote, with their files" merged_prs
 list fix-prs.txt "merged fix and revert PRs, the first 1200 characters of each body" fix_prs
 list fix-commits.txt "fix, crash and revert commits, also those that had no PR" fix_commits
