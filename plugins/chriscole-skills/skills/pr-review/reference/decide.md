@@ -60,11 +60,11 @@ cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
 
 - **settled confirmed** → a finding like any other, with the decider's `REPRO`. It goes through 7a to 7c.
 - **settled refuted** → dropped, into the discarded file with the evidence. An extra pass's question goes to **Decided for you** instead, without the *instead of*: the repo asked for an answer.
-- **decided, `CHANGE: needed`** → a Change-before-merge finding, carrying the decision. It gets a **Decided** bullet in the report. Its `REPRO` is the skeptic's when it has one, otherwise the decider's.
+- **decided, `CHANGE: needed`** → rule on 7c first: a Change-before-merge finding when this PR owns it, **Worth its own PR** when it does not, carrying the decision either way. A Change-before-merge finding gets a **Decided** bullet in the report. Its `REPRO` is the skeptic's when it has one, otherwise the decider's.
 - **decided, `CHANGE: none`** → the report's **Decided for you** section, so the user can see what was ruled fine and why.
 - **escalate** → **Needs your decision**, with the decider's `QUESTION` and the bar it cleared.
 
-**Append the `REPRO` of every item in those two sections**, chosen as above, to `<scratch>/pr-<n>-repros.md`, under its `path:line` and title: as you apply it here, and again for each item loop.md's L2b sends there. A fix the user asks for, by answering or overruling, starts from that file.
+**Append the `REPRO` of every item in those two sections**, chosen as above, to `<scratch>/pr-<n>-repros.md`, under its `path:line` and title: as you apply it here, and again for each item loop.md's L2b sends there. Append each decided **Worth its own PR** item's too, with its decision. A fix the user asks for, by answering or overruling, or by folding in a decided one, starts from that file.
 
 **Check the escalations before you accept them.** An escalation whose `ESCALATE` reason does not match the evidence in its own return — no irreversible effect named, no security surface, precedent cited and still "no evidence" — is the decider being cautious, not careful. Send it back once, with the bar quoted. A decision that touches security or something irreversible goes to **Needs your decision** whatever the decider said: those are never decided for the user.
 
