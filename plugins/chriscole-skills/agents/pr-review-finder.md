@@ -95,7 +95,7 @@ Every finding is either **pr** or **adjacent**, and the last schema field says w
 - **pr** — this change owns it. The diff introduced the defect, the diff made existing code wrong, or the diff is the first thing to reach an older bug. A changed caller, a removed guard, a new value the old code cannot take, a new call site that walks into a fault nothing used to hit.
 - **adjacent** — the defect was already there, and this change works in spite of it. Fixing it is a separate piece of work, with its own reason, and it belongs in its own PR.
 
-Two questions decide it, and **adjacent needs yes to both**: was the defect the same at the fixed point, and does this change do its job without the fix? Start with the minus side of the hunk; where it does not show enough, read the old file (`git show <fixed-point>:<path>`) rather than guessing.
+Two questions decide it, and **adjacent needs yes to both**: was the defect the same at the **PR base** your prompt names, and does this change do its job without the fix? Start with the minus side of the hunk; where it does not show enough, read the old file (`git show <PR base>:<path>`) rather than guessing. Your diff can start later than the PR base: a defect from a PR commit before your diff is **pr**.
 
 Age alone does not make a finding adjacent. Old code that this change now depends on is **pr** — say in the fix sentence that the code predates the branch.
 

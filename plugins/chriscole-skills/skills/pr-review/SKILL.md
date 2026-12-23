@@ -154,6 +154,8 @@ git config --local --get pr-review.last-<pr-number>   # empty on a first review
 
 Use that SHA as the fixed point **when the user asked for the increment**, and say so in the report. Step 8 writes the value back either way, so the option stays open for next time.
 
+**A narrowing moves the fixed point; the PR base stays put.** The **PR base** is where the whole change starts, and 7c and the finders judge a defect's age against it. With a PR, it is the merge-base of `baseRefName` and `HEAD`, or where the diff starts when that is earlier. With no PR, it is the fixed point the user named outright, or the merge-base for a bare branch. A loop re-review keeps the first review's.
+
 ### 2. Collect the machine's answers
 
 These are facts. They cost no judgement, they never hallucinate, and every one you gather is a question no agent has to guess at.
@@ -254,7 +256,7 @@ Hand each finder its path. An agent given a file spends no turns rediscovering w
 
 The agent definition holds the finder's contract — the bar, the risk order, the schema. The prompt supplies what is specific to this change:
 
-> Review the diff from `<fixed-point>` to `HEAD`, in `<repo path>`.
+> Review the diff from `<fixed-point>` to `HEAD`, in `<repo path>`. **PR base:** `<PR base from step 1>`.
 >
 > Your area's patch is already written to `<scratch>/area-<name>.diff`. Read it there. The files it touches are yours; read any of them at HEAD.
 >
@@ -408,7 +410,7 @@ Judge against the verbatim block, not your Goal sentence — the paraphrase is w
 
 Separate this PR's defects from the ones that want a PR of their own. Two questions, and a finding is adjacent only when both answers are yes:
 
-- **Was it already there?** The defect reads the same at the fixed point. The finder marks this; `git show <fixed-point>:<path>` settles an argument.
+- **Was it already there?** The defect reads the same at the **PR base** (step 1). The finder marks this; `git show <PR base>:<path>` settles an argument.
 - **Does this PR still work with it?** The new code does its job in spite of it. Nothing here waits on that fix.
 
 Both yes, and it belongs in its own PR. It is a separate change with a separate reason, and it is not part of what the author is asking you to approve.
