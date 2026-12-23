@@ -49,7 +49,8 @@ Done when every claim has a verdict and every candidate is covered, a gap, or dr
 
 As SKILL.md step 3, in one message: the contradicted and noisy claims, each quoted with its evidence, then
 the gaps, then whether you may start the app to prove a recipe, old or new. Ask the usual questions only
-where the profile has no answer yet.
+where the profile has no answer yet. A claim whose answer the user couldn't judge counts as **unconfirmed**: it
+keeps its wording, and U5 names it with the evidence, as a question for whoever can judge it.
 
 Nothing to ask → go on.
 

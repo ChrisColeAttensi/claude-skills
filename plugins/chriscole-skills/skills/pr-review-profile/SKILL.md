@@ -88,8 +88,10 @@ Done when every row has yielded a candidate line or a "nothing here".
 ## 3. Ask
 
 Open with what you found, in a few lines. Then ask, in one message, only what exploring could not
-settle. Number the questions, and give each the answer you would pick and why, so "all yes" is a full
-reply. Prove a tripwire by step 5 before you propose it: its hits are the evidence. The usual questions:
+settle. Number the questions, and give each the answer you would pick and why, so "all yes" answers
+them all. Close by asking which ones they can't judge, and who could: a yes from somebody who doesn't know the
+repo would turn your guess into a rule. Prove a tripwire by step 5 before you propose it: its hits are the
+evidence. The usual questions:
 
 - **What has slipped through review here and hurt?** Name the candidates the `fix` and `revert`
   history suggests. This is the question whose answer is least likely to be written down.
@@ -100,7 +102,8 @@ reply. Prove a tripwire by step 5 before you propose it: its hits are the eviden
   who logs in, and what a start touches outside this machine.
 - **Report style**, when the sibling profiles don't settle it: emoji in PR comments, yes or no.
 
-Wait for the answers.
+Wait for the answers, and when the reply skips that closing question, ask it once more. A rule that rests only
+on an answer the user couldn't judge stays out of the file: step 6 hands it over as a question for whoever can.
 
 ## 4. Write
 
