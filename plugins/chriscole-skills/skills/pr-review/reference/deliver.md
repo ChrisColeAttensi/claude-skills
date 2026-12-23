@@ -38,7 +38,7 @@ Recommend one in a sentence, with the reason. Then ask, in one question:
 - **post the comment**;
 - or fix once and post a short note at **Closing**.
 
-On fix, the **Noted** and **Worth its own PR** lists are asked in loop.md L8's question. On comment, ask about them separately, and name the tracker if the repo has one. Either way, take the answer by number — "fix 5", "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A pick given up front, alongside the fix choice, counts: those items join the fix batch from the start. So does one from an earlier run's noted log, named by its title.
+On fix, the **Noted** and **Worth its own PR** lists are asked in loop.md L8's question. On comment, ask about them separately, and name the tracker if the repo has one. Either way, take the answer by number — "fix 5", "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A pick given up front, alongside the fix choice, counts: those items join the fix batch from the start. So does one from an earlier run's noted log, named by its title. A finding that takes a base merge or an edit to the PR's text (loop.md L1, `author-step`) is left out of both fix choices unless its number comes with the choice: name those in the question.
 
 Fixes are always committed locally — editing and running checks is reversible on any branch, so where they land is never a reason not to do the work.
 

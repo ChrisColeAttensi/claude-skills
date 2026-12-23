@@ -125,19 +125,21 @@ in the main session, and mark the finding `fixed`. An action that fails leaves i
 with the reason.
 
 - **The PR's text** → `gh pr edit`. The tree is unchanged, so nothing is left to prove.
-- **The base** → `git merge <base>`, a commit of its own before the round's fixes. The round then runs
-  L3 to L7 even with nothing `open`. Where L5 and verify's V2 diff a range that holds the merge, use
-  `git log -p --first-parent --remerge-diff <range>`: it shows how the conflict was resolved and leaves
-  out what the base brought. A failure that no fixer group causes is the merge's: it stays `open`, and
-  the merge stays in.
+- **The base** → `git fetch <the remote that hosts the PR's base> <baseRefName>`, then `git merge
+  FETCH_HEAD`, a commit of its own before the round's fixes. "Already up to date" is an
+  action that failed when `HEAD` is the pushed head. When `HEAD` is ahead of it, the merge is already
+  here and only needs the push: `fixed`. The round then runs L3 to L7 even with nothing `open`. Where
+  L5 and verify's V2 diff a range that holds the merge, use `git log -p --first-parent --remerge-diff
+  <range>`: it shows how the conflict was resolved and leaves out what the base brought. A failure that
+  no fixer group causes is the merge's: it stays `open`, and the merge stays in.
 
 **Settle a `picked` finding's shape before L2.** When its **Fix** names more than one and it has no
 **Decided** line, run [decide.md](./decide.md) on it now and apply the answer as L2b does, so the
 first round can fix it.
 
 **A `picked` finding never holds up the verdict.** One that is out of attempts, or still unfixed when no round
-follows, goes back to `noted` or `adjacent` with the reason. Before L4 commits, take its hunks and
-its test out of the tree, also from a file another fix shares.
+follows, goes back to `noted` or `adjacent` with the reason. Its fix comes out of the tree
+as L2 says for **no round follows**.
 
 Nothing `open`, and no base merged → nothing to fix, and nothing changed to verify. Skip to L8, however many are `noted`. The PR is
 already green when its build and tests are, and no `escalated` or `author-step` finding Blocks.
@@ -147,7 +149,7 @@ already green when its build and tests are, and no `escalated` or `author-step` 
 **Group the open findings by file.** Two findings that touch the same file, or a file and its
 direct caller, are one group. Groups must be disjoint — two fixers never hold the same file, because
 nothing stops one overwriting the other. A finding whose **Decided** line says to add a test harness
-also owns the manifest, solution and config files the harness needs: name them in its file set.
+also owns the manifest, lockfile, solution and config files the harness needs: name them in its file set.
 
 Spawn one `pr-review-fixer` per group, **all in a single message**. The agent definition holds the
 contract — red, then green, per finding; the prompt carries the specifics:
@@ -216,10 +218,15 @@ Two more fields, checked before L3:
 
 **Take every `failed` fix out before L3**, whichever rule failed it: `hold.sh drop <FILES and TEST>`,
 so L4 never commits it and the next fixer starts from the defect. It returned no files or test → skip this:
-given none, the script acts on the whole tree. Its files hold another finding's hunks too → revert
-nothing; those files stay out of this round's commit, and **Last attempt failed because** says the old
-edit is still there, to be undone before the new test is run. A fixed finding in those files stays
-`fixed`, and its commit is the round that commits the file.
+given none, the script acts on the whole tree. When its files hold another finding's hunks too:
+
+- **A round follows** → revert nothing; those files stay out of this round's commit, and **Last attempt
+  failed because** says the old edit is still there, to be undone before the new test is run. A fixed
+  finding in those files stays `fixed`, and its commit is the round that commits the file.
+- **No round follows** (L2b says when) → take out its own hunks and test before L4, and run the machine
+  checks on what is left, so the good fix beside it is committed now. The hunks can't be separated, or
+  the checks fail without them → `hold.sh drop` the whole group. Its findings go back to `open`, a
+  `picked` one to `noted` or `adjacent`.
 
 ### L2b. Decide
 
@@ -249,9 +256,8 @@ Spawn one `pr-review-decider` per question, **all in a single message**, with
 
 A held fix's decision applies as **The author's lines** says. A fix L3 left unsettled goes by what
 the answer keeps. Settled refuted, or a `DECISION` that keeps the fix as it is → `fixed`, with any
-decision as its **Decided** line. Any other answer takes its state from the list above, and the fix's
-own hunks, test included, come out before L4, also from a file another fix shares; **settled
-confirmed** counts as an attempt.
+decision as its **Decided** line. Any other answer takes its state from the list above, and the fix
+comes out as L2 says for **no round follows**; **settled confirmed** counts as an attempt.
 
 A finding a fixer sends back to L2b a second time, after it already had a decision, is `stuck`: the
 decision did not make it fixable.
@@ -499,9 +505,12 @@ Print it whole, before any question, and move the waiting Noted lines into the n
    first gets its place, as [deliver.md](./deliver.md) says; only a fold goes to L2.
 2. **A verify failure the loop caused** (verify.md's **No round left**), or a `picked` fix that did not
    work in the app — revert the named commit, or keep it.
-3. **After fix once or a later pick's round, with anything still open** — fix until green, which runs
-   from L2 with the ledger kept, for up to three more rounds.
-4. **Noted** and **Worth its own PR** items — fix or fold any into this branch, answered by number as
+3. **After fix once or a round that 4 or 5 started, with anything still open** — fix until green, which
+   runs from L2 with the ledger kept, for up to three more rounds.
+4. **`author-step`** items — take any of the actions, by number, as L1 says. A base merge is one more
+   round, from L3 when nothing is `open`, however many have run. Then restate the verdict, and
+   **Closing** below goes by the new one.
+5. **Noted** and **Worth its own PR** items — fix or fold any into this branch, answered by number as
    [deliver.md](./deliver.md) takes it (they join the ledger as L1 says of a pick, one a decider
    returned with its Repro and **Decided** line from `<scratch>/pr-<n>-repros.md`, and the loop runs one
    more round from L2, however many have run; the question says so), or leave them for their own work;

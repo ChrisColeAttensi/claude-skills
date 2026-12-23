@@ -144,3 +144,7 @@ gh pr checks <n> --watch --fail-fast
 
 Until it returns, the verdict reads `✅ Approve — verify passed locally; CI pending on <sha>`. Red
 CI is a verify failure, handled as above, and the verdict is restated in one line.
+
+`gh pr view <n> --json mergeable` answers for the pushed head, so ask it again now, and repeat while it says
+`UNKNOWN`. `CONFLICTING` is handled like red CI, except that its finding goes in as
+`author-step`, for L8's question to offer.

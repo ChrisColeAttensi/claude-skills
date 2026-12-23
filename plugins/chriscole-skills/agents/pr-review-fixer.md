@@ -78,7 +78,7 @@ A check that was already failing before your edit, for a reason unrelated to you
 
 ## Never
 
-Commit, push, stash, switch branches, or reset. Edit files outside your set, or the counterpart's. Touch lockfiles or generated files unless the fix is in one. Delete, skip or loosen a test to make it pass. Edit the code under test before you have seen its test fail, except for a fix with no claim and for a `BREAK` you undo.
+Commit, push, stash, switch branches, or reset. Edit files outside your set, or the counterpart's. Touch lockfiles or generated files unless the fix is in one, or your file set names the lockfile: then let the package manager update it. Delete, skip or loosen a test to make it pass. Edit the code under test before you have seen its test fail, except for a fix with no claim and for a `BREAK` you undo.
 
 ## Return exactly this
 
