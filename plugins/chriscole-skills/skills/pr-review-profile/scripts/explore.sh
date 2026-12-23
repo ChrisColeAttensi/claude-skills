@@ -12,10 +12,11 @@ default=${1:?usage: explore.sh <default branch> <out dir>}
 out=${2:?usage: explore.sh <default branch> <out dir>}
 mkdir -p "$out" || exit 1
 
-list() { # <file> <what it holds> <function>
+list() { # <file> <what it holds> <function>, which can set reach to add to the line
+  reach=
   if "$3" >"$out/$1" 2>"$out/$1.err"; then
     rm -f "$out/$1.err"
-    echo "$out/$1 · $(wc -l <"$out/$1" | tr -d ' ') lines · $2"
+    echo "$out/$1 · $(wc -l <"$out/$1" | tr -d ' ') lines · $2$reach"
   else
     echo "$out/$1 · FAILED, see $out/$1.err · $2"
   fi
@@ -53,11 +54,21 @@ issues() {
   done
 }
 
+# Bots can fill whole pages, so each kind pages on until it has 100 comments from people, 20 pages at most.
 comments() {
-  local kind
+  local kind page people rows oldest
   for kind in pulls issues; do
-    gh api "repos/{owner}/{repo}/$kind/comments?sort=created&direction=desc&per_page=100" \
-      --jq '.[] | select(.user.type != "Bot") | "\(.html_url) \(.path // "") \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])"' || return 1
+    people=0
+    for ((page = 1; page <= 20 && people < 100; page++)); do
+      # The first row is the date of the page's oldest comment, empty past the last page.
+      rows=$(gh api "repos/{owner}/{repo}/$kind/comments?sort=created&direction=desc&per_page=100&page=$page" \
+        --jq '(.[-1].created_at // "" | .[0:10]), (.[] | select(.user.type != "Bot") | "\(.html_url) \(.path // "") \(.body | length) chars — \(.body | gsub("\\s+"; " ") | .[0:200])")') || return 1
+      oldest=${rows%%$'\n'*}
+      if [ -z "$oldest" ]; then oldest="the first"; break; fi
+      tail -n +2 <<<"$rows"
+      people=$((people + $(wc -l <<<"$rows") - 1))
+    done
+    reach="$reach · $kind: $people back to $oldest"
   done
 }
 
