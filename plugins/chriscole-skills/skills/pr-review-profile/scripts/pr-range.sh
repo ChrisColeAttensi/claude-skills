@@ -8,14 +8,14 @@
 set -euo pipefail
 
 n=${1:?usage: pr-range.sh <pr-number>}
-ids=$(gh pr view "$n" --json headRefOid,mergeCommit --jq '"\(.headRefOid) \(.mergeCommit.oid // "")"')
-head=${ids%% *} merge=${ids#* }
+ids=$(gh pr view "$n" --json headRefOid,baseRefOid,mergeCommit --jq '"\(.headRefOid) \(.baseRefOid) \(.mergeCommit.oid // "")"')
+read -r head target merge <<<"$ids"
 [ -n "$merge" ] || { echo "PR $n has no merge commit" >&2; exit 1; }
 git cat-file -e "$head" 2>/dev/null || git fetch -q origin "refs/pull/$n/head"
 git cat-file -e "$merge" 2>/dev/null || git fetch -q origin "$merge"
 if [ "$merge" = "$head" ]; then # a fast-forward: what landed is the PR's own commits, so merge^ is one of them
-  first=$(gh pr view "$n" --json commits --jq '.commits[0].oid')
-  base=$(git rev-parse "$first^")
+  git cat-file -e "$target" 2>/dev/null || git fetch -q origin "$target"
+  base=$(git merge-base "$target" "$head")
 else
   base=$(git merge-base "$head" "$merge^")
 fi
