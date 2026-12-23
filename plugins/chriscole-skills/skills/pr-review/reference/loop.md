@@ -296,7 +296,7 @@ stands:
 > <git diff -- <the fixer's FILES>, for this finding's hunks, test included>
 > ```
 >
-> **The regression test:** `<TEST>`, run with `<RUN>`. It failed without the change and passes with it. Judge whether it actually exercises the claim — a test that asserts something next to the fault proves nothing. *Or, for a fix with no claim:* none, since it changes only <what the fixer's `RED` names>. Judge the change itself.
+> **The regression test:** `<TEST>`, run with `<RUN>`. It failed without the change and passes with it. Judge whether it actually exercises the claim — a test that asserts something next to the fault proves nothing. *Or, for a fix with no claim:* none, since it changes only <what the fixer's `RED` names>. Judge the change itself. *Or, for a finding that is a missing or weak test:* `<TEST>` is the fix. It fails with `<BREAK>` in place and passes without it.
 >
 > **Lines this PR wrote that the change removes or rewrites:** <the author's-lines check above, each with what it said and, when covered, what covers it: "the finding's own line", "named in Decided", or "carrier edit" — or "none">
 > **Decided:** <the finding's Decided line, copied — or "none">
@@ -459,8 +459,8 @@ this order:
    each item's `REPRO`, read from `<scratch>/pr-<n>-repros.md`, becomes its Repro (a `stuck` finding
    keeps the one it has), and the loop runs again from L2, same ledger, two more rounds. One marked
    `not this PR's` first gets its place, as [deliver.md](./deliver.md) says; only a fold goes to L2.
-2. **A verify failure the loop caused** (verify.md's **No round left**) — revert the named commit,
-   or keep it.
+2. **A verify failure the loop caused** (verify.md's **No round left**), or a `picked` fix that did not
+   work in the app — revert the named commit, or keep it.
 3. **After fix once, with anything still open** — fix until green, which runs from L2 with the
    ledger kept and the cap at 4 counting the round already run.
 4. **Noted** and **Worth its own PR** items — fix or fold any into this branch, answered by number as

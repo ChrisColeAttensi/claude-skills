@@ -21,7 +21,7 @@ confirming click", "installed apps can't start". Name the outcome alone: a cause
 
 One `pr-review-finder`, in the same message as the area finders:
 
-> Work backwards from outcomes, in `<repo path>`. The change is `<fixed-point>` to `HEAD`. All of it is yours, across areas, with whatever code it calls or is called by. Read the files at HEAD; the patches, `<every area-<name>.diff path>`, are there for what a line replaced. Other finders read the diff forwards. The order below replaces **Read risk-first** in your instructions.
+> Work backwards from outcomes, in `<repo path>`. The change is `<fixed-point>` to `HEAD`. All of it is yours, across areas, with whatever code it calls or is called by. Read the files at HEAD; the patches, `<every area-<name>.diff path>`, are there for what a line replaced. Other finders read the diff forwards. The order below replaces **Read risk-first** in your instructions, and looking a line up in the patches replaces reading your patch first.
 >
 > **The outcomes:**
 > 1. <outcome>

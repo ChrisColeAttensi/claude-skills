@@ -1,6 +1,6 @@
 # Step 8 — fix or comment
 
-With small findings, a comment is ceremony wrapped around work we could just do.
+When what blocks is small, a comment is ceremony wrapped around work we could just do.
 
 **Invoked as `/pr-review loop`** → the user already answered at preflight. Ask nothing here: go
 straight to [loop.md](./loop.md) L1, and come back to **Closing** below from its L8.

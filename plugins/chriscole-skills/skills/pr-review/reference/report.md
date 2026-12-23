@@ -44,7 +44,7 @@ The author is reading this at the end of their day, on a phone, on a change they
 
 ### 1. <plain-language title — what goes wrong, not what the code does>
 
-`path:line` · blocks: <the Severity clause it meets> · <new here | older than the branch>
+`path:line` · blocks: <the Severity clause it meets> · <breaks a house rule | not what the PR says it does> · <new here | older than the branch>
 
 - **What happens** — <who is doing what, and what they see — one sentence, no code words>
 - **Why** — <the mechanism, one sentence — this is where the code words go>

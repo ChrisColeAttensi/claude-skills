@@ -91,7 +91,8 @@ Three of the 15 runs had nothing that blocks.
 ## pr-review: why one finder works backwards
 
 On the same PR, the backwards finder got the code from the second review and five outcomes to trace. Run twice
-on the text in `reference/backwards.md`, it found the same nine faults both times. The 15 reviews had needed
+on the text in `reference/backwards.md`, all but a later clause on when to open the patches, it found the same
+nine faults both times. The 15 reviews had needed
 until run 15 to report them all, among them a held Enter key that publishes without a confirmation, and two
 ways to leave users in a restart loop. Each run took over 5 minutes and 298k to 352k tokens.
 

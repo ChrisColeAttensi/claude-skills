@@ -21,7 +21,7 @@ model: opus
 | 6b | Try the findings in the running app — only after a live check was approved | one agent |
 | 6c | **Decide** — settle or decide every open question, escalate only what must be | agents, one per question |
 | 7 | Rule on reach, intent, ownership and level, then report | main session |
-| 8 | Comment, or **fix** — the loop: fix test-first, prove, re-review, then **verify** the whole PR; nothing is green until verify passes | main session + agents |
+| 8 | Comment, or **fix** — the loop: fix test-first, prove, re-review, then **verify** the whole PR; after a fix, nothing is green until verify passes | main session + agents |
 
 **`/pr-review loop`** runs the same steps unattended: every question is asked up front, and step 8
 goes straight into the loop, round after round, until green or stuck.
@@ -500,8 +500,8 @@ reached, so the next one can start here.
 **Every code fix runs through [reference/loop.md](./reference/loop.md)** — fix once is one round,
 fix until green runs to the round cap. Invoked as `/pr-review loop`, step 8 asks nothing: go
 straight to loop.md L1. **Review → fix → verify**: the loop ends with
-[reference/verify.md](./reference/verify.md) on the final commit, and only a verify that passes
-makes the verdict **✅ Approve**.
+[reference/verify.md](./reference/verify.md) on the final commit, and once anything was fixed, only a
+verify that passes makes the verdict **✅ Approve**.
 
 ## When something goes wrong
 

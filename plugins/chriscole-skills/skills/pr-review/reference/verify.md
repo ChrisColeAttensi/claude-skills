@@ -94,7 +94,8 @@ every fixed finding the app can show, in one list: one app, one login, one drive
 running app; restart it only when a fix touched how it starts.
 
 Premise no longer holds, or a fixed finding that Blocks reproduces → a verify failure. A `picked` finding that
-reproduces goes back to `noted` or `adjacent`, with what was seen.
+reproduces goes back to `noted` or `adjacent`, with what was seen. Its commit stays: the report
+names it, says the fix did not work, and loop.md L8's question offers to revert it, as under **No round left**.
 
 ## Green, or not
 
