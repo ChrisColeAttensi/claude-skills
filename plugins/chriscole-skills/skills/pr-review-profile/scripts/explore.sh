@@ -2,14 +2,15 @@
 # The lists behind step 2's source table, each in a file of its own, so a long one is read whole
 # instead of losing its middle in shell output.
 #
-#   explore.sh <default branch> <out dir>
+#   explore.sh <remote> <default branch> <out dir>
 #
 # Run from the repo root, with an out dir outside it. Prints one line per list: file, line count,
 # what it holds. A list that fails says so, and the others still run. Needs git and an authenticated gh.
 set -uo pipefail
 
-default=${1:?usage: explore.sh <default branch> <out dir>}
-out=${2:?usage: explore.sh <default branch> <out dir>}
+remote=${1:?usage: explore.sh <remote> <default branch> <out dir>}
+default=${2:?usage: explore.sh <remote> <default branch> <out dir>}
+out=${3:?usage: explore.sh <remote> <default branch> <out dir>}
 mkdir -p "$out" || exit 1
 
 list() { # <file> <what it holds> <function>, which can set reach to add to the line
@@ -39,7 +40,7 @@ fix_prs() {
     --jq '.[] | select(.title | test("^(fix|revert)"; "i")) | "#\(.number) \(.title) · \(.body | length) chars\n\(.body[0:1200])\n"'
 }
 
-fix_commits() { git log "origin/$default" --no-merges -i -E --grep='fix|crash|revert' -60 --format='%h %cs %s'; }
+fix_commits() { git log "$remote/$default" --no-merges -i -E --grep='fix|crash|revert' -60 --format='%h %cs %s'; }
 
 # Dependabot's own update runs can fill the newest failures, so they are dropped from a longer list.
 failed_runs() {

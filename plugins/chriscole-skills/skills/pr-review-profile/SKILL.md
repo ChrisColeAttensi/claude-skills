@@ -22,10 +22,16 @@ says how to check it cheaply; the rule itself stays where it lives.
 Work from the repo root, since the paths below and in every later step start there:
 `cd "$(git rev-parse --show-toplevel)"`. `<default branch>` is what
 `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` prints, and `<skill dir>` is the base directory
-this skill was loaded from.
+this skill was loaded from. `<remote>` is the remote whose URL, https or ssh, is the repo that
+`gh repo view --json nameWithOwner --jq .nameWithOwner` prints: in a fork's clone, `origin` can be the fork. When
+no remote's is, have the user name the remote or add it before you go on.
 
-Run `git fetch origin`, then
-`git log --oneline HEAD..origin/<default branch> -- <the paths in pr-review's step 0 lookup>`. When it prints
+When `gh repo view --json isFork --jq .isFork` prints `true`, `gh` answers for a fork: ask the user whether the
+profile is for it or for its parent. For the parent, run `gh repo set-default <parent>`, then look up
+`<default branch>` and `<remote>` again.
+
+Run `git fetch <remote>`, then
+`git log --oneline HEAD..<remote>/<default branch> -- <the paths in pr-review's step 0 lookup>`. When it prints
 anything, the checkout lacks profile changes that are already merged: tell the user, and have them bring in the
 default branch. Edit nothing until it prints nothing. Then run the lookup.
 
@@ -41,8 +47,8 @@ Otherwise this is a new one: go on through steps 2 to 6. Its path is `docs/agent
 
 ## 2. Explore
 
-Set up a throwaway worktree of the default branch as `origin` has it, fetched in step 1
-(`git worktree add --detach <path> origin/<default branch>`, on a short path, since `node_modules` can
+Set up a throwaway worktree of the default branch as `<remote>` has it, fetched in step 1
+(`git worktree add --detach <path> <remote>/<default branch>`, on a short path, since `node_modules` can
 outgrow Windows' limit), with the runtime the repo pins and its dependencies installed. Start the build and
 the tests there now, in the background: they are slow, and what fails belongs in step 3's questions. Keep
 to any limits the repo's docs, or an existing profile, set on a local run.
@@ -65,9 +71,9 @@ Go through every row. The sources are independent, so read them together.
 | review comments, pr-review's overrides log | what reviewers wave off, and what they keep asking for |
 | a profile in a sibling repo of the same owner | the user's house style for reports, by majority; counterparts seen from the other side |
 
-`bash <skill dir>/scripts/explore.sh <default branch> <out dir>` writes the lists from GitHub, the git history and
-the clones beside this one, a file for each, and prints what each holds. Put `<out dir>` outside the checkout, and
-read every file with the Read tool.
+`bash <skill dir>/scripts/explore.sh <remote> <default branch> <out dir>` writes the lists from GitHub, the git
+history and the clones beside this one, a file for each, and prints what each holds. Put `<out dir>` outside the
+checkout, and read every file with the Read tool.
 
 Then read whole what those lists only name: the long comments, since a review's findings come after its
 opening, and the body of each issue, PR or commit where something hurt. Where `fix-prs.txt` and
@@ -147,8 +153,8 @@ cut what fails:
   caused the bug (`refs/pull/<n>/head` when it was fixed before the squash), and breaks you plant. If a test
   or CI already fails on that same line, cut the check. Then run it over the sample and look
   at every hit: `git diff -w <base> <head>`, or a checkout of the few heads that touch its files when it reads
-  the tree. `bash <skill dir>/scripts/pr-range.sh <n>` prints a merged PR's `<base> <head>`, whatever the merge
-  method; a sample commit's are `<commit>^ <commit>`. A real defect proves the check. A check whose hit is the
+  the tree. `bash <skill dir>/scripts/pr-range.sh <remote> <n>` prints a merged PR's `<base> <head>`, whatever the
+  merge method; a sample commit's are `<commit>^ <commit>`. A real defect proves the check. A check whose hit is the
   verdict, and that fires on harmless merges, is noise or a rule the team no longer holds: cut it, or ask. One that only finds
   the lines the row's condition is about may hit harmlessly, as long as the hits are few.
 - **Rules in the standards digest** — the source says what the rule claims, and the sample PRs that trigger
