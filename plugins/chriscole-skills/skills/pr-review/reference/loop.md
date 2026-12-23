@@ -423,8 +423,8 @@ Print it whole, before any question. Then **one question**, carrying whichever o
 this order:
 
 1. **Needs your decision** items — once the user answers, their answers become **Decided** lines,
-   each item's kept `REPRO` becomes its Repro, and the loop runs again from L2, same ledger, two more
-   rounds.
+   each item's `REPRO`, read from `<scratch>/pr-<n>-repros.md`, becomes its Repro (a `stuck` finding
+   keeps the one it has), and the loop runs again from L2, same ledger, two more rounds.
 2. **A verify failure the loop caused** (verify.md's **No round left**) — revert the named commit,
    or keep it.
 3. **After fix once, with anything still open** — fix until green, which runs from L2 with the
