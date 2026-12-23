@@ -44,10 +44,11 @@ Then check two things in the output:
 
 Only when something is red: tell whether the fixes caused it. When step 2 has the local result in
 `<scratch>/pr-<n>-baseline.txt`, compare. When step 2 took CI's word, run the failing tests alone at
-`<start>` — not the whole suite. Passed at `<start>`, fails now → a fix broke it. That is the
-headline failure of this step. Red at the baseline or at `<start>` too → the fixes did not cause
-it: it is an open finding the ledger already holds, reported under **Change before merge**, and it
-does not fail verify — but the verdict stays **Request changes** while it is red.
+`<start>` — not the whole suite. Passed at `<start>`, fails now → a fix broke it, or a
+base merged since did (**No round left** tells them apart). That is the headline failure of this step.
+Red at the baseline or at `<start>` too → the fixes did not cause it: it is an open finding the
+ledger already holds, reported under **Change before merge**, and it does not fail verify — but the
+verdict stays **Request changes** while it is red.
 
 A test that fails once and passes on one rerun is flaky: name it in the report, it does not fail
 the step. Twice is not flaky.
@@ -124,8 +125,9 @@ the fixes caused, not only the first.
 verdict says the loop's own commits broke something, and loop.md L8's question asks whether to
 revert them. On a yes, `git revert <group sha>` — a new commit, so nothing is lost — mark the
 findings `↳ fix reverted: <what it broke>`, and rerun **V1 only** on the new `<final>`: removing a
-fix cannot create what V2 or V3 look for. No single group is the cause → the fixes interact; see
-failure-modes.
+fix cannot create what V2 or V3 look for. No single group is the cause → when the range
+holds a base merge, take every group out together and rerun: still red → the failure is the merge's, as
+loop.md L1 says, and no fix is offered for revert. Otherwise the fixes interact; see failure-modes.
 
 A loop that stopped with something that Blocks left is not green, even when its tree is no worse than
 `<start>`: the verdict is **Request changes**, naming what is left.

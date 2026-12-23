@@ -496,7 +496,13 @@ was committed and the PR passes L1's already-green test. After fixes, the facts 
 **🛑 Request changes**, and the reason names what is left; a verify failure names what the fixes broke.
 
 Print it whole, before any question, and move the waiting Noted lines into the noted log (SKILL.md
-**Severity**). Then **one question**, carrying whichever of these apply, in this order:
+**Severity**).
+
+**A push the user already said yes to goes out now**, before the question: on their own branch, when the
+loop ended green. Do **Closing**'s push and record, then verify.md's **Pushed**, its CI watch in the
+background.
+
+Then **one question**, carrying whichever of these apply, in this order:
 
 1. **Needs your decision** items — once the user answers, an answer that accepts the code as it is
    makes its item `ruled-fine`. The other answers become **Decided** lines, each item's
@@ -508,8 +514,7 @@ Print it whole, before any question, and move the waiting Noted lines into the n
 3. **After fix once or a round that 4 or 5 started, with anything still open** — fix until green, which
    runs from L2 with the ledger kept, for up to three more rounds.
 4. **`author-step`** items — take any of the actions, by number, as L1 says. A base merge is one more
-   round, from L3 when nothing is `open`, however many have run. Then restate the verdict, and
-   **Closing** below goes by the new one.
+   round, from L3 when nothing is `open`, however many have run.
 5. **Noted** and **Worth its own PR** items — fix or fold any into this branch, answered by number as
    [deliver.md](./deliver.md) takes it (they join the ledger as L1 says of a pick, one a decider
    returned with its Repro and **Decided** line from `<scratch>/pr-<n>-repros.md`, and the loop runs one
@@ -519,9 +524,10 @@ Print it whole, before any question, and move the waiting Noted lines into the n
 An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision is handled like 1,
 and logged as [deliver.md](./deliver.md) says.
 
-Then deliver.md's **Closing**: push only if **verify passed** — on the user's branch when they said
-yes earlier, with no second ask; on someone else's branch after asking once, there — post the comment or short note if that was chosen — otherwise offer
-it, once — and record `pr-review.last-<n>`. A loop that did not end green never pushes, whatever
+**After the answer**, restate the verdict, then do what is left of deliver.md's **Closing**. Push only if
+**verify passed**: on the user's branch, whatever the answer added or made green, under the same yes; on
+someone else's, after asking once, there; post the comment or short note if that was chosen — otherwise offer it,
+once — and record `pr-review.last-<n>`. A loop that did not end green never pushes, whatever
 was chosen earlier. After a push, verify.md's **Pushed** section runs: CI on the pushed SHA gets the
 last word, and red CI is a verify failure — one more round if the cap allows, otherwise the verdict
 is restated as not green.
