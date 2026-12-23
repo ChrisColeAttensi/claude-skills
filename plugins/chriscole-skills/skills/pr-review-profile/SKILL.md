@@ -98,8 +98,8 @@ evidence. The usual questions:
   three to five **worst outcomes**, the ones that must never happen here, and offer your own list.
 - **What should a review stop reporting?** Offer the findings reviewers waved off.
 - **Rules and extra passes only comments or issues support** — keep or drop, one by one.
-- **Which written rules should hold up a merge by themselves?** A review only notes a breach that reaches
-  nobody, unless the profile marks the rule as blocking.
+- **Which written rules should hold up a merge by themselves?** By default a breach blocks only through what it
+  does.
 - **Which choices should always come to a person?** For the decision policy.
 - **Should a review start the app?** Only where there is an app to start: when it fires, in which mode,
   who logs in, and what a start touches outside this machine.

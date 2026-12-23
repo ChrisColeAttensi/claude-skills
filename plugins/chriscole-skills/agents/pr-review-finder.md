@@ -84,9 +84,9 @@ This is the stopping rule. When you are opening files you cannot justify in one 
 
 A test earns its place by its **claim**: a behaviour a user or caller relies on, that a shipped bug would break. So a missing or weak test is a finding when you can state the claim, and name the edit to the production code that breaks it while every test stays green. That edit is the finding's trigger. Search the other tests before you say so: the one that would go red can live in another file, at the class that owns the behaviour.
 
-Look where an unguarded rule costs most: money, authentication, secrets, data loss, an act that can't be undone, and what holds when one of those fails halfway.
+Look hardest at the rules whose missing test Blocks, by the **Severity** block, and at what holds when one of them fails halfway.
 
-Everything else about tests, count and move on. Layout, styling and copy; a constant or a default; code with no branch of its own; the framework; a test double: none of them has a claim to guard. A test this change deleted leaves a gap only when its claim has no other test.
+These have no claim, so count them and move on: layout, styling and copy; a constant or a default; code with no branch of its own; the framework; a test double. A test this change deleted leaves a gap only when its claim has no other test.
 
 ## Do not duplicate the machine
 

@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review a PR the cheap way round — machine facts first, then the repo's own written rules, then one risk-first reading of the diff, then a skeptic per finding — and report only the defects that survive being argued with and that somebody will actually meet, split into what blocks the merge and what is only noted. Then comment, or fix test-first and re-review; `/pr-review loop` fixes round after round, unattended, until nothing blocks and the whole PR verifies green.
+description: Review a PR the cheap way round — machine facts first, then the repo's own written rules, then one risk-first reading of the diff, then a skeptic per finding — and report only the defects that survive being argued with and that somebody will actually meet. Then comment, or fix test-first and re-review; `/pr-review loop` fixes round after round, unattended, until nothing blocks and the whole PR verifies green.
 argument-hint: "[loop] [PR number, URL, branch or SHA]"
 disable-model-invocation: true
 model: opus
@@ -52,9 +52,6 @@ This block is the only definition of the two levels. Where a prompt asks for it,
 > - **A false claim in the PR's description** is Noted, unless it would mislead whoever merges about the risk.
 > - **A failing build, a failing test and a merge conflict** always Block.
 
-The finder proposes a level. Step 6 sets it, from the consequence as the skeptic left it, and 7c takes it again
-where step 6b or 6c changed that consequence.
-
 **The noted log** remembers a PR's Noted findings between runs, so each is reported once. It lives beside the
 overrides log, in the repo's git directory. With no PR, the branch name stands in for the number, each `/` as a `-`:
 
@@ -63,8 +60,7 @@ cat "$(git rev-parse --git-common-dir)/pr-review-noted-<pr-number>.md" 2>/dev/nu
 ```
 
 One line per finding, whole enough to fix from later:
-`path:line · <title> · <what happens> · repro: <REPRO> · fix: <Fix> · <date> at <short sha>`. Step 3 reads it, 7c
-adds to it, and a finding that gets fixed has its line removed.
+`path:line · <title> · <what happens> · repro: <REPRO> · fix: <Fix> · <date> at <short sha>`.
 
 ## Process
 
@@ -281,7 +277,7 @@ bash <skill dir>/scripts/surroundings.sh <fixed-point> [search root — default:
 
 Spawn one `pr-review-finder` per area, and one more that works backwards, all in a single message. Only a diff small enough for step 1's inline path gets no finder at all.
 
-**The backwards finder** starts from the worst outcomes this PR could let happen and traces each one back to every path that could cause it, across the borders the area finders keep to. Read [reference/backwards.md](./reference/backwards.md) now: it says how to choose the outcomes, holds the prompt, and says what to do with what comes back. A review narrowed to an increment skips it.
+**The backwards finder** traces this PR's worst outcomes back to every path that could cause them, across areas. Before you spawn anything, read [reference/backwards.md](./reference/backwards.md): you choose the outcomes, and it holds the prompt. A review narrowed to an increment, the loop's re-review included, skips it.
 
 First write each area's patch to its own scratch file, in one message:
 
@@ -388,7 +384,7 @@ Then apply the verdicts, and this is not negotiable — a refuted finding does n
 
 Where a skeptic returns a `CORRECTION`, take it: it read the code more closely than the finder did.
 
-**Then set the level** of every confirmed and unsettled finding, by the Severity block, from the consequence as it now stands. A finding whose worst case the skeptic narrowed can drop to Noted, and one it widened can rise.
+**Then set the level** of every confirmed and unsettled finding by the Severity block, from the consequence as the skeptic left it. The finder's level was a proposal, and step 6c needs the real one.
 
 Findings the finder marked `adjacent` go through a skeptic like any other — a wrong claim about old code is still a wrong claim, and the user is going to decide what to do about it. Their marking changes where they are reported, not whether they are checked.
 
@@ -463,7 +459,10 @@ The second question is the one that does the work. A defect can predate the bran
 
 Adjacent findings do not move the verdict — a PR that sits next to an older bug is still mergeable. They go in their own section, so the user can choose: fold it in here, or raise it as its own piece of work.
 
-**What this PR owns goes in at its level**, taken again by the Severity block where step 6b or 6c changed the consequence. Blocks goes under **Change before merge**, naming the clause it meets. Noted goes under **Noted**, and into the noted log now. A finding already in that log is left out, unless it Blocks now: then it goes under **Change before merge**, and its line leaves the log.
+**What this PR owns goes in at its level**, by the Severity block, from the consequence as steps 6 to 6c left it:
+
+- **Blocks** → **Change before merge**, naming the clause it meets. If the noted log holds it from an earlier run, take its line out.
+- **Noted** → **Noted**, and add its line to the noted log now. If the log holds it already, leave it out of the report.
 
 #### 7d. Write it
 

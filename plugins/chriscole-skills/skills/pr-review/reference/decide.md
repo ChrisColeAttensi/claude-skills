@@ -8,7 +8,7 @@ A review that ends in a list of questions has handed its hardest work back to th
 - every question an extra pass raised;
 - every confirmed finding that Blocks and whose fix has **more than one reasonable shape** with different effects — the finder's or skeptic's `Fix` names a choice ("either reject it or default it"), or the right behaviour is a product call rather than a correction.
 
-A confirmed finding with one obvious fix is not a question. Leave it alone. Neither is a **Noted** finding: nobody has asked for its fix yet, so its competing shapes stand in its `Fix`, and an unsettled one goes to the discarded file with what would settle it. If the user picks it later, the fix loop decides it then.
+A confirmed finding with one obvious fix is not a question. Leave it alone. Neither is a **Noted** one, handled as SKILL.md step 6c says: when the user picks it, the fix loop decides it.
 
 **Spawn one `pr-review-decider` per question, all in a single message.** The agent definition holds the evidence ladder and the escalation bar. The prompt carries:
 

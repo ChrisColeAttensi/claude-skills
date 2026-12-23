@@ -83,8 +83,8 @@ small, and step 5's full paste would cost more than the reading:
 
 Each candidate goes to one `pr-review-verifier`, all in one message, as step 6 — at most the four
 of highest consequence; a focused read of a small diff that returns more is guessing. Confirmed with
-a `REPRO`, through 7a, and it Blocks → a verify failure. One that is only Noted goes to the ledger as `noted`, and
-into the noted log.
+a `REPRO`, through 7a, and it Blocks → a verify failure. One that is only Noted goes to the ledger as `noted`,
+and into the noted log.
 
 ## V3. The premise, in the app
 

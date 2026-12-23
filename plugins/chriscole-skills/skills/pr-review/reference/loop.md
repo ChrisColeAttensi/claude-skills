@@ -26,8 +26,9 @@ Review → fix → review → fix … → **verify**. The rounds converge; verif
   to a behaviour is test-driven — a test that fails on the defect is written and seen red before the
   fix, and seen green after — and the loop re-runs that test with the fix taken out, to see it fail
   for the right reason. Then the same skeptic that confirmed the defect is asked the same question against the
-  new code. Red without the fix, green with it, and refuted now means fixed. Copy, layout, styling, a
-  label or docs make no claim a test could guard, so for a fix to those the skeptic is the whole proof.
+  new code. Red without the fix, green with it, and refuted now means fixed. A fix with **no claim**
+  (it changes only copy, layout, styling, a label or docs) has nothing a test could guard: there the
+  skeptic is the whole proof.
 - **Hide new damage.** A fix is new code. So every round's commits go back through the full review
   — finders, skeptics, rulings — not just the checks.
 - **Ship a broken PR.** No round checks the PR the user will merge: all the rounds at once, against
@@ -177,9 +178,8 @@ skeptic's `REPRO` against the fixed code, the red check that passed, or the fail
 under the finding, as **Last attempt failed because:**. The next fixer starts from red again.
 
 Apply the returns: `fixed` with `RED` and `GREEN` filled in → L3 proves it. `fixed` with
-`RED: none — no claim` → check that the change touches only copy, layout, styling, a label or docs.
-Then the skeptic alone proves it in L3, and nothing is missing. When it changes what the code does,
-it is `failed`, with "the change has a claim, and no test" as the reason. `fixed` with any other
+`RED: none — no claim` → check the change: it has no claim → the skeptic alone proves it in L3. It
+changes what the code does → `failed`, with "the change has a claim, and no test" as the reason. `fixed` with any other
 `RED: none` → L3 proves it without the red check, and the finding carries `no test` in the ledger
 and the report. `fixed` with a test but no `RED` line — the fixer did not see it fail — is not
 test-driven: treat it as `failed`, with that as the reason. `needs-decision` → L2b, with the fixer's
@@ -255,9 +255,10 @@ group's tests to fail. `hold.sh in` failing is failure-modes' "patch does not re
 - **Fails without the fix for another reason** (compile error, missing import) → same: the test is
   not red for the right reason.
 
-**A finding that is itself a missing or weak test** has no fix to take out: its `FILES` are all tests, and
-`hold.sh out` with no files would take out everything. Make the fixer's `BREAK` edit instead, run the
-test, and undo the edit. It must fail with the edit in place, and pass without it.
+**A finding that is itself a missing or weak test** has no fix to take out. Its `FILES` are all tests, so
+skip `hold.sh` and the author's-lines check below: given no files, both act on the whole tree. Make the
+fixer's `BREAK` edit instead, run the test, and undo the edit. It must fail with the edit in place, and
+pass without it.
 
 **Then the author's lines — the loop's own check, not the fixer's `REVERSES`.** For each fixed
 finding, `authors-lines.sh <PR base> <start> HEAD -- <the finding's non-test FILES>` — the fix
@@ -295,7 +296,7 @@ stands:
 > <git diff -- <the fixer's FILES>, for this finding's hunks, test included>
 > ```
 >
-> **The regression test:** `<TEST>`, run with `<RUN>`. It failed without the change and passes with it. Judge whether it actually exercises the claim — a test that asserts something next to the fault proves nothing. *Or, for a fix with no claim:* none, since it changes only <copy, layout, styling, a label or docs>. Judge the change itself.
+> **The regression test:** `<TEST>`, run with `<RUN>`. It failed without the change and passes with it. Judge whether it actually exercises the claim — a test that asserts something next to the fault proves nothing. *Or, for a fix with no claim:* none, since it changes only <what the fixer's `RED` names>. Judge the change itself.
 >
 > **Lines this PR wrote that the change removes or rewrites:** <the author's-lines check above, each with what it said and, when covered, what covers it: "the finding's own line", "named in Decided", or "carrier edit" — or "none">
 > **Decided:** <the finding's Decided line, copied — or "none">
@@ -352,9 +353,8 @@ Run SKILL.md steps 1 to 7 again, **narrowed to this round's commits**: fixed poi
 `<round-k-base>`. That is the incremental review, and the narrowing is real — the loop's fixes are
 the only new code, and the first review already covered the rest.
 
-Four parts of those steps change for a re-review. The last three keep the first review's records until L7:
+Three parts of those steps change for a re-review, so the first review's records survive to L7:
 
-- **No backwards finder.** It traced the whole PR in the first review, and L7 reads the fixes together.
 - **Skip step 2.** L3 already ran the machine on this tree, and `<scratch>/pr-<n>-baseline.txt` stays
   the first review's — it is what verify compares against.
 - **Append to `<scratch>/pr-<n>-discarded.md`**, under a `Round <k>` heading; never overwrite it.
@@ -371,8 +371,8 @@ hides best. Add
 one thing to every finder's prompt, under **Already raised**: every ledger entry for its files, with
 its state, so nobody re-reports a fixed finding as new or rediscovers an `adjacent` one.
 
-New confirmed findings get new ids (`R2-1`, …) and go into the ledger: the ones that Block as `open`, the rest as
-`noted`, and as 7c says into the noted log.
+New confirmed findings get new ids (`R2-1`, …) and go into the ledger: the ones that Block as `open`, the rest
+as `noted`.
 
 **Oscillation:** a new finding that is the original fault of an earlier `fixed` one, come back in
 another shape, means two fixes are fighting. Mark both `stuck` and stop fixing that code.
@@ -429,7 +429,7 @@ Then the sections the 7d template does not have, in the same shape and voice:
   `↳ <commit short sha> · <the fixer's CHANGE sentence>`, then `↳ test: <TEST> · red → green`. A
   finding with a claim, fixed without a test, says `↳ ⚠️ no test — <why>` instead, so the user knows
   which fixes rest on the skeptic alone. One with no claim says
-  `↳ no test needed — <copy, layout, styling, label or docs>`. A fix that crosses a boundary adds
+  `↳ no test needed — <what the fixer's RED names>`. A fix that crosses a boundary adds
   `↳ counterpart: <path:line> · <what it does with the new value>`, or `↳ ⚠️ counterpart not read`. A
   fix that changed a line the author wrote, with a decision allowing it, adds
   `↳ changes the author's line: "<what it said>" · decided: <decision>`.
