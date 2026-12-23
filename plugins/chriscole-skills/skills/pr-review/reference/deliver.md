@@ -18,6 +18,8 @@ The 7d report is already on screen in full by now. If it is not, print it before
 
 **Decisions ride with the fix.** A finding with a **Decided** bullet is fixed the way it was decided, and a **Decided for you** entry needs nothing. Do not ask about them one by one; the report already invites an overrule. **Needs your decision** items are the exception: they wait for the user's answer, and are fixed only once they have one.
 
+**A change to older code needs a place.** When an answer or an overrule calls for a change to an item marked `not this PR's`, the user also picks where it goes: folded in here, or **Worth its own PR**. An answer that says to fix it here is the fold; one that only says what the code should do ("yes, it should reject") leaves the place open, so ask. A fold is fixed like any other answered item. The rest move to **Worth its own PR** (`adjacent` in the ledger), out of the fix batch, with the answer added as the **Decided** line of their entry in `<scratch>/pr-<n>-repros.md`.
+
 **An overrule is a lesson, so write it down.** When the user overrules a decision — "4 should reject, not default" — do it their way, then append one line to the overrides log:
 
 ```bash
