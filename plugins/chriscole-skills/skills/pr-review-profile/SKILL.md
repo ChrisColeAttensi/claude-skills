@@ -113,9 +113,10 @@ to production. Every row of the step 0 table is a possible section. These need m
   registration): each goes with the feature whose lines changed.
 - **Counterparts** — which cases need one, the branch to read, and a path per kind of question.
 - **Tripwires** — a table: trigger in the diff · check · source. The source is a file in the repo, the
-  commit, PR or CI run that showed the bug, or "this profile" for a rule the user gave in step 3. A grep
-  with a `|` in it breaks the table: put it in a labelled `bash` block, written against
-  `<fixed-point>...HEAD`, and name the label in the row. A tripped row goes to the report without a skeptic,
+  commit, PR or CI run that showed the bug, or "this profile" for a rule the user gave in step 3. Write
+  a check on the diff against `git diff -w <fixed-point>...HEAD`, so it stays quiet on code that was only
+  re-indented. A grep with a `|` in it breaks the table: put it in a labelled `bash` block, and name the
+  label in the row. A tripped row goes to the report without a skeptic,
   so each check has a yes-or-no answer. A rule that takes judgement goes under **Standards digest** instead,
   where a finder applies it.
 - **Extra passes** — the trigger, whether it is `ask-first`, and whether a hit is a finding or a question.

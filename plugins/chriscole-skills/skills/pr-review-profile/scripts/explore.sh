@@ -22,9 +22,16 @@ list() { # <file> <what it holds> <function>, which can set reach to add to the 
   fi
 }
 
+# The files come from a call per PR, since gh pr list gives at most 100 of each PR's.
 merged_prs() {
-  gh pr list --state merged --limit 60 --json number,title,author,files \
-    --jq '[.[] | select(.author.is_bot | not)][:20][] | "#\(.number) \(.title)", (.files[].path | "  " + .)'
+  local prs n title
+  prs=$(gh pr list --state merged --limit 60 --json number,title,author \
+    --jq '[.[] | select(.author.is_bot | not)][:20][] | "\(.number) \(.title)"') || return 1
+  [ -n "$prs" ] || return 0
+  while read -r n title; do
+    echo "#$n $title"
+    gh api --paginate "repos/{owner}/{repo}/pulls/$n/files?per_page=100" --jq '.[] | "  " + .filename' || return 1
+  done <<<"$prs"
 }
 
 fix_prs() {
@@ -32,7 +39,7 @@ fix_prs() {
     --jq '.[] | select(.title | test("^(fix|revert)"; "i")) | "#\(.number) \(.title) · \(.body | length) chars\n\(.body[0:1200])\n"'
 }
 
-fix_commits() { git log --no-merges -i -E --grep='fix|crash|revert' -60 --format='%h %cs %s'; }
+fix_commits() { git log "origin/$default" --no-merges -i -E --grep='fix|crash|revert' -60 --format='%h %cs %s'; }
 
 failed_runs() {
   local runs run
