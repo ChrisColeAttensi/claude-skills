@@ -9,7 +9,7 @@ disable-model-invocation: true
 Writes or updates this repo's **profile**: the file `/pr-review` loads at its step 0, so a review here starts out
 knowing what a generic one has to guess.
 
-First read steps 0 to 4b of [the pr-review skill](../pr-review/SKILL.md), and
+First read **Severity** and steps 0 to 4b of [the pr-review skill](../pr-review/SKILL.md), and
 [its tripwires reference](../pr-review/reference/tripwires.md), with the Read tool. Step 0's table lists
 what a profile can say and where each part lands. The rest shows what every review does without one.
 
@@ -94,9 +94,12 @@ repo would turn your guess into a rule. Prove a tripwire by step 5 before you pr
 evidence. The usual questions:
 
 - **What has slipped through review here and hurt?** Name the candidates the `fix` and `revert`
-  history suggests. This is the question whose answer is least likely to be written down.
+  history suggests. This is the question whose answer is least likely to be written down. Ask with it for the
+  three to five **worst outcomes**, the ones that must never happen here, and offer your own list.
 - **What should a review stop reporting?** Offer the findings reviewers waved off.
 - **Rules and extra passes only comments or issues support** — keep or drop, one by one.
+- **Which written rules should hold up a merge by themselves?** A review only notes a breach that reaches
+  nobody, unless the profile marks the rule as blocking.
 - **Which choices should always come to a person?** For the decision policy.
 - **Should a review start the app?** Only where there is an app to start: when it fires, in which mode,
   who logs in, and what a start touches outside this machine.
@@ -128,6 +131,11 @@ to production. Every row of the step 0 table is a possible section. These need m
   label in the row. A tripped row goes to the report without a skeptic,
   so each check has a yes-or-no answer. A rule that takes judgement goes under **Standards digest** instead,
   where a finder applies it.
+- **Worst outcomes** — three to five, each one sentence about something a person would meet ("publishes without a
+  confirming click"), with no cause named. A review traces each back to every path that could cause it, across
+  areas, so pick the ones bad enough to Block in [pr-review's Severity](../pr-review/SKILL.md#severity).
+- **Rules that block** — write `blocks` on a tripwire row or a digest rule only when the user said so in step 3.
+  Without it, what the breach does sets its level.
 - **Extra passes** — the trigger, whether it is `ask-first`, and whether a hit is a finding or a question.
   A script that starts the app and reads one answer (a smoke run, a `/health` poll) goes here and runs in
   the main session. An app somebody has to drive is the live check.
@@ -160,6 +168,8 @@ cut what fails:
   merge method; a sample commit's are `<commit>^ <commit>`. A real defect proves the check. A check whose hit is the
   verdict, and that fires on harmless merges, is noise or a rule the team no longer holds: cut it, or ask. One that only finds
   the lines the row's condition is about may hit harmlessly, as long as the hits are few.
+- **Worst outcomes** — the act each one names exists in the code, and the diff of at least one sample PR could reach
+  it.
 - **Rules in the standards digest** — the source says what the rule claims, and the sample PRs that trigger
   it, bodies included, mostly live up to it.
 - **What not to report** — the reason is true today: plant what an analyzer is said to catch, and see that
