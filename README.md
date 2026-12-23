@@ -27,7 +27,7 @@ skills go inside this plugin rather than beside it: adding one needs no new inst
 
 | Path | Contents |
 |---|---|
-| `plugins/chriscole-skills/skills/pr-review/` | The `pr-review` skill. Its fix loop lives in `reference/loop.md`: fix test-first in subagents, prove each fix, re-review, then verify the whole PR before calling it green — one round on "fix", or until green with `/pr-review loop`. |
+| `plugins/chriscole-skills/skills/pr-review/` | The `pr-review` skill. Its fix loop lives in `reference/loop.md`: fix what blocks, test-first, in subagents, prove each fix, re-review, then verify the whole PR before calling it green — one round on "fix", or until green with `/pr-review loop`. |
 | `plugins/chriscole-skills/skills/pr-review-profile/` | The `pr-review-profile` skill: explores a repo, asks what only you know, and writes the profile `pr-review` loads at its step 0, with every line proven. Where a profile exists, it proves that one, looks for gaps and edits it in place (`reference/update.md`). It reads what a profile can say from `pr-review`'s own `SKILL.md`, so the two ship together. |
 | `plugins/chriscole-skills/skills/status-update/` | The `status-update` skill: your PRs and commits in the current repo since the last run (or a date), ranked by impact for a non-technical update, with each item's release tag and the flags or claims it hides behind. `scripts/collect.sh` gathers the facts and keeps the last-run marker in the git common dir. |
 | `plugins/chriscole-skills/agents/` | `pr-review-finder`, `pr-review-verifier`, `pr-review-live-checker`, `pr-review-decider` and `pr-review-fixer` — the subagents pr-review spawns. They move with the skill; the skill is broken without them. |
@@ -76,6 +76,25 @@ critical path from 23.6 to 10.0 minutes (finding alone, 22.6 to 8.4) and found s
 defects against three, for about 1.4x the tokens. Each finder still reads the siblings it needs, so
 turns go up, not down. The split buys latency and recall, not economy. Agents also do not batch
 tool calls: over 87 finder calls under an explicit batching rule, none were batched.
+
+## pr-review: why findings have two levels
+
+One PR in a .NET desktop app, a large redesign of an internal release tool, got 15 full reviews. Every one of
+them asked for changes: 86 findings between the reviews and their fix loops. Most were small, and at least nine
+came from earlier fixes. So a finding now either blocks the merge or is noted once.
+
+Four agents sorted those 86 by the definition in `SKILL.md`, without seeing which run each came from. The first
+two marked 42 and 41 as blocking, counting every release note that went out with old wording as something that
+can't be undone. With that settled in the definition, the next two marked 33 and 36, and agreed on 83 of the 86.
+Three of the 15 runs had nothing that blocks.
+
+## pr-review: why one finder works backwards
+
+On the same PR, one bug that published a release without a confirmation was there from the second review and
+found in the fifteenth. Given the code from that second review and five outcomes to trace, the backwards finder
+found it alone, with nine other faults that came up between runs 2 and 15. It took 6.3 minutes and 322k tokens.
+It missed others, among them a retried publish that left users in a restart loop. Its findings were matched
+against the later reports by hand, not run through skeptics.
 
 ## pr-review: which model runs which agent
 
