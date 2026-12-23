@@ -439,9 +439,9 @@ this order:
 3. **After fix once, with anything still open** — fix until green, which runs from L2 with the
    ledger kept and the cap at 4 counting the round already run.
 4. **Worth its own PR** items — fold any into this branch, answered by number as
-   [deliver.md](./deliver.md) takes it (they join the ledger as `open`, a decided one with its Repro
-   and **Decided** line from `<scratch>/pr-<n>-repros.md`, and the loop runs from L2), or leave them
-   for their own work; name the tracker if the repo has one.
+   [deliver.md](./deliver.md) takes it (they join the ledger as `open`, one a decider returned with
+   its Repro and **Decided** line from `<scratch>/pr-<n>-repros.md`, and the loop runs from L2), or leave
+   them for their own work; name the tracker if the repo has one.
 
 An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision is handled like 1,
 and logged as [deliver.md](./deliver.md) says.

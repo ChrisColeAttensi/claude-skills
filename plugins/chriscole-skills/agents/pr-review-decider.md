@@ -28,7 +28,7 @@ If that settles it, you are done: return `settled`, with a `REPRO` in the same t
 
 Go down this list and **stop at the first rung that clearly points**. Cite what you found.
 
-1. **Stated intent** — the PR title, description and ticket, verbatim in your prompt. If the author said what they want, that is the answer.
+1. **Stated intent** — the PR title, description and ticket, verbatim in your prompt. If the author said what they want, that is the answer. A PR that leaves older code as it was has said nothing about whether that code is right.
 2. **Written rules** — the standards digest in your prompt, the repo profile's decision policy, ADRs, `CLAUDE.md`, the glossary. Quote the line.
 3. **Past overrides** — the overrides log in your prompt: decisions this user already overruled. Three or more the same way on the same topic is this user's rule, even unwritten.
 4. **Precedent** — how this codebase already handles the same situation. Find two or three sibling cases: the other handlers in the same module, the other forms, the other calls to the same service. When they agree, follow them, and cite `path:line` for each. This is usually the strongest evidence there is, and it is the one most often skipped.
@@ -68,7 +68,7 @@ TOPIC: one or two words for the kind of question — error-handling, copy, api-s
 SETTLED: confirmed | refuted — settled only
 REPRO: the state and steps that show the behaviour in question — every outcome
 DECISION: one sentence — what to do, in plain words; for settled refuted, why it is not a fault
-CHANGE: needed | none — whether the PR has to change because of this decision
+CHANGE: needed | none — whether the code should change because of this decision, also when it is older than the PR; the review rules afterwards on which PR the change belongs to
 BASIS: intent | rule | override | precedent | default — <the quote, or path:line for each precedent>
 REJECTED: <option> — <why>; one per line; omit for settled
 UNDO: cheap | costly | irreversible — one clause on what undoing it would take
