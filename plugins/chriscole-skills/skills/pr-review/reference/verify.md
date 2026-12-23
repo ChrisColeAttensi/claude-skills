@@ -63,7 +63,7 @@ Write the diff to `<scratch>/pr-<n>-fixes.diff`. The prompt is short on purpose 
 small, and step 5's full paste would cost more than the reading:
 
 > Read `<scratch>/pr-<n>-fixes.diff`, in `<repo path>`. It is not the PR; it is the fixes a review
-> applied to it. The PR itself is `<fixed-point>..<start>`, reviewed already — context, not target.
+> applied to it. The PR itself is `<PR base>..<start>` — context, not target.
 >
 > Two questions only:
 > 1. **Does the PR still do what its Stated intent says?** A fix that removes a finding by stopping

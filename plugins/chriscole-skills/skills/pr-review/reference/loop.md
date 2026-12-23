@@ -42,7 +42,8 @@ to agents.
 
 ## The author's lines
 
-A line from a commit in `<fixed-point>..<start>` is the **author's** — a decision the PR made. A `^`
+A line from a commit in `<PR base>..<start>` is the **author's** — a decision the PR made.
+`<PR base>` is the first review's, as SKILL.md step 1 defines it, in every round. A `^`
 line predates the PR; one after `<start>` is the loop's own. A fix that removes or rewrites an
 author's line is **held**, unless the line is **covered**.
 
@@ -89,9 +90,9 @@ loop's git work, from the repo root:
   takes them out of the tree, new files included (`git checkout` would leave a new file behind).
   `hold.sh in <patch>` puts them back and fails loudly if they do not re-apply. `hold.sh drop
   <files…>` takes them out and keeps nothing.
-- `bash <skill dir>/scripts/authors-lines.sh <fixed-point> <start> <rev> [<to>] -- <files…>` prints
+- `bash <skill dir>/scripts/authors-lines.sh <PR base> <start> <rev> [<to>] -- <files…>` prints
   every line the change removes or rewrites that the PR's author wrote, with its blame. Nothing
-  printed means none. `<fixed-point>` is always the PR's, from step 1.
+  printed means none.
 - `bash <skill dir>/scripts/tree-id.sh [<rev>]` prints the tree id of the working tree, new files
   included, or of `<rev>`. Equal ids are identical trees.
 
@@ -159,7 +160,7 @@ contract — red, then green, per finding; the prompt carries the specifics:
 >
 > **Counterpart — the other system's source, read-only:** `<path>`, version `<branch or tag>`; look in <where to look>. Omit when the review had none.
 >
-> **Who wrote what:** the PR starts after `<fixed-point>`; the loop's own commits start after `<start>`. A line from a commit in `<fixed-point>..<start>` is the author's; one from after `<start>` is the loop's.
+> **Who wrote what:** the PR starts after `<PR base>`; the loop's own commits start after `<start>`. A line from a commit in `<PR base>..<start>` is the author's; one from after `<start>` is the loop's.
 >
 > Return the schema from your instructions and nothing else.
 
@@ -245,7 +246,7 @@ group's tests to fail. `hold.sh in` failing is failure-modes' "patch does not re
   not red for the right reason.
 
 **Then the author's lines — the loop's own check, not the fixer's `REVERSES`.** For each fixed
-finding, `authors-lines.sh <fixed-point> <start> HEAD -- <the finding's non-test FILES>` — the fix
+finding, `authors-lines.sh <PR base> <start> HEAD -- <the finding's non-test FILES>` — the fix
 is not committed yet, so its old side is `HEAD`.
 
 A line it prints that the fixer's `REVERSES` left out counts the same: held unless covered.
@@ -348,8 +349,8 @@ Three parts of those steps change for a re-review, so the first review's records
 Reuse the review's intent brief, digest, usage map, **Decisions in the code** and counterpart
 instead of rebuilding them. A round small enough for step 1's inline path still gets them: read the
 commits against the stated intent and the decisions list yourself, and run
-`authors-lines.sh <fixed-point> <start> <round-k-base> <round-k-head> -- <the round's files>`.
-Keep `<fixed-point>` the PR's: the re-review's own fixed point would put every line the author wrote
+`authors-lines.sh <PR base> <start> <round-k-base> <round-k-head> -- <the round's files>`.
+The re-review's own fixed point in place of `<PR base>` would put every line the author wrote
 outside the range, and the check would come back empty. A small diff is where a reversed decision
 hides best. Add
 one thing to every finder's prompt, under **Already raised**: every ledger entry for its files, with

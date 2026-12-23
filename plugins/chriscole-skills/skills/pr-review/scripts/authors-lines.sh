@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The lines a change removes or rewrites that the PR's author wrote.
 #
-#   authors-lines.sh <fixed-point> <start> <rev> [<to>] -- <files...>
+#   authors-lines.sh <PR base> <start> <rev> [<to>] -- <files...>
 #
-# <fixed-point>  the PR's base, from step 1 — never a later round's
+# <PR base>      where the whole PR starts, from step 1 — not the reviewed range's fixed point
 # <start>        the SHA before the loop's first fix (L0); commits after it are the loop's own
 # <rev>          the old side of the change: HEAD for an uncommitted fix, <round-k-base> for a round
 # <to>           the new side; omit for the working tree, <round-k-head> for a committed round
