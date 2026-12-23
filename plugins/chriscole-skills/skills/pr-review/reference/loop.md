@@ -191,6 +191,8 @@ Only when something is waiting on a choice:
 - an L3 skeptic left a fix unsettled.
 
 The first two from this round's fixers run now; anything L3 raised runs in the next round's L2b.
+**When no round follows** — the round cap, or a finding out of attempts — it runs right after L3,
+before L4 commits.
 All the fixers have returned by then, so the tree is quiet and a decider's probe cannot collide
 with an edit.
 
@@ -206,11 +208,17 @@ Spawn one `pr-review-decider` per question, **all in a single message**, with
 - **escalate** → `escalated`. Check it against the bar exactly as decide.md says, then set it aside.
   The loop goes on without it.
 
-A held fix's decision applies as **The author's lines** says. A finding a fixer sends back to L2b
-a second time, after it already had a decision, is `stuck`: the decision did not make it fixable.
+A held fix's decision applies as **The author's lines** says. A fix L3 left unsettled goes by what
+the answer keeps. Settled refuted, or a `DECISION` that keeps the fix as it is → `fixed`, with any
+decision as its **Decided** line. Any other answer takes its state from the list above, and the fix's
+own hunks, test included, come out before L4, also from a file another fix shares; **settled
+confirmed** counts as an attempt.
 
-**At the round cap**, a decision that needs another round to apply — `CHANGE: needed`, or a held
-fix that stands — leaves the finding `open`, carrying its **Decided** line, for the report.
+A finding a fixer sends back to L2b a second time, after it already had a decision, is `stuck`: the
+decision did not make it fixable.
+
+**When no round follows**, a decision that needs another round to apply — `CHANGE: needed`, or a
+held fix that stands — leaves the finding `open`, carrying its **Decided** line, for the report.
 
 ### L3. Prove
 
@@ -297,7 +305,7 @@ Apply the verdicts:
   fixed finding in those files stays `fixed`, and its commit is the round that commits the file. Add
   one attempt, back to `open`. The **Last attempt failed because** line says the old test passed
   while the fault remained, so the next test is written from the skeptic's REPRO.
-- **unsettled** → L2b next round, with what would settle it.
+- **unsettled** → `open`, and to L2b with what would settle it.
 
 A live check was approved → the app is not driven here, round by round. L7's verify drives it once,
 at the final commit, on the premise and every fixed finding together. Reproduced in the app there
@@ -356,7 +364,7 @@ another shape, means two fixes are fighting. Mark both `stuck` and stop fixing t
 
 **Converged** — every one of these. It is not green yet; it goes to L7:
 
-- no `open` finding left;
+- no `open` or `held` finding left;
 - build and tests pass on the last commit;
 - the last re-review returned no Change before merge.
 
@@ -369,7 +377,8 @@ another shape, means two fixes are fighting. Mark both `stuck` and stop fixing t
 Stopping still goes through L7 when any round committed: the report must say whether the commits the
 loop leaves behind broke anything, even when it is not green.
 
-Otherwise, back to L2 with the `open` findings.
+Otherwise, back to L2 with the `open` findings. A `held` fix still waiting on a decision, or
+one L3 left unsettled, skips the fixers and goes to that round's L2b.
 
 Say one line per round as it ends, in the user's terms, so the transcript shows where the loop is:
 `Round 2: fixed 3 of 4, 1 new finding from the re-review, build green.`
@@ -430,8 +439,9 @@ this order:
 3. **After fix once, with anything still open** — fix until green, which runs from L2 with the
    ledger kept and the cap at 4 counting the round already run.
 4. **Worth its own PR** items — fold any into this branch, answered by number as
-   [deliver.md](./deliver.md) takes it (they join the ledger as `open` and the loop runs from L2), or
-   leave them for their own work; name the tracker if the repo has one.
+   [deliver.md](./deliver.md) takes it (they join the ledger as `open`, a decided one with its Repro
+   and **Decided** line from `<scratch>/pr-<n>-repros.md`, and the loop runs from L2), or leave them
+   for their own work; name the tracker if the repo has one.
 
 An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision is handled like 1,
 and logged as [deliver.md](./deliver.md) says.
