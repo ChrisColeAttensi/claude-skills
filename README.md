@@ -90,11 +90,15 @@ Three of the 15 runs had nothing that blocks.
 
 ## pr-review: why one finder works backwards
 
-On the same PR, one bug that published a release without a confirmation was there from the second review and
-found in the fifteenth. Given the code from that second review and five outcomes to trace, the backwards finder
-found it alone, with nine other faults that came up between runs 2 and 15. It took 6.3 minutes and 322k tokens.
-It missed others, among them a retried publish that left users in a restart loop. Its findings were matched
-against the later reports by hand, not run through skeptics.
+On the same PR, the backwards finder got the code from the second review and five outcomes to trace. Run twice
+on the text in `reference/backwards.md`, it found the same nine faults both times. The 15 reviews had needed
+until run 15 to report them all, among them a held Enter key that publishes without a confirmation, and two
+ways to leave users in a restart loop. Each run took over 5 minutes and 298k to 352k tokens.
+
+It missed one it was meant to find: pressing Ctrl+Enter twice also publishes, and both runs called that route
+safe. An earlier wording found it, once, and missed the restart loops. The wording was changed after that run, so
+the restart loops are not a blind test. The findings were matched against the later reports by hand, not run
+through skeptics.
 
 ## pr-review: which model runs which agent
 
