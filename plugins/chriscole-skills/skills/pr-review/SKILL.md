@@ -30,7 +30,7 @@ goes straight into the loop, round after round, until green or stuck.
 
 Ask the machine first — compiler, analyzers, CI, the repo's own docs — for free. Judgement is for what is left: **does this do the right thing, and what the author said it does?** Missing a defect is a reading problem: read well, risk-first, once, split by area. Inventing one is a confidence problem: every finding survives a skeptic, who needs one hunk where re-deriving needs the whole diff.
 
-**There is one severity: blocking.** A finding either has to change before this merges, or it is not in the report. Ranking the rest is just a way of shipping noise with a label on it.
+**There is one severity: blocking.** A defect this PR owns either has to change before it merges, or it is not in the report. Ranking the rest is just a way of shipping noise with a label on it. An older defect the PR works in spite of gets its own section (7c) and never blocks.
 
 **And one question decides every finding twice:** *what breaks, and who meets it?* The finder applies it, the skeptic attacks it, and step 7 applies it again to what is left. If nothing ever reaches the fault, it is a fact about the code rather than a bug in it.
 

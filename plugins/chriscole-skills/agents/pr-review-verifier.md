@@ -59,6 +59,6 @@ Your final text is the return value. No preamble.
 ```
 VERDICT: confirmed | refuted | unsettled
 REPRO: the state and steps that set it off — required for confirmed, omit otherwise
-WHY: one sentence, naming the code you checked — and the counterpart's path:line when the outcome turns on it
+WHY: one sentence, naming the code you checked — and the counterpart's path:line when the outcome turns on it; for unsettled, a second sentence saying what would settle it
 CORRECTION: a better line, trigger, or fix; or, for a fix, the author's decision it undoes — omit when neither applies
 ```

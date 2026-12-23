@@ -84,7 +84,7 @@ Only when the user said yes to a live check. A skeptic proves a fault from the c
 
 **Pick the findings the app can show.** Every confirmed and unsettled finding whose effect lands on a screen — something a user does, then sees, including a record that comes back wrong after a reload. Skip the ones no screen shows: a misleading API, a type that lies, a deploy-time fault, a race no driver can time. Skip any the profile says the running mode cannot reach, and any whose repro would destroy data the review did not create. A live check's own failing point was already watched — do not send it round again.
 
-**Spawn one `pr-review-live-checker` with the whole list**, not one per finding — there is one app and one login, and parallel drivers fight over both. Same driver, URL, mode and playbook as the premise check. Each entry carries its number, the effect in plain words, and the skeptic's `REPRO` copied, so the agent follows the skeptic's steps rather than inventing its own. Above six, send the highest-consequence six and say in the report which went untried.
+**Spawn one `pr-review-live-checker` with the whole list**, not one per finding — there is one app and one login, and parallel drivers fight over both. Same driver, URL, mode and playbook as the premise check. Each entry carries its number, the effect in plain words, and the skeptic's `REPRO` copied, so the agent follows the skeptic's steps rather than inventing its own. An unsettled finding has no `REPRO`: write its steps from the claimed trigger and what the skeptic said would settle it. Above six, send the highest-consequence six and say in the report which went untried.
 
 Apply what comes back:
 
