@@ -64,6 +64,8 @@ cat "$(git rev-parse --git-common-dir)/pr-review-overrides.md" 2>/dev/null
 - **decided, `CHANGE: none`** → the report's **Decided for you** section, so the user can see what was ruled fine and why.
 - **escalate** → **Needs your decision**, with the decider's `QUESTION` and the bar it cleared.
 
+**Keep the `REPRO` of every item in those two sections**, chosen as above. A fix the user asks for, by answering or overruling, starts from it.
+
 **Check the escalations before you accept them.** An escalation whose `ESCALATE` reason does not match the evidence in its own return — no irreversible effect named, no security surface, precedent cited and still "no evidence" — is the decider being cautious, not careful. Send it back once, with the bar quoted. A decision that touches security or something irreversible goes to **Needs your decision** whatever the decider said: those are never decided for the user.
 
 **Check the decisions too, cheaply.** A `precedent` basis has to cite at least two `path:line` sites that agree. One site is an anecdote: treat the basis as `default`, which is still a decision, and say so.

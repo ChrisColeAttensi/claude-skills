@@ -422,8 +422,9 @@ the commit being reported. The facts row carries `🔬 verify **passed** at <sha
 Print it whole, before any question. Then **one question**, carrying whichever of these apply, in
 this order:
 
-1. **Needs your decision** items — once the user answers, their answers become **Decided** lines
-   and the loop runs again from L2, same ledger, two more rounds.
+1. **Needs your decision** items — once the user answers, their answers become **Decided** lines,
+   each item's kept `REPRO` becomes its Repro, and the loop runs again from L2, same ledger, two more
+   rounds.
 2. **A verify failure the loop caused** (verify.md's **No round left**) — revert the named commit,
    or keep it.
 3. **After fix once, with anything still open** — fix until green, which runs from L2 with the
