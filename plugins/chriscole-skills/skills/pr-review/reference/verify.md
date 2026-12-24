@@ -5,7 +5,7 @@ breaks: fix A passes, fix B passes, and together they stop the feature working. 
 the tree you hand over.** So the last thing before a verdict is one pass over the final commit, and
 nothing is green until it passes.
 
-Skip this step when nothing was committed.
+Skip this step when nothing was committed and no base merge was marked `fixed`.
 
 **Verify the tree, not the transcript.** Everything runs at one SHA, `<final>`, on a clean tree.
 Results from before it — a fixer's GREEN, a round's machine run — came from a different tree.
@@ -127,7 +127,7 @@ revert them. On a yes, `git revert <group sha>` — a new commit, so nothing is 
 findings `↳ fix reverted: <what it broke>`, and rerun **V1 only** on the new `<final>`: removing a
 fix cannot create what V2 or V3 look for. No single group is the cause → when the range
 holds a base merge, take every group out together and rerun: still red → the failure is the merge's, as
-loop.md L1 says, and no fix is offered for revert. Otherwise the fixes interact; see failure-modes.
+[author-step.md](./author-step.md) says, and no fix is offered for revert. Otherwise the fixes interact; see failure-modes.
 
 A loop that stopped with something that Blocks left is not green, even when its tree is no worse than
 `<start>`: the verdict is **Request changes**, naming what is left.

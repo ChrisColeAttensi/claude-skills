@@ -188,7 +188,7 @@ git config --local --get pr-review.last-<pr-number>   # empty on a first review
 
 Use that SHA as the fixed point **when the user asked for the increment**, and say so in the report. Step 8 writes the value back either way, so the option stays open for next time.
 
-**A narrowing moves the fixed point; the PR base stays put.** The **PR base** is where the whole change starts, and 7c and the finders judge a defect's age against it. With a PR, it is the merge-base of `baseRefName` and `HEAD`, or where the diff starts when that is earlier. With no PR, it is the fixed point the user named outright, or the merge-base for a bare branch. A loop re-review keeps the first review's, until the loop merges the base (loop.md L1): from then on it is the base commit that was merged.
+**A narrowing moves the fixed point; the PR base stays put.** The **PR base** is where the whole change starts, and 7c and the finders judge a defect's age against it. With a PR, it is the merge-base of `baseRefName` and `HEAD`, or where the diff starts when that is earlier. With no PR, it is the fixed point the user named outright, or the merge-base for a bare branch. A loop re-review keeps the first review's, until the loop merges the base (reference/author-step.md): from then on it is the base commit that was merged.
 
 ### 2. Collect the machine's answers
 
