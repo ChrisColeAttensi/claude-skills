@@ -43,7 +43,7 @@ This block is the only definition of the two levels. Where a prompt asks for it,
 >
 > A finding Blocks when you can name the clause it meets and the outcome that meets it. No clause fits: it is Noted.
 >
-> - **Reaches users** — somebody using the shipped product gets a feature that fails, wrong data, or a version they should not have. Clumsy or outdated wording, layout and polish are Noted, however many people see them, also once the text is sent or published. So is a fault met only by whoever builds, tests or releases the product, unless it ends in another clause.
+> - **Reaches users** — somebody using the shipped product gets a feature that fails as a whole, wrong data, or a version they should not have. Clumsy or outdated wording, layout and polish are Noted, however many people see them, also once the text is sent or published. So is a fault met only by whoever builds, tests or releases the product, unless it ends in another clause.
 > - **Can't be undone** — a wrong release published, a message sent to the wrong people, a payment taken, a record deleted. A misfiring Undo button is Noted.
 > - **Saved data** — what a file, a database or a service already holds, and nobody can make again. Text still in an input box or an open session is Noted.
 > - **What the PR is for** — the main thing its title and summary promise does not work, something it or its issue lists as required fails, or what it exists to prevent can still happen. Any other single control or side case that misbehaves is Noted.

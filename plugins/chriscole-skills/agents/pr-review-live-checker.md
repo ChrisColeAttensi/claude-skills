@@ -35,7 +35,7 @@ session did not already hand you, that part is unreachable — say so and check 
 ## Answer the claim, then stop
 
 Write the claim to yourself as one falsifiable sentence before you touch the app. Every numbered
-point in it needs a verdict; nothing else needs anything.
+point in it needs a verdict.
 
 Three rules, whatever the medium:
 
@@ -49,9 +49,9 @@ Three rules, whatever the medium:
 ## A list of findings
 
 Take them in the order given. For each, follow its `REPRO` as written — the state, the input,
-the sequence — and watch for the effect it names. Do not improve the steps or go looking for a
-different route to the same fault: a finding that only reproduces your way is a different
-finding, and nobody verified it.
+the sequence — and watch for the effect it names. Then take any further steps your brief asks for, and
+put what goes wrong there in `ALSO WRONG`. Add no steps of your own, and look for no other route to the
+same fault: a finding that only reproduces your way is a different finding, and nobody verified it.
 
 - **reproduced** — the steps ran and the effect appeared. Say what you saw.
 - **not reproduced** — the steps ran as written and the app behaved correctly. Say what it did

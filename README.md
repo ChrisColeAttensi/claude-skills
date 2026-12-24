@@ -89,10 +89,13 @@ can't be undone. With that settled in the definition, the next two marked 33 and
 Three of the 15 runs had nothing that blocks.
 
 A run of the loop on another PR then showed that a single broken control could fit both levels. So breaking
-something the PR or its issue lists as required now always blocks. With that wording, two new agents marked 33
-and 35 and agreed on 82, against 31 and 32 for two others who got the wording before it on the same day. Adding
-that every other single control is noted "also when users meet it, unless it ends in wrong data" had the opposite
-effect, 37 and 38, and was left out.
+something the PR or its issue lists as required now always blocks, and a feature reaches the **Reaches users**
+clause only when it fails as a whole. Four agents with that wording marked 30, 31, 31 and 31 of the 86, and two
+sorted 16 made-up cases with a known answer without a mistake. Longer wordings did worse: one that spelled out
+"even a single control" made one of two agents mark 45, since it read every promise in the PR as a requirement.
+
+The rule on what a PR lists as required has a price where the list is long. On 27 findings from a PR with over
+30 acceptance criteria, it blocks 22, against 12 and 13 without it.
 
 ## pr-review: why one finder works backwards
 

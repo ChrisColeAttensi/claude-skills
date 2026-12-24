@@ -11,9 +11,9 @@ attempts; for a `picked` one, when it has failed two itself. Steps below name wh
 
 ## The author's lines
 
-A line from a commit in `<PR base>..<start>` is the **author's**: a decision the PR made. `<PR base>` is the
-first review's (SKILL.md step 1), in every round. A `^` line predates the PR; one after `<start>` is the
-loop's own. A fix that removes or rewrites an author's line is **held**, unless the line is **covered**.
+A line from a commit in `<PR base>..<start>` is the **author's**: a decision the PR made. `<PR base>` is as
+SKILL.md step 1 defines it, in every round. A `^` line predates the PR; one after `<start>` is the loop's
+own. A fix that removes or rewrites an author's line is **held**, unless the line is **covered**.
 
 **Three checks find them**, and any one is enough: the fixer's `REVERSES` (L2), `authors-lines.sh`
 on the uncommitted fix (L3) and on each committed round (L5), and an L3 skeptic's `CORRECTION`
