@@ -21,6 +21,7 @@ agent, and asks everything the loop will need **once, together**, so it can run 
 
 Ask in your message text, not in a question box, and go on without waiting. Until an answer comes, it is a no: no
 push, and each optional pass is offered and skipped. A yes that comes later counts from the next step that uses it.
+Only a checkout question waits for its answer: the loop can't run on another branch.
 
 Then return to SKILL.md step 2. Steps 2 to 7 run as written, step 8 asks nothing, and the loop
 starts at [loop.md](./loop.md) L1.

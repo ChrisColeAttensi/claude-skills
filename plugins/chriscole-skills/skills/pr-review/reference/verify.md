@@ -103,7 +103,7 @@ What comes back under `ALSO WRONG` goes to a skeptic, as a V2 candidate does. Co
 came from:
 
 - **A fix brought it**: it does not happen at `<start>`. It Blocks → a verify failure. Only Noted → `noted`,
-  marked `brought` as loop.md L1 says, and L8's question offers to revert that commit. 7b never drops it: a
+  with loop.md L1's marks: when one is `brought`, L8's question offers to revert that commit. 7b never drops it: a
   sentence in the PR that names this exact behaviour sends it to **Decided for you**, with the sentence quoted.
 - **It was there at `<start>`** → nothing to revert. 7b and 7c as usual: one this PR owns that Blocks is
   `open`, for L2 or, with no round left, **Change before merge**. An older one is `adjacent`.

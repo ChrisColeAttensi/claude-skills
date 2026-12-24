@@ -2,7 +2,7 @@
 
 When what blocks is small, a comment is ceremony wrapped around work we could just do.
 
-**Invoked as `/pr-review loop`** → the user already answered at preflight. Ask nothing here: go
+**Invoked as `/pr-review loop`** → preflight already asked. Ask nothing here: go
 straight to [loop.md](./loop.md) L1, and come back to **Closing** below from its L8.
 
 **Whose branch it is does not enter this decision.** Not the author, not the remote, not whether we can push. Ask only, of the findings under **Change before merge**:
