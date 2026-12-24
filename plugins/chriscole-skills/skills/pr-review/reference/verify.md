@@ -85,7 +85,7 @@ small, and step 5's full paste would cost more than the reading:
 Each candidate goes to one `pr-review-verifier`, all in one message, as step 6 — at most the four
 of highest consequence; a focused read of a small diff that returns more is guessing. Confirmed with
 a `REPRO`, through 7a, and it Blocks → a verify failure. One that is only Noted goes to the ledger as `noted`,
-and its line to the waiting file, as SKILL.md 7c says.
+with loop.md L1's marks when a fix brought it, and its line to the waiting file, as SKILL.md 7c says.
 
 ## V3. The premise, in the app
 
@@ -103,7 +103,7 @@ What comes back under `ALSO WRONG` goes to a skeptic, as a V2 candidate does. Co
 came from:
 
 - **A fix brought it**: it does not happen at `<start>`. It Blocks → a verify failure. Only Noted → `noted`,
-  naming the commit that brought it, and loop.md L8's question offers to revert that. 7b never drops it: a
+  marked `brought` as loop.md L1 says, and L8's question offers to revert that commit. 7b never drops it: a
   sentence in the PR that names this exact behaviour sends it to **Decided for you**, with the sentence quoted.
 - **It was there at `<start>`** → nothing to revert. 7b and 7c as usual: one this PR owns that Blocks is
   `open`, for L2 or, with no round left, **Change before merge**. An older one is `adjacent`.
@@ -131,10 +131,10 @@ newest first. The group whose removal turns it green is the cause. Do this for e
 the fixes caused, not only the first.
 
 **Report only — revert nothing the user has not seen.** Each cause goes in the report under
-**Change before merge**, naming its commit and what it broke; its findings go back to `open`. The
+**Change before merge**, naming its commit and what it broke; the failure is `open` in the ledger. The
 verdict says the loop's own commits broke something, and loop.md L8's question asks whether to
-revert them. On a yes, `git revert <group sha>` — a new commit, so nothing is lost — mark the
-findings `↳ fix reverted: <what it broke>`, and rerun **V1 only** on the new `<final>`: removing a
+revert them, keep them, or run one more round. On a revert, `git revert <group sha>` — a new commit, so
+nothing is lost — mark the findings `↳ fix reverted: <what it broke>`, and rerun **V1 only** on the new `<final>`: removing a
 fix cannot create what V2 or V3 look for. No single group is the cause → when the range
 holds a base merge, take every group out together and rerun: still red → the failure is the merge's, as
 [author-step.md](./author-step.md) says, and no fix is offered for revert. Otherwise the fixes interact; see failure-modes.

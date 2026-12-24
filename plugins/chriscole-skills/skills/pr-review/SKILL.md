@@ -332,7 +332,7 @@ The agent definition holds the finder's contract — the bar, the risk order, th
 >
 > **Normally changes alongside these files, and did not this time:**
 > ```
-> <omission list from step 4b, entries that co-change with this area's files, or "nothing notable">
+> <omission list from step 4b, entries that co-change with this area's files, or "nothing notable"; "not checked — <why>" when the script skipped it>
 > ```
 > Treat that as a question, not an answer. An unchanged file is a defect only when you can say what breaks because it stayed still.
 >

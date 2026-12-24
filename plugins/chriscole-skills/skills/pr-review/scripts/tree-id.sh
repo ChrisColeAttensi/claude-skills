@@ -12,5 +12,5 @@ if [ $# -gt 0 ]; then git rev-parse "$1^{tree}"; exit; fi
 tmp=$(mktemp); rm -f "$tmp"
 trap 'rm -f "$tmp"' EXIT
 GIT_INDEX_FILE=$tmp git read-tree HEAD
-GIT_INDEX_FILE=$tmp git add -A
+GIT_INDEX_FILE=$tmp git -c core.safecrlf=false add -A   # no line-ending warnings in the output
 GIT_INDEX_FILE=$tmp git write-tree
