@@ -6,8 +6,8 @@ step and fan-out; fixing and proving go to agents, since whoever wrote a fix is 
 
 **The round cap.** Fix once: **1**. Fix until green (`/pr-review loop`, or chosen at step 8): **4**.
 
-**No round follows** once the cap is reached, or for a finding that has failed two attempts. Steps
-below name what changes then.
+**No round follows** once the cap is reached, or once a finding that is not `picked` has failed two
+attempts; for a `picked` one, when it has failed two itself. Steps below name what changes then.
 
 ## The author's lines
 
@@ -19,30 +19,33 @@ loop's own. A fix that removes or rewrites an author's line is **held**, unless 
 on the uncommitted fix (L3) and on each committed round (L5), and an L3 skeptic's `CORRECTION`
 naming a decision the fix undoes.
 
-**Covered** — only these three:
+**Covered** — only these four:
 
 - the finding's own `Where` line, when what the finding says is wrong is that line's text: a false
   sentence, a wrong value;
 - a line the finding's **Decided** line names;
 - a carrier edit: the author's line survives word for word, with a trailing comma for an added
-  argument, or moved unchanged into a variable.
+  argument, or moved unchanged into a variable;
+- a test line changed only to add a case, or to strengthen the test the finding calls weak: every input and
+  assertion it had still holds.
 
-A line the decision only seems to imply is a new choice, so it is held. Covered lines still go into the
-L3 skeptic's prompt, each marked with what covers it. L5 does not raise a line already ruled covered or
-decided.
+A line the decision only seems to imply is a new choice, so it is held. Covered lines still go into the L3
+skeptic's prompt, each marked with what covers it. A rewrite already ruled covered, or decided to stand, is
+not raised again.
 
-**Held** — out of the tree until decided: `hold.sh out <scratch>/<id>.held.patch <the finding's FILES
-and TEST>`. When its non-test files hold another finding's hunks, hold the whole group. It goes to L2b
-with "keep the author's line" as one option and the fix as the other. Go by what the `DECISION` keeps,
-not by `CHANGE` alone:
+**Held** — waiting for a decision. A fix not committed yet leaves the tree: `hold.sh out
+<scratch>/<id>.held.patch <FILES and TEST>`. When its files hold another finding's hunks, only its own go
+into that patch (**own hunks only**, below); when they can't be told apart, hold the whole group. A fix L5
+holds is committed already, and stays in until the answer. A held fix goes to L2b with "keep the author's
+line" as one option and the fix as the other. Go by what the `DECISION` keeps, not by `CHANGE` alone:
 
-- **the fix stands** → `hold.sh in` the patch next round, and L3 again. The lines the decision names are
-  now covered, and quoted in the **Decided** line so they stay so. The report shows `changes the
-  author's line`.
-- **the author's line stays, the defect still needs fixing** (`CHANGE: needed`) → discard the patch;
-  `open`, with "keep the author's line" in its **Decided** line.
-- **the author's line stays, the defect is acceptable** (`CHANGE: none`) → discard the patch;
-  `ruled-fine`.
+- **the fix stands** → the lines the decision names are now covered, and quoted in the **Decided** line so
+  they stay so. The report shows `changes the author's line`. A committed fix is `fixed`. One held out of
+  the tree goes back with `hold.sh in` next round, and through L3 again.
+- **the author's line stays** → the fix stays out. A committed one comes out now, **own hunks only**, in a
+  commit of its own. `CHANGE: needed` → `open`, with "keep the author's line" in its **Decided** line.
+  `CHANGE: none` → `ruled-fine`. Other findings held with it go back to `open`, with no attempt counted.
+- **escalated** → the author's line stays, as above, until the user answers.
 
 ## Taking a fix out
 
@@ -55,10 +58,13 @@ this round's commit, and **Last attempt failed because** says the old edit is st
 before the new test is run. A fixed finding in those files stays `fixed`, and its commit is the round
 that commits the file.
 
-**Own hunks only** — when no round follows, or where a step says so: take out the finding's hunks and test
-before L4, also from a shared file, and run the machine checks on what is left, so the good fix beside it
-is committed now. The hunks can't be separated, or the checks fail without them → `hold.sh drop` the whole
-group. Its findings go back to `open`, a `picked` one to `noted` or `adjacent`.
+**Own hunks only** — when no round follows, or where a step says so. `git add -- <files>`, undo the
+finding's change and take its test out by hand, save `git diff -R -- <files>` as its patch (`hold.sh in`
+puts it back), and `git reset -q -- <files>`. A committed fix: undo it by hand, and commit that. Run the
+machine checks on what is left, so the good fix beside it is committed now. The changes can't be told apart,
+or the checks fail without them → take the whole group out, with `hold.sh drop`, or `git revert <sha>` when
+it is committed. Its findings go back to `open`, or, when no round follows, a `picked` one to `noted` or
+`adjacent`. A held one takes the state its decision gives.
 
 ### L0. Preflight
 
@@ -185,8 +191,8 @@ Then two more fields of a `fixed` one:
 
 Only when something waits on a choice: a fixer returned `needs-decision`, a fix is **held**, or an L3
 skeptic left a fix unsettled. The first two, when they come from this round's fixers, run now, with every
-fixer back and the tree quiet. What L3 raises runs in the next round's L2b, or, when no round follows, right
-after L3 and before L4.
+fixer back and the tree quiet. What L3 raises runs in the next round's L2b, or, when no round follows,
+before L4 commits. What L5 raises runs right after L5, in every round.
 
 Spawn one `pr-review-decider` per question, **all in a single message**, with
 [decide.md](./decide.md)'s prompt: the question is the fixer's `NOTE`, the competing shapes are its
@@ -205,8 +211,8 @@ Any other answer takes its state from the list, and the fix comes out, **own hun
 confirmed** counts as an attempt.
 
 A finding a fixer sends back to L2b a second time, after it already had a decision, is `stuck`. When no
-round follows, a decision that needs one to apply (`CHANGE: needed`, or a held fix that stands) leaves the
-finding `open`, with its **Decided** line, for the report.
+round follows, a decision that needs one to apply (`CHANGE: needed`, or a fix held out of the tree that
+stands) leaves the finding `open`, with its **Decided** line, for the report.
 
 ### L3. Prove
 
@@ -227,13 +233,13 @@ failure-modes' "patch does not re-apply": stop.
 - **Passes without the fix, or fails for another reason** (compile error, missing import) → the test
   proves nothing. Take the fix out, one attempt, back to `open`, with that as the reason.
 
-**A finding that is itself a missing or weak test** has only tests in `FILES`. Skip `hold.sh` and the
-author's-lines check for it: given no files, both act on the whole tree. Make the fixer's `BREAK` edit, run
-the test, and undo the edit: it must fail with the edit in place, and pass without it.
+**A finding that is itself a missing or weak test** has only tests in `FILES`. Skip `hold.sh` for it: given
+no files, it acts on the whole tree. Make the fixer's `BREAK` edit, run the test, and undo the edit: it must
+fail with the edit in place, and pass without it.
 
-**Then the author's lines**, whatever the fixer's `REVERSES` said. For each fixed finding,
-`authors-lines.sh <PR base> <start> HEAD -- <the finding's non-test FILES>`: the fix is not committed
-yet, so its old side is `HEAD`. A line it prints is held unless covered.
+**Then the author's lines**, whatever the fixer's `REVERSES` said. For each fixed finding, `authors-lines.sh
+<PR base> <start> <start> -- <the finding's FILES and TEST>`: with `<start>` as the old side, it also sees a
+line an earlier round rewrote or put back. A line it prints is held unless covered.
 
 **Then the machine**: the repo's build and full test suite, filtered, as step 2 does. It catches a fix in
 one group breaking another. When it is green, record in the ledger `machine green at tree
@@ -327,10 +333,9 @@ A fix is new code, so run SKILL.md steps 1 to 7 on **this round's commits**: fix
 - **Print no 7d report.** Findings go to the ledger, and L6 prints one line.
 - **Add to every finder's prompt**, under **Already raised**: every ledger entry for its files, with its
   state.
-- **Check the author's lines**: `authors-lines.sh <PR base> <start> <round-k-base> <round-k-head> --
-  <the round's files>`. On step 1's inline path, also read
-  the commits against the stated intent and the decisions list yourself: a small diff is where a reversed
-  decision hides best.
+- **Check the author's lines**: `authors-lines.sh <PR base> <start> <start> <round-k-head> -- <the round's
+  files>`. On step 1's inline path, also read the commits against the stated intent and the decisions list
+  yourself: a small diff is where a reversed decision hides best.
 
 New confirmed findings get new ids (`R2-1`, …) and go into the ledger: the ones that Block as `open` or
 `author-step`, the rest as `noted`. One the ledger already holds as `noted` keeps its id and changes
@@ -349,7 +354,7 @@ two fixes are fighting. Mark both `stuck` and stop fixing that code.
 
 **Stop, not green**, when it has not converged and any of these holds:
 
-- a finding that is not `picked` has failed **two** attempts → `stuck`;
+- a finding that is not `picked` has failed **two** attempts since the last answer → `stuck`;
 - the round cap has been reached;
 - nothing is `open` or `held`, and a finding that Blocks is `escalated`, `stuck` or `author-step`.
 
@@ -416,10 +421,11 @@ back, it is news.
 
 Then **one question**, carrying whichever of these apply, in this order:
 
-1. **Needs your decision** items — an answer that accepts the code as it is makes its item
-   `ruled-fine`. The others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md`
-   becomes its Repro (a `stuck` finding keeps its own), and the loop runs again from L2, same ledger, two
-   more rounds. One marked `not this PR's` first gets its place, as deliver.md says; only a fold goes to L2.
+1. **Needs your decision** items — an answer that accepts the code as it is makes its item `ruled-fine`. The
+   others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md` becomes its Repro
+   (a `stuck` finding keeps its own), and the loop runs again from L2, same ledger, two more rounds, every
+   finding's attempts back at 0. One marked `not this PR's` first gets its place, as deliver.md says; only a
+   fold goes to L2.
 2. **A verify failure the loop caused** (verify.md's **No round left**), or a `picked` fix that did not
    work in the app — revert the named commit, or keep it.
 3. **After fix once or a round that 4 or 5 started, with anything still open** — fix until green, from L2,

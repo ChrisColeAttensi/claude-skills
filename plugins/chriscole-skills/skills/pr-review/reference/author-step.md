@@ -18,4 +18,6 @@ git merge FETCH_HEAD
 - Once the merge is `fixed`, the round runs L3 to L7, even with nothing `open`.
 - Where L5 and verify's V2 diff a range that holds the merge, use `git log -p --first-parent
   --remerge-diff <range>`: it shows how the conflict was resolved and leaves out what the base brought.
+- An author's line the merge itself rewrote is the merge's: L3 holds no fix for it. For a file the base
+  renamed, give `authors-lines.sh` the old path too.
 - A failure that no fixer group causes is the merge's: it stays `open`, and the merge stays in.

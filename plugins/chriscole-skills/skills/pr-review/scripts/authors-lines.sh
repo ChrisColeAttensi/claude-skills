@@ -5,7 +5,7 @@
 #
 # <PR base>      where the whole PR starts, from step 1 — not the reviewed range's fixed point
 # <start>        the SHA before the loop's first fix (L0); commits after it are the loop's own
-# <rev>          the old side of the change: HEAD for an uncommitted fix, <round-k-base> for a round
+# <rev>          the old side of the change: <start>, to see every author's line changed since then
 # <to>           the new side; omit for the working tree, <round-k-head> for a committed round
 #
 # Prints `file:line  <blame line>` for each author line touched; nothing means none.
