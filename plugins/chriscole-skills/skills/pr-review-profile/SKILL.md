@@ -26,9 +26,18 @@ this skill was loaded from. `<remote>` is the remote whose URL, https or ssh, is
 `gh repo view --json nameWithOwner --jq .nameWithOwner` prints: in a fork's clone, `origin` can be the fork. When
 no remote's is, have the user name the remote or add it before you go on.
 
-When `gh repo view --json isFork --jq .isFork` prints `true`, `gh` answers for a fork: ask the user whether the
-profile is for it or for its parent. For the parent, run `gh repo set-default <parent>`, then look up
-`<default branch>` and `<remote>` again.
+**In a fork's clone, `gh` can answer for the wrong repo.** When `gh repo set-default --view` names no repo, ask the
+user whether the profile is for the fork or its parent if either holds:
+
+- `gh repo view --json isFork --jq .isFork` prints `true`: `gh` answers for the fork.
+- Another remote is a fork with work of its own. `gh repo view <that remote's owner/name> --json
+  parent,defaultBranchRef` shows the repo `gh` answers for as its parent. After `git fetch` of both remotes,
+  `git log --oneline -1 <remote>/<default branch>..<fork's remote>/<fork's default branch>` prints a commit.
+
+Run `gh repo set-default <their answer>`, then look up `<default branch>` and `<remote>` again.
+
+When it already names the parent of another remote, `gh repo clone` may have set that by itself: tell the user
+which repo the profile is for, and that `gh repo set-default <fork>` changes it. Then go on.
 
 Run `git fetch <remote>`, then
 `git log --oneline HEAD..<remote>/<default branch> -- <the paths in pr-review's step 0 lookup>`. When it prints
