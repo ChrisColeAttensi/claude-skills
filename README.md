@@ -88,14 +88,16 @@ two marked 42 and 41 as blocking, counting every release note that went out with
 can't be undone. With that settled in the definition, the next two marked 33 and 36, and agreed on 83 of the 86.
 Three of the 15 runs had nothing that blocks.
 
-A run of the loop on another PR then showed that a single broken control could fit both levels. So breaking
-something the PR or its issue lists as required now always blocks, and a feature reaches the **Reaches users**
-clause only when it fails as a whole. Four agents with that wording marked 30, 31, 31 and 31 of the 86, and two
-sorted 16 made-up cases with a known answer without a mistake. Longer wordings did worse: one that spelled out
-"even a single control" made one of two agents mark 45, since it read every promise in the PR as a requirement.
+A run of the loop on another PR then showed that a single broken control could fit both levels. So a feature
+now has to fail as a whole to block, and a single control or side case blocks only when it is what the PR set
+out to fix or add. Four agents with that wording marked 30, 31, 31 and 32 of the 86. Four more sorted 27
+findings from a PR with over 30 acceptance criteria, and marked 7, 9, 9 and 9. They also got 16 made-up cases
+right, each with an answer decided beforehand.
 
-The rule on what a PR lists as required has a price where the list is long. On 27 findings from a PR with over
-30 acceptance criteria, it blocks 22, against 12 and 13 without it.
+Two other wordings were tried and left out. One said that anything the PR or its issue lists as required always
+blocks: it marked 21 or 22 of the 27, since a long checklist turns nearly every finding into a blocker. The
+other spelled out "even a single control", and one of its two agents marked 45 of the 86, reading every promise
+in the PR as a requirement.
 
 ## pr-review: why one finder works backwards
 
