@@ -75,7 +75,7 @@ happens at `<start>` too.
 Under `/pr-review loop` it already ran at step 1: go to L1. Chosen at step 8: read
 [loop-preflight.md](./loop-preflight.md) and run its checks, then L1.
 
-**Scripts.** `<skill dir>` is the base directory the skill was loaded from. Three scripts do the
+**Scripts.** `<skill dir>` is the base directory the skill was loaded from. Four scripts do the
 loop's git work, from the repo root:
 
 - `bash <skill dir>/scripts/hold.sh out <patch> <files…>` saves the files' changes to `<patch>` and
@@ -85,6 +85,8 @@ loop's git work, from the repo root:
   every author's line the change removes or rewrites, with its blame. Nothing printed means none.
 - `bash <skill dir>/scripts/tree-id.sh [<rev>]` prints the tree id of the working tree, new files
   included, or of `<rev>`. Equal ids are identical trees.
+- `bash <skill dir>/scripts/fixer-tree.sh add <path>` makes a second working tree, with the uncommitted fixes
+  copied in. `fixer-tree.sh back <path>` brings back what a fixer changed there and removes it.
 
 ### L1. Set up the ledger
 
@@ -129,13 +131,17 @@ build and tests are, and no `escalated` or `author-step` finding Blocks.
 
 **Group the open findings by the files their fixes touch**: where the fault is, and every file the **Fix** or
 **Decided** line needs changed. Findings that share a file or test file, or a file and its direct caller, are
-one group. Two fixers never hold the same file: nothing stops one overwriting the other. They all work in this
-working tree, never in copies to merge back by hand. A finding whose **Decided** line says to add a test
-harness also owns the manifest, lockfile, solution and config files the harness needs: name them in its file
-set.
+one group. Two fixers never hold the same file: nothing stops one overwriting the other. A finding whose
+**Decided** line says to add a test harness also owns the manifest, lockfile, solution and config files the
+harness needs: name them in its file set.
 
-Spawn one `pr-review-fixer` per group, **all in a single message**. Only when two groups' checks build into the
-same output does the second wait for the first: it would compile the other's half-written edit.
+Spawn one `pr-review-fixer` per group, **all in a single message**, to work in this tree.
+
+**When two groups' checks build into the same output**, the second would compile the first's half-written edit,
+so it waits for the first. When waiting costs more than one more install and cold build, give it a tree of its
+own instead: `fixer-tree.sh add` on a path outside the repo before any fixer starts, that path as its
+`<repo path>`, and `fixer-tree.sh back` once every fixer has returned. When `back` fails, the groups
+overlapped: run that group's fixer again in this tree.
 
 > Fix these confirmed defects in `<repo path>`, test first: for each one that breaks a claim, write a test from its Repro, run it and see it fail for the finding's reason, then make the smallest change that turns it green. Your files: `<paths>`, plus their test files. Touch nothing else.
 >
