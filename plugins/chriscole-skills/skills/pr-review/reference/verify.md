@@ -92,11 +92,21 @@ and its line to the waiting file, as SKILL.md 7c says.
 Only when a live check was approved, and only once — at `<final>`, not per fix and not per round.
 One `pr-review-live-checker` gets the **premise** from [live-check.md](./live-check.md) step 0 and
 every fixed finding the app can show, in one list: one app, one login, one driver. Reuse the
-running app; restart it only when a fix touched how it starts.
+running app; restart it only when a fix touched how it starts. For each fixed finding, have it also take the
+step back and repeat it: the pointer leaves, the dialog closes, the switch goes off and on again.
 
 Premise no longer holds, or a fixed finding that Blocks reproduces → a verify failure. A `picked` finding that
 reproduces goes back to `noted` or `adjacent`, with what was seen. Its commit stays: the report
 names it, says the fix did not work, and loop.md L8's question offers to revert it, as under **No round left**.
+
+What comes back under `ALSO WRONG` goes to a skeptic, as a V2 candidate does. Confirmed, it depends on where it
+came from:
+
+- **A fix brought it**: it does not happen at `<start>`. It Blocks → a verify failure. Only Noted → `noted`,
+  naming the commit that brought it, and loop.md L8's question offers to revert that. 7b never drops it: a
+  sentence in the PR that names this exact behaviour sends it to **Decided for you**, with the sentence quoted.
+- **It was there at `<start>`** → nothing to revert. 7b and 7c as usual: one this PR owns that Blocks is
+  `open`, for L2 or, with no round left, **Change before merge**. An older one is `adjacent`.
 
 ## Green, or not
 

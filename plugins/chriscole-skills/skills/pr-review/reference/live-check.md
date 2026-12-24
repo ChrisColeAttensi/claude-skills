@@ -67,7 +67,7 @@ Chrome, then I can run it." With nobody to ask (`-p`), the pass is unreachable: 
 report's facts row, and name the fix — rerun with `--chrome`, or from Claude Desktop — so the
 reader knows the premise went unexercised and how to exercise it.
 
-Its result behaves like any other pass: findings join the candidate pool and go through a skeptic
+Its result behaves like any other pass: findings, `ALSO WRONG` included, join the candidate pool and go through a skeptic
 in step 6, with the observation as evidence, which is the strongest kind. A clean run is a fact —
 say so in the report's second line, naming the medium and the backend, so the reader knows the
 feature was exercised and against what.
@@ -91,5 +91,6 @@ Apply what comes back:
 - **reproduced** → keep it; the Repro bullet ends "— seen in the app (<mode>)". An unsettled finding that reproduces is confirmed: 7c gives it its level.
 - **not reproduced** — the steps ran as written and the app behaved → drop it into the discarded file with what the app showed. The exception is a mode that differs from production on exactly that path (seeded data, a missing backend, a locked feature): then one that Blocks goes to step 6c, naming the difference, and a Noted one keeps its verdict.
 - **unreachable** → unchanged. The skeptic's verdict stands, and the Repro bullet does not claim the app.
+- **`ALSO WRONG`** → a new candidate, with the observation as its evidence: one skeptic, then step 7 like any other.
 
 No finding the app can show, or no live check approved: skip this step and say nothing about it.

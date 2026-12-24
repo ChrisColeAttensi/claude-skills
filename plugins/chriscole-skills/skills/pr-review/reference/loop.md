@@ -40,8 +40,8 @@ holds is committed already, and stays in until the answer. A held fix goes to L2
 line" as one option and the fix as the other. Go by what the `DECISION` keeps, not by `CHANGE` alone:
 
 - **the fix stands** → the lines the decision names are now covered, and quoted in the **Decided** line so
-  they stay so. The report shows `changes the author's line`. A committed fix is `fixed`. One held out of
-  the tree goes back with `hold.sh in` next round, and through L3 again.
+  they stay so. A committed fix is `fixed`. One held out of the tree goes back with `hold.sh in` next round,
+  and through L3 again.
 - **the author's line stays** → the fix stays out. A committed one comes out now, **own hunks only**, in a
   commit of its own. `CHANGE: needed` → `open`, with "keep the author's line" in its **Decided** line.
   `CHANGE: none` → `ruled-fine`. Other findings held with it go back to `open`, with no attempt counted.
@@ -105,9 +105,16 @@ action as its **Fix**: merge the base, or the sentence to change. A Noted one th
 [author-step.md](./author-step.md) and do it now, before L2.
 
 **A `picked` finding never holds up the verdict.** One that is still unfixed when no round follows goes
-back to `noted` or `adjacent` with the reason, and its fix comes out, **own hunks only**. When its
-**Fix** names more than one shape and it has no **Decided** line, run [decide.md](./decide.md) on it
-before L2 and apply the answer as L2b does, so the first round can fix it.
+back to `noted` or `adjacent` with the reason, and its fix comes out, **own hunks only**.
+
+**Settle the shape before L2**, also in a round that L8's question starts, so that round can fix it. Run
+[decide.md](./decide.md) on an `open` finding, and apply the answer as L2b does, when either holds:
+
+- its **Fix** names more than one shape, and it has no **Decided** line;
+- its **Fix** removes or rewrites an author's line that is not covered. Blame the lines it would change:
+  `git blame -s -l <PR base>..HEAD -L <line>,+<count> -- <file>`. The options are "keep the author's line"
+  and the fix. When the fix stands, quote those lines in its **Decided** line, which covers them. A choice
+  already made stands: quote the lines, ask nothing.
 
 **Nothing `open`, and no base merge just marked `fixed`** → skip to L8. The PR is **already green** when its
 build and tests are, and no `escalated` or `author-step` finding Blocks.
@@ -393,7 +400,8 @@ where the loop adds to them:
   - `↳ done: <PR text changed, or base merged at <sha>>` instead of those two, for an author's step
   - `↳ counterpart: <path:line> · <what it does with the new value>`, or `↳ ⚠️ counterpart not read`, when
     the fix crosses a boundary
-  - `↳ changes the author's line: "<what it said>" · decided: <decision>`, when a decision allowed it
+  - `↳ changes the author's line: "<what it said>" · decided: <decision>`, or `· covered: <by what>`, for
+    every author's line it rewrote except a carrier edit
   - `↳ decided: <decision> · basis: <basis>`, for every **Decided** line, so it can be overruled
 - **🛠️ Change before merge** — everything still `open` or `author-step`, with its **Decided** line.
 - **⚖️ Decided for you** — also every `ruled-fine` decision from L2b.
@@ -413,9 +421,9 @@ back, it is news.
 **Print it whole, before any question.** Then:
 
 1. Move the lines still waiting into the noted log (SKILL.md **Severity**).
-2. **Push now, if the user already said yes**, on their own branch, when the loop ended green:
-   [deliver.md](./deliver.md)'s **Closing** push and record, then verify.md's **Pushed**, its CI watch in
-   the background.
+2. **Push now, if the user already said yes**, on their own branch, when the loop ended green and item 2
+   below has nothing to ask: [deliver.md](./deliver.md)'s **Closing** push and record, then verify.md's
+   **Pushed**, its CI watch in the background.
 3. Write the ledger's last state into the discarded-reasoning file the footer points at, and again after
    the answer when it changed a state. Stop a live check's app: L7 was its last use.
 
@@ -426,8 +434,10 @@ Then **one question**, carrying whichever of these apply, in this order:
    (a `stuck` finding keeps its own), and the loop runs again from L2, same ledger, two more rounds, every
    finding's attempts back at 0. One marked `not this PR's` first gets its place, as deliver.md says; only a
    fold goes to L2.
-2. **A verify failure the loop caused** (verify.md's **No round left**), or a `picked` fix that did not
-   work in the app — revert the named commit, or keep it.
+2. **A verify failure the loop caused** (verify.md's **No round left**), a `picked` fix that did not work in
+   the app, or a Noted fault that a fix brought (verify.md V3) — revert the named commit, or keep it. A
+   revert puts that commit's findings back to `open`, or a `picked` one to `noted` or `adjacent`, before the
+   verdict is restated.
 3. **After fix once or a round that 4 or 5 started, with anything still open** — fix until green, from L2,
    same ledger, up to three more rounds.
 4. **`author-step`** items — take any of the actions, by number, as L1 says. A base merge is one more

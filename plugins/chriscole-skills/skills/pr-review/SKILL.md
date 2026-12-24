@@ -46,7 +46,7 @@ This block is the only definition of the two levels. Where a prompt asks for it,
 > - **Reaches users** — somebody using the shipped product gets a feature that fails, wrong data, or a version they should not have. Clumsy or outdated wording, layout and polish are Noted, however many people see them, also once the text is sent or published. So is a fault met only by whoever builds, tests or releases the product, unless it ends in another clause.
 > - **Can't be undone** — a wrong release published, a message sent to the wrong people, a payment taken, a record deleted. A misfiring Undo button is Noted.
 > - **Saved data** — what a file, a database or a service already holds, and nobody can make again. Text still in an input box or an open session is Noted.
-> - **What the PR is for** — the main thing its title and summary promise does not work, or what it exists to prevent can still happen. One control or one side case that misbehaves is Noted.
+> - **What the PR is for** — the main thing its title and summary promise does not work, something it or its issue lists as required fails, or what it exists to prevent can still happen. Any other single control or side case that misbehaves is Noted.
 > - **A missing or weak test** Blocks only when it leaves a rule unguarded about money, authentication, secrets, data loss or an act that can't be undone. Otherwise it is Noted.
 > - **A breach of a written rule, or an analyzer warning** is Noted, unless the repo's profile marks the rule as blocking or a clause above fits. Breaching a rule so marked is itself the consequence: quote the rule and the line that breaches it, whether or not anybody meets an effect.
 > - **A false claim in the PR's description** is Noted, unless it would mislead whoever merges about the risk.
@@ -60,7 +60,8 @@ cat "$(git rev-parse --git-common-dir)/pr-review-noted-<pr-number>.md" 2>/dev/nu
 ```
 
 One line per finding, whole enough to fix from later:
-`path:line · <title> · <what happens> · repro: <REPRO> · fix: <Fix> · <date> at <short sha>`.
+`path:line · <title> · <what happens> · repro: <REPRO> · fix: <Fix> · <date> at <short sha>`,
+with `· decided: <decision>` when it has one.
 
 A line enters the log once the user has seen the finding. Until then it waits in `<scratch>/pr-<n>-noted.md`,
 which each run starts empty. Printing a report that lists the Noted findings moves the waiting lines into
@@ -74,6 +75,12 @@ Steps 0 to 4 are cheap and run in the main session. Spend the budget on 5 and 6.
 
 **Read every file under `reference/` with the Read tool, whole, when a step points at it** — never
 `cat` it in a shell. Bash cuts long output and drops the middle, and the middle is the step.
+When any tool shows you a file cut, read the rest before you go on.
+
+**`<scratch>`** is a new, empty folder for this run, outside the repo unless the user's or the repo's
+instructions name a place for such files. Give agents its absolute path. Inside the repo it has to be ignored: when
+`git check-ignore -q` says it isn't, add it to `$(git rev-parse --git-path info/exclude)`. Leave it out of every
+build, test, lint and format run: what those say about it is not about the PR.
 
 Batch your own commands wherever one does not need the last one's answer — every `gh` call in step 1, every grep in step 4, is independent. Agents do not batch, whatever their prompt says; parallelism comes only from spawning more of them.
 

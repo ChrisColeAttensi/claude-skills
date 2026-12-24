@@ -88,6 +88,12 @@ two marked 42 and 41 as blocking, counting every release note that went out with
 can't be undone. With that settled in the definition, the next two marked 33 and 36, and agreed on 83 of the 86.
 Three of the 15 runs had nothing that blocks.
 
+A run of the loop on another PR then showed that a single broken control could fit both levels. So breaking
+something the PR or its issue lists as required now always blocks. With that wording, two new agents marked 33
+and 35 and agreed on 82, against 31 and 32 for two others who got the wording before it on the same day. Adding
+that every other single control is noted "also when users meet it, unless it ends in wrong data" had the opposite
+effect, 37 and 38, and was left out.
+
 ## pr-review: why one finder works backwards
 
 On the same PR, the backwards finder got the code from the second review and five outcomes to trace. Run twice

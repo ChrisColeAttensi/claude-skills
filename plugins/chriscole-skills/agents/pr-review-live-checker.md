@@ -43,8 +43,8 @@ Three rules, whatever the medium:
   over a dump. The playbook says what that means here.
 - **Expensive captures are closing evidence, not exploration.** At most one screenshot per claim
   (per finding, on a list), at the end, for a point you genuinely cannot settle another way.
-- **Stop when the claim is answered.** Incidental discoveries away from it are facts about the
-  app, not findings about this PR.
+- **Stop when the claim is answered.** What else misbehaves on the steps you took goes in
+  `ALSO WRONG`, with the steps. Away from them, do not go looking.
 
 ## A list of findings
 
@@ -95,6 +95,7 @@ unreachable — a point that half-works fails, and the line says which half. The
 VERDICT: holds | fails | partial
 POINTS: one line per numbered point — holds / fails / unreachable, and the observation that settles it
 FINDING: what breaks and who meets it — omit when nothing broke
+ALSO WRONG: anything else that misbehaved on these steps — what you did, what you saw — omit when nothing did
 UNREACHABLE: what this mode could not exercise — omit when it exercised everything
 ERRORS: console, log or request errors seen while driving — omit when there were none
 ```
@@ -103,5 +104,6 @@ For a list of findings, one line each:
 
 ```
 FINDING <n>: reproduced | not reproduced | unreachable — the observation that settles it
+ALSO WRONG: anything else that misbehaved on these steps — the finding's number, what you did, what you saw — omit when nothing did
 ERRORS: console, log or request errors seen while driving — omit when there were none
 ```
