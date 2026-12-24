@@ -67,7 +67,7 @@ Write the body to a scratch file first, so the markdown survives the shell.
 
 ## Closing
 
-Push only what verify passed. On the user's branch, push if they said yes earlier — without asking again, and before loop.md L8's question unless its item 2 has something to ask — and leave the commits local if they said no. On someone else's branch, ask once now: "Verify passed. Push the fixes to `<author>`'s branch?". Post the comment or short note when one was chosen, after showing the draft — the short note is the L8 report's verdict and Fixed-by-the-loop section, in the comment layout above. Record where this review reached, right after that push or else last, so the next one starts here:
+Push only what verify passed. On the user's branch, push if they said yes earlier, without asking again, when loop.md L8 says, and leave the commits local if they said no. On someone else's branch, ask once now: "Verify passed. Push the fixes to `<author>`'s branch?". Post the comment or short note when one was chosen, after showing the draft — the short note is the L8 report's verdict and Fixed-by-the-loop section, in the comment layout above. Record where this review reached, right after that push or else last, so the next one starts here:
 
 ```bash
 git config --local pr-review.last-<pr-number> $(git rev-parse HEAD)

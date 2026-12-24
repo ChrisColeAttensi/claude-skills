@@ -89,7 +89,7 @@ with loop.md L1's marks when a fix brought it, and its line to the waiting file,
 
 ## V3. The premise, in the app
 
-Only when a live check was approved, and only once — at `<final>`, not per fix and not per round.
+Only when a live check was approved, and in one pass — at `<final>`, not per fix and not per round.
 One `pr-review-live-checker` gets the **premise** from [live-check.md](./live-check.md) step 0 and
 every fixed finding the app can show, in one list: one app, one login, one driver. Reuse the
 running app; restart it only when a fix touched how it starts. For each fixed finding, have it also take the
@@ -98,6 +98,13 @@ step back and repeat it: the pointer leaves, the dialog closes, the switch goes 
 Premise no longer holds, or a fixed finding that Blocks reproduces → a verify failure. A `picked` finding that
 reproduces goes back to `noted` or `adjacent`, with what was seen. Its commit stays: the report
 names it, says the fix did not work, and loop.md L8's question offers to revert it, as under **No round left**.
+
+**A premise point that failed, or a fixed finding that reproduced, stays so when you think the check itself is
+wrong**, until the checker repeats it without the part you suspect and it passes. For a fixed finding, the
+same repeat also has to fail without the fix: once no other agent is reading the tree, take its commit out as
+**No round left** does, restart the app on that code, have the checker repeat it, then reset and restart. The
+report gives the first failure, the suspected part and the repeat. A variant of a fixed finding that fails is
+`ALSO WRONG`, whatever heading it came back under.
 
 What comes back under `ALSO WRONG` goes to a skeptic, as a V2 candidate does. Confirmed, it depends on where it
 came from:

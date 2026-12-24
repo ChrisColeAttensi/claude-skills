@@ -62,5 +62,5 @@ Your final text is the return value. No preamble.
 VERDICT: confirmed | refuted | unsettled
 REPRO: the state and steps that set it off — required for confirmed, omit otherwise
 WHY: one sentence, naming the code you checked — and the counterpart's path:line when the outcome turns on it; for unsettled, a second sentence saying what would settle it
-CORRECTION: a better line, trigger, or fix; or, for a fix, the author's decision it undoes, another trigger that still reaches the fault, or a fault it brings — omit when none applies
+CORRECTION: a better line, trigger, or fix; or, for a fix, the author's decision it undoes, another trigger that still reaches the fault, or a fault it brings, and whether you ran that with and without the change, in a copy outside the repo — omit when none applies
 ```

@@ -92,7 +92,9 @@ A run of the loop on another PR then showed that a single broken control could f
 now has to fail as a whole to block, and a single control or side case blocks only when it is what the PR set
 out to fix or add. Four agents with that wording marked 30, 31, 31 and 32 of the 86. Four more sorted 27
 findings from a PR with over 30 acceptance criteria, and marked 7, 9, 9 and 9. They also got 16 made-up cases
-right, each with an answer decided beforehand.
+right, each with an answer decided beforehand. In a later run, the main agent let an acceptance criterion turn
+two small bugs into blockers, so the definition now says that being listed as one isn't enough. Two agents per
+set sorted them again with that sentence added: 30 and 31, 7 and 9, and every made-up case right.
 
 Two other wordings were tried and left out. One said that anything the PR or its issue lists as required always
 blocks: it marked 21 or 22 of the 27, since a long checklist turns nearly every finding into a blocker. The
