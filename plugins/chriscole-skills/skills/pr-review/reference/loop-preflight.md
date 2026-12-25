@@ -13,6 +13,11 @@ agent, and asks everything the loop will need **once, together**, so it can run 
 
 - any `ask-first` pass the repo's profile would fire, and the live check if there is one — one yes
   covers every round, and the app stays up across them;
+- **take the base in first?** — only on the user's own branch, when `gh pr view <n> --json mergeable` says
+  `CONFLICTING` (ask it again while it says `UNKNOWN`). Read [author-step.md](./author-step.md) before you ask: in a
+  stack it is a rebase and a force push. Say why now: taken in after the fixes, everything is verified a second time. A yes that comes before
+  the finders are out is carried out first; then resolve step 1 and record `<start>` again.
+  A later one waits for loop.md L8;
 - **push when done?** — only on the user's own branch (see deliver.md **Whose push**). Word it so
   commits are never in question: "Fixes are always committed locally. Push them automatically once
   verify passes? (default: no, you push)". A yes is the go-ahead: Closing pushes without asking

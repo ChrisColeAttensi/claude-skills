@@ -14,6 +14,9 @@ Three to five. Take them from the first source that has them, and fill up from t
 3. **The Severity clauses, asked of this diff** — what it does that can't be taken back, what it stores, whom it
    lets in, what runs when the product starts.
 
+When others write against what the PR ships, an API, a schema or a file format, one of them is "somebody who follows
+only the docs gets an error".
+
 Write each as one sentence about something a person would meet, bad enough to Block: "publishes without a
 confirming click", "installed apps can't start". Name the outcome alone: a cause you suspect narrows the search to it.
 
@@ -33,6 +36,8 @@ One `pr-review-finder`, in the same message as the area finders:
 > 2. **Walk out from each act** through its callers to where each route starts: a click, a key, a timer, a startup, a retry, an undo, a message, another person or process doing the same thing. Search for the callers. Every one the search finds is on a line in `TRACED`, on a route that holds or one that doesn't.
 > 3. **Name the guard** on each route, the line that stops the outcome there, and try to get past it. The input comes twice, or early. The state it checked changes before the act runs. An earlier step failed, was cancelled or never ran. The app restarted in between. It has nothing to compare, and passes. Read the guard's code and whatever sets the state it reads: its name, its comment and its test say what it was meant to do.
 >
+> An outcome about following the docs has other acts: write a few uses from the docs alone, in `<scratch>`, and run them. Each one is a route.
+>
 > A route with no guard, or one you can get past, is a finding, and has to clear your bar like any other. An outcome is done when every act has its routes, and every route has its guard. Reach done on each outcome before you go deeper on any.
 >
 > **Already answered by the machine — do not re-derive, do not report:** <as for an area finder>
@@ -46,14 +51,20 @@ One `pr-review-finder`, in the same message as the area finders:
 > Write paths from the repo root. Return the schema from your instructions, with this block before `COVERAGE`, and nothing else:
 > ```
 > TRACED
-> <outcome number> | act path:line | <where the route starts → what it passes through> | guard path:line, or none | holds — <why>, or reaches — <the finding>
+> <outcome number> | act path:line | <where the route starts → what it passes through> | guard path:line, or none | <result>
 > <outcome number> | not traced — <why>
 > ```
+> The result is one of these:
+> - `holds — tried: <twice | early | state changed before the act | an earlier step failed | restarted> → <the line that stops each>`. List every one that can happen on this route. For a use written from the docs: `holds — ran`. What the guard is for is no reason that it holds.
+> - `reaches — <the finding>`
+> - `known — <an entry marked older under Noted before, or one under Refuted before>`
+> - `declared — "<the PR's sentence that leaves it open>"`
 
 ## What comes back
 
 Its findings join the candidate pool and go through a skeptic in step 6 like any other.
 
-Then read `TRACED`. An outcome counts as traced when each of its acts has a route, and each route names a guard
-or a finding. Send the others back once, together, quoting what is missing. The report says how many were
-traced, and names what still isn't.
+Then read `TRACED`. An outcome counts as traced when each of its acts has a route, and each route has one of the
+four results. A `holds` that only says what the guard is for is none of them. Send what isn't traced back once,
+together, quoting what is missing. The report says how many were traced, names what still isn't, and counts an
+outcome with a `declared` route as left open by the PR instead.

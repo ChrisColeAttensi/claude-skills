@@ -2,8 +2,8 @@
 
 When what blocks is small, a comment is ceremony wrapped around work we could just do.
 
-**Invoked as `/pr-review loop`** → preflight already asked. Ask nothing here: go
-straight to [loop.md](./loop.md) L1, and come back to **Closing** below from its L8.
+**Invoked as `/pr-review loop`** → preflight already asked. Ask nothing here. **Without `loop`, but with a yes to fixing Noted bugs in the command** → that chooses **fix until green**. Ask only whether to push, if the command didn't say and it is the user's branch, and go on without waiting. Either way, go
+straight to [loop.md](./loop.md) L0, and come back to **Closing** below from its L8.
 
 **Whose branch it is does not enter this decision.** Not the author, not the remote, not whether we can push. Ask only, of the findings under **Change before merge**:
 
@@ -12,13 +12,17 @@ straight to [loop.md](./loop.md) L1, and come back to **Closing** below from its
 
 Both yes, fixing wins. Otherwise comment: a finding that needs the author's decision, or a fix that reshapes the change. With no PR, the report on screen is the comment.
 
-**Noted findings and Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fix a Noted one or leave it, fold an older one into this branch or raise it as its own work. Leave both out of the fix batch until the user picks them — every fix grows the diff the author has to defend, and brings a test and another re-review along. A PR comment carries the Noted list, without the line that asks for a number, and leaves the older ones out until they are picked.
+**Noted findings and Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fix a Noted one or leave it, fold an older one into this branch, fix it on a branch of its own, or raise it for later. Leave both out of the fix batch until the user picks them — every fix grows the diff the author has to defend, and brings a test and another re-review along. A PR comment carries the Noted list, without the line that asks for a number, and leaves the older ones out until they are picked.
 
-**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only about what is there: which **Noted** items to fix and which **Worth its own PR** ones to fold in or raise, by number, and whether to push those changes (as **Whose push** below says); what to do about a **Step back** entry; and, with a PR, whether to post the comment. A pick here runs as **fix once**, one round, and the question says so. Nothing on that list → ask nothing, and go to **Closing**.
+**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only about what is there: which **Noted** items to fix and which **Worth its own PR** ones to fold in or raise, by number, and whether to push those changes (as **Whose push** below says); what to do about a **Step back** entry; and, with a PR, whether to post the comment. A pick here runs as **fix once**, one round, and the question says so, unless it only changes comments or docs (below). Nothing on that list → ask nothing, and go to **Closing**.
 
 The 7d report is already on screen in full by now. If it is not, print it before asking anything: the user decides fix or comment from the findings, so the question cannot come first.
 
 **Decisions ride with the fix.** A finding with a **Decided** bullet is fixed the way it was decided, and a **Decided for you** entry needs nothing. Do not ask about them one by one; the report already invites an overrule. **Needs your decision** items are the exception: they wait for the user's answer, and are fixed only once they have one.
+
+**A pick that only changes comments or docs skips the loop.** Edit it here, have one `pr-review-verifier` check the new wording against the code, run the build when a compiled file changed, and commit. Push it on a yes to pushing, and take its line out of the noted log. The verdict stays as it was, with "since then only comments or docs changed" beside it.
+
+**An older one on a branch of its own.** Add a worktree outside the repo, on a new branch from the default branch: `git worktree add -b <branch> <path> <remote>/<default branch>`. Run **fix once** there for it: settle its shape (loop.md L1), L2 to L5, then verify's V1, and V3 when a live check was approved. Leave the worktree, and say where it is and what passed, also when the fix failed. Open a PR for it only when the user asks.
 
 **A change to older code needs a place.** When an answer or an overrule calls for a change to an item marked `not this PR's`, the user also picks where it goes: folded in here, or **Worth its own PR**. An answer that says to fix it here is the fold; one that only says what the code should do ("yes, it should reject") leaves the place open, so ask. A fold joins the ledger as `open`, marked `picked`, with the answer as its **Decided** line. The rest move to **Worth its own PR** (`adjacent` in the ledger), out of the fix batch, with the answer added as the **Decided** line of their entry in `<scratch>/pr-<n>-repros.md`.
 
@@ -40,7 +44,7 @@ Recommend one in a sentence, with the reason. Then ask, in one question:
   **fix once** only what neither would replace;
 - or, with a PR, fix once and post a short note at **Closing**.
 
-On fix, the **Noted** and **Worth its own PR** lists are asked in loop.md L8's question. On comment, ask about them separately, and name the tracker if the repo has one. Either way, take the answer by number — "fix 5", "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A pick given up front, alongside the fix choice, counts: those items join the fix batch from the start. So does one from an earlier run's noted log, named by its title. A finding that takes a base merge or an edit to the PR's text (loop.md L1, `author-step`) is left out of both fix choices unless its number comes with the choice: name those in the question.
+On fix, the **Noted** and **Worth its own PR** lists are asked in loop.md L8's question. On comment, ask about them separately, and name the tracker if the repo has one. Either way, take the answer by number — "fix 5", "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A "fix" that reaches into **Worth its own PR** ("fix 1-10") starts with the rest, and asks where those go: here, or on a branch of their own. A pick given up front, alongside the fix choice, counts: those items join the fix batch from the start. So does one from an earlier run's noted log, named by its title. A finding that takes a base merge or an edit to the PR's text (loop.md L1, `author-step`) is left out of both fix choices unless its number comes with the choice: name those in the question.
 
 Fixes are always committed locally — editing and running checks is reversible on any branch, so where they land is never a reason not to do the work.
 
@@ -69,7 +73,7 @@ Write the body to a scratch file first, so the markdown survives the shell.
 
 ## Closing
 
-Push only what verify passed. On the user's branch, push if they said yes earlier, without asking again, when loop.md L8 says, and leave the commits local if they said no. On someone else's branch, ask once now: "Verify passed. Push the fixes to `<author>`'s branch?". Post the comment or short note when one was chosen, after showing the draft — the short note is the L8 report's verdict and Fixed-by-the-loop section, in the comment layout above. Record where this review reached, right after that push or else last, so the next one starts here:
+Push only what verify passed, or what changed only comments or docs since. On the user's branch, push if they said yes earlier, without asking again, when loop.md L8 says, and leave the commits local if they said no. On someone else's branch, ask once now: "Verify passed. Push the fixes to `<author>`'s branch?". Post the comment or short note when one was chosen, after showing the draft — the short note is the L8 report's verdict and Fixed-by-the-loop section, in the comment layout above. Record where this review reached, right after that push or else last, so the next one starts here:
 
 ```bash
 git config --local pr-review.last-<pr-number> $(git rev-parse HEAD)

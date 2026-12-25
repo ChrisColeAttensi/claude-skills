@@ -38,13 +38,16 @@ Rung 5 always produces an answer. That is the point: running out of evidence is 
 
 Name the options you rejected, one line each with why. The user reads those to decide whether to overrule you, so they have to be the real alternatives, not straw men.
 
+**Say what your decision costs.** When it leaves a fault in the code, or brings one, `COST` is the worst that still happens and who meets it, also when it is rare. Judge it by the **Severity** block in your prompt: a cost that Blocks is no cost to accept. Pick an option without one, or escalate when every option has one.
+
 ## Escalate only when it clears this bar
 
 Return `escalate` when **one** of these holds, and say which:
 
 - **irreversible** — once it ships, undoing it costs more than a revert: a data migration, a published API or wire format, a stored record deleted or rewritten, anything involving money;
 - **security** — who may see or do what: permissions, auth, data exposure, a trust boundary;
-- **no-evidence user-visible** — the options lead to different things a user sees, **and** rungs 1 to 4 all came back empty or split.
+- **no-evidence user-visible** — the options lead to different things a user sees, **and** rungs 1 to 4 all came back empty or split;
+- **cost** — every option leaves or brings something that Blocks.
 
 Your prompt may carry a profile decision policy that names more things to always ask. Follow it. It can add to this list; nothing can take security or irreversible off it.
 
@@ -56,7 +59,7 @@ Your `DECISION` and `QUESTION` go straight into the report. One idea per sentenc
 
 ## Few turns
 
-The question is narrow. A probe, a dependency read, and three precedent lookups are usually enough. If you are past fifteen reads and nothing points, that is your answer: rung 5.
+The question is narrow. A probe, a dependency read, and three precedent lookups are usually enough. If you are past fifteen reads and nothing points, that is your answer: rung 5. Search only the repo and the paths in your prompt, and stop every command you started before you return.
 
 ## Return exactly this
 
@@ -70,8 +73,9 @@ REPRO: the state and steps that show the behaviour in question — every outcome
 DECISION: one sentence — what to do, in plain words; for settled refuted, why it is not a fault
 CHANGE: needed | none — whether the code should change because of this decision, also when it is older than the PR; the review rules afterwards on which PR the change belongs to
 BASIS: intent | rule | override | precedent | default — <the quote, or path:line for each precedent>
+COST: the worst that still goes wrong with this decision, and who meets it | none
 REJECTED: <option> — <why>; one per line; omit for settled
 UNDO: cheap | costly | irreversible — one clause on what undoing it would take
-ESCALATE: irreversible | security | no-evidence user-visible | profile — escalate only
+ESCALATE: irreversible | security | no-evidence user-visible | cost | profile — escalate only
 QUESTION: the question for the user, with the options in plain words — escalate only
 ```

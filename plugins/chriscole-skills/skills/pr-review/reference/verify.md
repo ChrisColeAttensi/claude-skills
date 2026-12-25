@@ -19,9 +19,11 @@ A loop that stopped can leave uncommitted hunks behind: `git stash push -u` them
 `git stash pop` after. `<start>` is the SHA before the first fix — the loop's preflight (L0)
 records it.
 
-**Spend it in order of cost.** V1 is a shell run; V2 and V3 are agents and run only when they can
-find something V1 cannot. Spawn V2 and V3 in one message, after V1 is green — a red V1 already
-fails the step, and the agents would read a tree about to change.
+**Spend it in order of cost**: V1, then V2, then V3, each once the one before it is green. V1 is a shell run; V2
+and V3 are agents and run only when they can find something V1 cannot. A failure in one changes the tree that
+the next would read or drive.
+
+**A check that is still running has not passed.** Say verify passed, and push, only when the last one is back.
 
 ## V1. The machine, whole
 
@@ -57,8 +59,8 @@ the step. Twice is not flaky.
 
 One `pr-review-finder` over the cumulative fix diff, `<start>..<final>`. Never inline — the session
 that made the fixes is the worst judge of them. Runs only when the fixes have a way to collide that
-nobody has read: **two or more rounds committed**, on the first verify only. One round's commits
-were re-reviewed together in L5; a round started by a verify failure is re-reviewed there too.
+nobody has read: **two or more rounds committed**, on the first verify only. One round's fixes
+were re-reviewed together in L4; a round started by a verify failure is re-reviewed there too.
 
 Write the diff to `<scratch>/pr-<n>-fixes.diff`. The prompt is short on purpose — the fixes are
 small, and step 5's full paste would cost more than the reading:
@@ -84,16 +86,18 @@ small, and step 5's full paste would cost more than the reading:
 
 Each candidate goes to one `pr-review-verifier`, all in one message, as step 6 — at most the four
 of highest consequence; a focused read of a small diff that returns more is guessing. Confirmed with
-a `REPRO`, through 7a, and it Blocks → a verify failure. One that is only Noted goes to the ledger as `noted`,
-with loop.md L1's marks when a fix brought it, and its line to the waiting file, as SKILL.md 7c says.
+a `REPRO`, and through 7a, it goes by where it came from, by the same two rules as an `ALSO WRONG` under V3. One
+that is only Noted has its line added to the waiting file, as SKILL.md 7c says.
 
 ## V3. The premise, in the app
 
-Only when a live check was approved, and in one pass — at `<final>`, not per fix and not per round.
-One `pr-review-live-checker` gets the **premise** from [live-check.md](./live-check.md) step 0 and
-every fixed finding the app can show, in one list: one app, one login, one driver. Reuse the
-running app; restart it only when a fix touched how it starts. For each fixed finding, have it also take the
-step back and repeat it: the pointer leaves, the dialog closes, the switch goes off and on again.
+Only when a live check was approved, and in one pass — at `<final>`, not per fix and not per round. One
+`pr-review-live-checker` gets `<scratch>`, the **premise** from [live-check.md](./live-check.md) step 0 and every
+fixed finding the app can show, in one list: one app, one login, one driver. Reuse the running app; it has to run
+`<final>`, so rebuild it when it runs from a build of its own, and restart it when a fix touched how it starts. Once
+V3 has run whole, a later one repeats only the points that the new round's files can change, always in the agent.
+For each fixed finding, have it also take the step back and repeat it: the pointer leaves, the dialog closes, the
+switch goes off and on again.
 
 Premise no longer holds, or a fixed finding that Blocks reproduces → a verify failure. A `picked` finding that
 reproduces goes back to `noted` or `adjacent`, with what was seen. Its commit stays: the report
@@ -120,19 +124,19 @@ came from:
 **Passes** when, at `<final>`: V1 is green with every fix test in it (flakes named), and V2 and V3
 found nothing that Blocks — or had no reason to run. Only then is the verdict **✅ Approve**, and only then is
 anything pushed. Facts row: `🔬 verify **passed** at <final short sha>`, with what ran — `V1`,
-`V1 V2`, `V1 V2 V3`.
+`V1 V2`, `V1 V2 V3`. One that ran at an earlier commit names it: `V2 at <sha>`.
 
 **Fails** → nothing is pushed, the verdict is not Approve, and every failure is reported like any
 finding, effect first, so the user sees what the fix broke. Then:
 
-- **Rounds left** — each failure becomes a finding, `V<k>-1`, `V<k>-2`, …, `open`, its failing line
+- **Rounds left**, a repair round (loop.md) included — each failure becomes a finding, `V<k>-1`, `V<k>-2`, …, `open`, its failing line
   or the skeptic's `REPRO` as its Repro. A V1 failure is its own red, as loop L3 says. Back to loop
   L2; the round cap still holds.
-- **No round left** — the cap is reached, or the loop stopped. See below.
+- **No round left**, or the loop stopped. See below.
 
 ## No round left
 
-Each fixer group is its own commit (L4), so find the cause with the failing check alone:
+Each fixer group is its own commit (L5), so find the cause with the failing check alone:
 `git revert --no-commit <group sha>`, rerun it, `git reset --hard <final>`; one group at a time,
 newest first. The group whose removal turns it green is the cause. Do this for each failing check
 the fixes caused, not only the first.
@@ -161,9 +165,9 @@ costs no turns while it runs:
 gh pr checks <n> --watch --fail-fast
 ```
 
-Until it returns, the verdict reads `✅ Approve — verify passed locally; CI pending on <sha>`. Red
+Until it returns, an Approve reads `✅ Approve — verify passed locally; CI pending on <sha>`. Red
 CI is a verify failure, handled as above, and the verdict is restated in one line.
 
 `gh pr view <n> --json mergeable` answers for the pushed head, so ask it again now, and repeat while it says
-`UNKNOWN`. `CONFLICTING` is handled like red CI, except that its finding goes in as
-`author-step`, for L8's question to offer.
+`UNKNOWN`. A `CONFLICTING` that the ledger doesn't hold yet is handled like red CI, except that its
+finding goes in as `author-step`, for L8's question to offer.

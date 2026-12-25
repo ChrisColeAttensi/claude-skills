@@ -13,7 +13,7 @@ the thing the user is supposed to see never appears. A profile that wants this n
 pass, and names the **medium** the app is driven through.
 
 Driving an app is the bulkiest tool output in the whole review — screens, trees, logs — and
-almost none of it is evidence. Spawn `pr-review-live-checker` with the claim and the medium's
+almost none of it is evidence. Spawn `pr-review-live-checker` with the claim, `<scratch>` and the medium's
 playbook, and let the bulk die with the agent. What comes back is a short verdict, which is all
 step 7 needed. Running it in this session instead puts every observation in context and re-reads
 it on every turn that follows.
@@ -68,28 +68,28 @@ report's facts row, and name the fix — rerun with `--chrome`, or from Claude D
 reader knows the premise went unexercised and how to exercise it.
 
 Its result behaves like any other pass: findings, `ALSO WRONG` included, join the candidate pool and go through a skeptic
-in step 6, with the observation as evidence, which is the strongest kind. A clean run is a fact —
+in step 6, or one of their own when they come back later, with the observation as evidence, which is the strongest kind. A point that failed only because of the check's own data or setup is `unreachable`: say so in the facts row. A clean run is a fact —
 say so in the report's second line, naming the medium and the backend, so the reader knows the
 feature was exercised and against what.
 
-**A live check has two jobs, and one yes covers both.** The premise is checked here, before the
-finders run. The code findings are tried in step 6b, after the skeptics, against the same
+**A live check has two jobs, and one yes covers both.** The premise is checked while the finders
+read: spawn both in one message. Steps 6b to 7 wait for it: one app, one driver. The code findings are tried in step 6b, after the skeptics, against the same
 running app. Ask once, and name both in the ask: "I'd use the app to check that <the premise>,
-then try the repro for each defect the review turns up." Leave the app running between the
+then try the repro of each defect that would hold up the merge." Leave the app running between the
 two — stopping it costs the user a second login for nothing.
 
 ## Step 6b: try the findings in the app
 
-Only when the user said yes to a live check. A skeptic proves a fault from the code; the app shows whether it happens. Do this before anything is reported, so the report carries what was seen rather than what was argued.
+Only when the user said yes to a live check. A skeptic proves a fault from the code; the app shows whether it happens. Do this before the report, so that it carries what was seen rather than what was argued.
 
-**Pick the findings the app can show.** Every confirmed and unsettled finding whose effect lands on a screen — something a user does, then sees, including a record that comes back wrong after a reload. Skip the ones no screen shows: a misleading API, a type that lies, a deploy-time fault, a race no driver can time. Skip any the profile says the running mode cannot reach, and any whose repro would destroy data the review did not create. A live check's own failing point was already watched — do not send it round again.
+**Pick the findings the app can show.** Every finding that Blocks, or would if an unsettled one were true, and whose effect lands on a screen — something a user does, then sees, including a record that comes back wrong after a reload. Skip a Noted one: when the user has it fixed, verify's V3 tries it. Skip one a skeptic already watched happen in the running app. Skip the ones no screen shows: a misleading API, a type that lies, a deploy-time fault, a race no driver can time. Skip any the profile says the running mode cannot reach, and any whose repro would destroy data the review did not create. A live check's own failing point was already watched — do not send it round again.
 
-**Spawn one `pr-review-live-checker` with the whole list**, not one per finding — there is one app and one login, and parallel drivers fight over both. Same driver, URL, mode and playbook as the premise check. Each entry carries its number, the effect in plain words, and the skeptic's `REPRO` copied, so the agent follows the skeptic's steps rather than inventing its own. An unsettled finding has no `REPRO`: write its steps from the claimed trigger and what the skeptic said would settle it. Above six, send the highest-consequence six and say in the report which went untried.
+**Spawn one `pr-review-live-checker` with the whole list**, not one per finding — there is one app and one login, and parallel drivers fight over both. Same driver, URL, mode, `<scratch>` and playbook as the premise check. Each entry carries its number, the effect in plain words, and the skeptic's `REPRO` copied, so the agent follows the skeptic's steps rather than inventing its own. An unsettled finding has no `REPRO`: write its steps from the claimed trigger and what the skeptic said would settle it. Above six, send the highest-consequence six and say in the report which went untried.
 
 Apply what comes back:
 
 - **reproduced** → keep it; the Repro bullet ends "— seen in the app (<mode>)". An unsettled finding that reproduces is confirmed: 7c gives it its level.
-- **not reproduced** — the steps ran as written and the app behaved → drop it into the discarded file with what the app showed. The exception is a mode that differs from production on exactly that path (seeded data, a missing backend, a locked feature): then one that Blocks goes to step 6c, naming the difference, and a Noted one keeps its verdict.
+- **not reproduced** — the steps ran as written and the app behaved → drop it into the discarded file and the refuted log, with what the app showed. The exception is a mode that differs from production on exactly that path (seeded data, a missing backend, a locked feature): then it goes to step 6c, naming the difference.
 - **unreachable** → unchanged. The skeptic's verdict stands, and the Repro bullet does not claim the app.
 - **`ALSO WRONG`** → a new candidate, with the observation as its evidence: one skeptic, then step 7 like any other.
 

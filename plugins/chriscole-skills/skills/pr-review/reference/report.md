@@ -61,7 +61,7 @@ The author is reading this at the end of their day, on a phone, on a change they
 
 ## 🔭 Step back · <n>
 
-The same part of the design keeps causing findings, run after run. It doesn't hold up the merge.
+One change of design would prevent what these entries describe. None of them holds up the merge.
 
 - **<k>. <concept, plain words>** · runs <list> · <count> findings
   ↳ *so far:* <two or three of their titles>
@@ -75,6 +75,7 @@ Ruled fine as it is. Reply with the number to overrule one.
 
 - **<k>. <title, a few words>** · `path:line` · <not this PR's> — <the decision, in plain words>
   ↳ *basis:* <the evidence, short> · *instead of* <the rejected option>
+  ↳ *still goes wrong:* <the worst of it, and who meets it>
 
 ---
 
@@ -83,7 +84,7 @@ Ruled fine as it is. Reply with the number to overrule one.
 Only you can make these calls.
 
 - **<k>. <title, a few words>** · `path:line` · <not this PR's> — <the question, with its options, in plain words>
-  ↳ *because* <irreversible | security | no evidence either way | the profile says ask>
+  ↳ *because* <irreversible | security | no evidence either way | every option leaves something that blocks | the profile says ask>
 
 ---
 
@@ -101,7 +102,7 @@ None of it holds up the merge. Reply with a number to have it fixed.
 Pre-existing, and this change works without them. None of it blocks the merge.
 
 - **<k>. <title, a few words>** · `path:line` — <what happens, plain words> — <who sees it, and when>
-  ↳ *present since* <before this branch | commit>
+  ↳ *present since* <before this branch | commit> · *covered by* <the open PR or issue>
 
 ---
 
@@ -112,14 +113,15 @@ Rules for the shape:
 
 - **The H1 is the intent brief's Goal**, in the author's terms, so a reader who has not opened the branch knows what they are asked to merge. Not a file list, a findings summary, or the description pasted back. Always a heading, never a blockquote, approve or not.
 - **The verdict H2 sits directly under it and carries its own reason** after an em dash: `## ✅ Approve — …` or `## 🛑 Request changes — …`.
-- **The facts row is two lines, never a paragraph.** Range and counts on the first, machine results on the second, separated by `·`. Include only the checks that ran — drop `🖥️ live check` when there was none, add the findings tally to it when step 6b ran (`🖥️ live check **passed** (staging), 2 of 3 findings reproduced`), and write `🧪 tests **not run**` or `📐 tripwires **not checked**` rather than leaving either out. `🔌 counterpart` appears only when step 4b had one: **read** when the verdicts that turn on it cite its source, **not read** when any of them rest on a mock or mirror instead — an Approve must not hide that. `🎯 worst outcomes` appears only when the backwards finder ran; when it traced fewer than all of them, one line under the verdict names the rest. `🔬 verify` appears only when code was fixed (the loop's verify): **passed** at the SHA it ran on, with the checks that ran, or **failed** with what broke — and an Approve that follows a fix without it is not an Approve. Mark a failure with ❌ and keep the same line.
+- **The facts row is two lines, never a paragraph.** Range and counts on the first, machine results on the second, separated by `·`. Include only the checks that ran — drop `🖥️ live check` when there was none, add the findings tally to it when step 6b ran (`🖥️ live check **passed** (staging), 2 of 3 findings reproduced`), and write `🧪 tests **not run**` or `📐 tripwires **not checked**` rather than leaving either out. `🔌 counterpart` appears only when step 4b had one: **read** when the verdicts that turn on it cite its source, **not read** when any of them rest on a mock or mirror instead — an Approve must not hide that. `🎯 worst outcomes` appears only when the backwards finder ran; when it traced fewer than all of them, one line under the verdict names the rest. Outcomes the PR's own words leave open are counted apart: `**4 of 5 traced**, 1 left open by the PR`. `🔬 verify` appears only when code was fixed (the loop's verify): **passed** at the SHA it ran on, with the checks that ran, or **failed** with what broke — and an Approve that follows a fix without it is not an Approve, unless the fix only changed comments or docs. Mark a failure with ❌ and keep the same line.
 - **Findings are H3 and numbered**, so `#2` is a thing a person can say in a reply.
 - **No tables anywhere in the report.** Most of this is read in a terminal, where a markdown table wraps into rubble at the first long sentence. Labelled bullets say the same thing and survive any width.
 - **The labelled bullets are the finding**, exactly as the template shows: `What happens`, `Why`, `Repro`, `Fix` always; `Repro` is the finding's `REPRO`, copied. `Decided` only when step 6c chose among real alternatives; `PR says` only when the PR declared the behaviour. No other labels, nothing outside the bullets.
-- **Step back** lists each concept in the found log (SKILL.md **The PR's logs**) with findings from three runs or more, this run included, whatever their level, counting only runs after the one that holds its last answer: at most three, the ones with the most findings. The *ask* is the one redesign that would have made those findings impossible, as a question. A redesign, a smaller scope or carrying on is the user's choice, and the section never moves the verdict.
+- **Step back** lists each concept in the found log (SKILL.md **The PR's logs**) with findings from three runs or more, this run included, whatever their level, counting only runs after the one that holds its last answer: at most three, the ones with the most findings. A round of the loop that added a finding counts as a run. It also lists a cause in another system that this PR works around, once a finding or a decision rests on it: the *ask* is then whether to fix it there, once per PR. The *ask* is the one redesign that would have made those findings impossible, as a question. A redesign, a smaller scope, a fix in the other system or carrying on is the user's choice, and the section never moves the verdict.
 - **Step back, Decided for you, Needs your decision, Noted and Worth its own PR are numbered with the findings**, continuing the count, so "overrule 4", "fix 6" or "fold 9" is a thing a person can say.
 - **`not this PR's` in Decided for you and Needs your decision** appears only on an item decide.md marked so. A marked question also offers where a change would go: folded in here, or its own PR.
-- **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it; later runs only count it, in the footer, which drops that part when the log held nothing before this run. That count is the entries step 3 read that are still in the log, in the loop's report too. A decided one adds `↳ *decided:* <decision>`.
+- ***still goes wrong*** is the decider's `COST`, on every decision that leaves a confirmed fault in the code: here, or at the end of a **Decided** bullet. ***covered by*** appears when 7c found one.
+- **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it, like a **Worth its own PR** one; later runs only count it, in the footer, which drops that part when the log held nothing before this run. That count is the entries step 3 read that are still in the log, in the loop's report too. A decided one adds `↳ *decided:* <decision>`.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".
 - **`---` between sections only**, never between findings.
 - **The emoji vocabulary is closed**: the template's, 🛑 and ❌ as the rules above use them, plus 🔁 and 🔧 after the fix loop and ⚠️ on a `↳` line flagging an unproved fix. One per heading, none in a finding's sentences.

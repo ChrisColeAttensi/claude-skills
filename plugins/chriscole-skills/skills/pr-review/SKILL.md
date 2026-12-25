@@ -61,28 +61,30 @@ directory. With no PR, the branch name stands in for the number, each `/` as a `
 cat "$(git rev-parse --git-common-dir)/pr-review-<noted|refuted|found>-<pr-number>.md" 2>/dev/null
 ```
 
-**The noted log** holds the Noted findings, so each is reported once. One line per finding, whole enough to fix from later:
+**The noted log** holds the Noted findings and the older ones this PR doesn't own, so each is reported once. One line per finding, whole enough to fix from later:
 `path:line · <title> · <what happens> · repro: <REPRO> · fix: <Fix> · <date> at <short sha>`,
-with `· decided: <decision>` when it has one.
+with `· decided: <decision>` when it has one. An older one adds `· older`, and the PR or issue that covers it.
 
 Until its finding is reported, a line waits in `<scratch>/pr-<n>-noted.md`, which each run starts empty. Move
 the waiting lines into the log right before you print the report that lists them: 7d's, or loop.md L8's under
 `/pr-review loop` and after any fix round.
 
-**The refuted log** keeps later runs from paying for the same refutation. Add a line for each finding a skeptic in
-step 6 or a decider in step 6c refutes: `path:line · <claim> · refuted: <WHY> · <date> at <short sha>`. Take the
-line out when its claim is confirmed.
+**The refuted log** keeps later runs from paying for the same refutation. Add a line for each finding that a skeptic in
+step 6 or a decider in step 6c refutes, or that 6b, 7a or 7b drops: `path:line · <claim> · refuted: <WHY> · <date> at <short sha>`.
+For 7b, the `WHY` is the PR's sentence, quoted. Take the line out when its claim is confirmed.
 
 **The found log** shows when findings keep coming from one design choice. Every run adds a heading, also when it
 found nothing: `## Run <n> · <date> at <short sha>`, numbered one above the last. Under it goes one line for each
-confirmed finding this PR owns: `<concept> · path:line · <title>`, with `· stays` once it is decided, in
-this run or a later one, that it stays as it is. The line is kept when its finding is fixed. A finding that an
-earlier run logged gets no second line.
+confirmed finding this PR owns: `<concept> · path:line · <title>`, with `· round <k>` when the loop's
+round k added it, and `· stays: <why>` once it is decided, in this run or a later one, that it stays as it is.
+The line is kept when its finding is fixed. A finding that an earlier run logged gets no second line.
+
 A **Needs your decision** question that holds up the verdict gets a line too, ending in `· asked: <the question, with
 its options>`, and keeps that mark until the user answers or a later run settles it. The outcome then takes its place:
-`stays`, or `decided: <the decision>` when the code has to change. Refuted, the line goes. In the PR's thread, only a
+`stays: <why>`, or `decided: <the decision>` when the code has to change. Refuted, the line goes. In the PR's thread, only a
 comment by the user (`gh api user --jq .login`) is an answer.
-When the user answers a **Step back** entry, add `<concept> · answered: <redesign | smaller scope | carry on>` under
+
+When the user answers a **Step back** entry, add `<concept> · answered: <redesign | smaller scope | fix it there | carry on>` under
 the run's heading. Choosing to fix the findings under it is to carry on.
 
 A **concept** is the part of the design a finding comes from: a state the code keeps, or a rule it has to hold.
@@ -190,6 +192,8 @@ the thing to catch.
 | a branch, tag, SHA, `main`, `HEAD~5` | that is the fixed point |
 | nothing at all | ask |
 
+**Answers that came with the command** (pushing, the live check, Noted bugs) are given: don't ask for them again.
+
 **With a PR, run this from the repo root before you read a log or the last endpoint.** A branch reviewed before it had
 a PR has them under its own name, and this moves them to the PR's number. `<skill dir>` is the base directory this
 skill was loaded from:
@@ -216,8 +220,6 @@ The split buys latency and recall at roughly 1.4x the tokens, not economy.
 
 An area is a set of files that can be judged together: a route and its components, a store and its callers, the tests for both. Never split a file across areas, and never split a caller from the thing it calls.
 
-Say which path you took, in one clause, in the report.
-
 **Review the whole PR, every commit, unless you were told otherwise.** The fixed point is the PR's base — `baseRefName`, or the merge-base for a bare branch — and the review covers every commit sitting on it. Not the head commit, not the files the user happened to name in passing, not only what moved since you last looked. A reader takes "Approve" to mean the whole change, so read the whole change.
 
 Narrow it only when the user asks for that in words: "just the new commits", "only since my last review", "only the store". Then say the narrowing in the verdict line, so nobody reads a partial review as a full one.
@@ -242,7 +244,7 @@ gh pr checks <n>                    # CI has often already built and tested this
 gh pr view <n> --json mergeable     # CI proves the head; this answers for the merge
 ```
 
-Green CI proves the head, not the merge. `CONFLICTING` Blocks on its own, like a failing test: the change cannot land as it was reviewed. `UNKNOWN` means GitHub is still computing it; ask again.
+Green CI proves the head, not the merge. `CONFLICTING` Blocks on its own, like a failing test: the change cannot land as it was reviewed. On the user's own branch, ask at once whether to take the base in before the finders run, as [loop-preflight.md](./reference/loop-preflight.md) words it; under `/pr-review loop` that is done. `UNKNOWN` means GitHub is still computing it; ask again.
 
 If CI is green and current, take it. If it is red, read the failing job's log — filtered, never whole:
 
@@ -281,8 +283,10 @@ Write the brief. Seven parts, and the first is verbatim:
 - **Scope** — what is in, and what is deferred. Quote the deferral.
 - **Constraints** — decisions already made and defended: approach chosen, trade-off accepted, alternative rejected. Quote each.
 - **Already raised** — every defect a comment names, one line each: `path:line — <defect>`. One comment can hold a whole report.
-- **Noted before** — the noted log's entries, one line: `path:line — <title> — <what happens>`.
-- **Refuted before** — the refuted log's entries, as they are.
+- **Noted before** — the noted log's entries, one line: `path:line — <title> — <what happens>`, and `older` when it is.
+- **Refuted before** — the refuted log's entries, and the found log's `stays` lines, as they are.
+
+When the base is another open PR's branch, the last two hold that PR's entries as well, each marked `older`.
 
 **A body that claims parity with another system** — "checked against the backend", "matches the
 other client", "the consumer now accepts", "compatible with v3 of the library" — makes that system
@@ -325,7 +329,7 @@ bash <skill dir>/scripts/surroundings.sh <fixed-point> [search root — default:
 
 ### 5. Find
 
-Spawn one `pr-review-finder` per area, and one more that works backwards, all in a single message. Only a diff small enough for step 1's inline path gets no finder at all.
+Spawn one `pr-review-finder` per area, and one more that works backwards, all in a single message, with a live check's premise when one was approved. Only a diff small enough for step 1's inline path gets no finder at all.
 
 **The backwards finder** traces this PR's worst outcomes back to every path that could cause them, across areas. Before you spawn anything, read [reference/backwards.md](./reference/backwards.md): you choose the outcomes, and it holds the prompt. A review narrowed to an increment, the loop's re-review included, skips it.
 
@@ -388,7 +392,8 @@ The agent definition holds the finder's contract — the bar, the risk order, th
 
 **Paste it, do not point at it.** All of that goes in the prompt body. A finder handed a path to
 go and fetch reads it last, or not at all, and this context only earns its tokens by shaping the
-finder's judgement before it opens the diff. The area patch is the one exception, because it is
+finder's judgement before it opens the diff. Read one filled prompt back before you spawn: a script that
+could not fetch a source pastes the error in its place. The area patch is the one exception, because it is
 too big to paste and the finder cannot start without it.
 
 **Filter by area, never summarise.** The digest, the usage map, the omission list, **Decisions in
@@ -398,7 +403,7 @@ the diff for its attention. **Stated intent, goal, scope and constraints are nev
 never paraphrased** — every finder gets them whole, verbatim block included. That is the part
 that stops a false finding, and it is the cheapest thing in the prompt.
 
-Read the `COVERAGE` block in every return. If a finder ignored something that carries logic, that is a gap you either accept out loud in the report or send back.
+Read the `COVERAGE` block in every return. If a finder ignored something that carries logic, that is a gap you either accept out loud in the report or send back. A fault it describes there, with what sets it off, is a candidate too.
 
 ### 6. Verify
 
@@ -411,6 +416,7 @@ Each prompt carries **one** claim and nothing else — no other findings, no vot
 > **Claim:** <defect sentence>
 > **Consequence claimed:** <what breaks and when>
 > **Where:** `<path>:<line>`
+> **Seen in the app:** <the steps, the data and setup they ran on, and what was seen, for a finding a live check brought. Omit otherwise.>
 > **Rule:** "<the rule, quoted>" — breaching it is the consequence. Omit unless the finding breaches a rule the profile marks as blocking, or a `decided` line in the found log.
 >
 > ```diff
@@ -424,7 +430,7 @@ Each prompt carries **one** claim and nothing else — no other findings, no vot
 >
 > **Counterpart — the other system's source, read-only:** `<path>`, version `<branch or tag>`; look in <where to look>. Omit when 4b had none.
 >
-> Read the file at HEAD and whatever else you need. Return the verdict schema from your instructions.
+> Read the file at HEAD and whatever else you need. Name any file you write `probe-<claim number>`, and delete it before you return. <While a live check runs: "Another agent is driving the app. Work from the code and tests."> Return the verdict schema from your instructions.
 
 Then apply the verdicts, and this is not negotiable — a refuted finding does not go in the report, however plausible it read:
 
@@ -433,19 +439,21 @@ Then apply the verdicts, and this is not negotiable — a refuted finding does n
 - **refuted** → dropped. Count it, and add its line to the refuted log ([The PR's logs](#the-prs-logs)).
 - **unsettled** → step 6c, with what would settle it. Not the report — not yet.
 
-Where a skeptic returns a `CORRECTION`, take it: it read the code more closely than the finder did.
+Where a skeptic returns a `CORRECTION`, take it: it read the code more closely than the finder did. Two limits:
+
+- It drops a case the finder listed → only when the skeptic ran that case as the finder wrote it.
+- It names a different fault → that is a new candidate, whatever the verdict. Confirmed when the skeptic saw it happen, with a control beside it. Otherwise it gets its own skeptic.
 
 **Then set the level** of every confirmed and unsettled finding by the Severity block, from the consequence as the skeptic left it. The finder's level was a proposal, and step 6c needs the real one.
 
 Findings the finder marked `adjacent` go through a skeptic like any other — a wrong claim about old code is still a wrong claim, and the user is going to decide what to do about it. Their marking changes where they are reported, not whether they are checked.
 
-Above about 12 candidates, verify 12: the ones proposed as Blocks first, then the Noted ones, the highest consequence first within each, and **say in the report which ones went unverified**, in one line under the verdict. A silent cap reads as coverage you did not have, and this is the one piece of method the reader has to see.
+Verify every candidate proposed as Blocks, and every Noted one when the user wants those fixed. Otherwise add Noted ones, the highest consequence first, up to about 12 candidates in all, and **say in the report which ones went unverified**, in one line under the verdict. A silent cap reads as coverage you did not have, and this is the one piece of method the reader has to see.
 
 ### 6b. Try the findings in the app
 
 Only when the user said yes to a live check. A skeptic proves a fault from the code; the app shows
-whether it happens. Follow the step 6b section of [reference/live-check.md](./reference/live-check.md)
-before anything is reported, so the report carries what was seen rather than what was argued.
+whether it happens. Follow the step 6b section of [reference/live-check.md](./reference/live-check.md).
 
 No live check approved: skip this step and say nothing about it.
 
@@ -479,7 +487,7 @@ Each finding has to complete this sentence before it goes in the report:
 
 The first blank takes a person, or something a person later depends on — a user on a path the product offers, an operator during a deploy or rollback, the next developer misled by the API, a record written wrong now and read later, an attacker. Not "a caller", not "the code".
 
-Drop it when the sentence does not complete — usually a caller that does not exist, a null the types forbid, a state no flow produces, a dev-only path. Count it into the discarded file with the blank you could not fill.
+Drop it when the sentence does not complete — usually a caller that does not exist, a null the types forbid, a state no flow produces, a dev-only path. Count it into the discarded file and the refuted log, with the blank you could not fill.
 
 **Rarity is not the test — reach times consequence is.** A path one customer takes once a year, that silently corrupts their data, is worth the report. A path every user takes every session, whose worst outcome is a redundant log line, is not. Judge the pair, never the frequency alone.
 
@@ -491,7 +499,7 @@ Drop it when the sentence does not complete — usually a caller that does not e
 
 Take each survivor back to the **Stated intent** block and ask: *does the title or description already declare this?*
 
-- **Declared and settled** → drop it. Deferred to a named follow-up, an accepted trade-off, a deliberate breaking change. Telling an author that their decision is a bug is the fastest way to make them stop reading. Count it.
+- **Declared and settled** → drop it. Deferred to a named follow-up, an accepted trade-off, a deliberate breaking change. Telling an author that their decision is a bug is the fastest way to make them stop reading. Count it, and add it to the refuted log.
 - **Declared but still wrong** → keep it, and quote the declaring sentence next to your reasoning. Intent does not make a defect safe.
 - **Not declared** → keep it. Most land here; silence is not consent.
 
@@ -501,14 +509,14 @@ Judge against the verbatim block, not your Goal sentence — the paraphrase is w
 
 Separate this PR's defects from the ones that want a PR of their own. Two questions, and a finding is adjacent only when both answers are yes:
 
-- **Was it already there?** The defect reads the same at the **PR base** (step 1). The finder marks this; `git show <PR base>:<path>` settles an argument.
+- **Was it already there?** The defect reads the same at the **PR base** (step 1), and this PR doesn't make it clearly more likely or more harmful. The finder marks this; `git show <PR base>:<path>` settles an argument.
 - **Does this PR still work with it?** The new code does its job in spite of it. Nothing here waits on that fix.
 
 Both yes, and it belongs in its own PR. It is a separate change with a separate reason, and it is not part of what the author is asking you to approve.
 
 The second question is the one that does the work. A defect can predate the branch and still block this merge — when a new call site is the first thing to reach the old bug, or the feature cannot work until it is fixed, this PR has made it live. This PR owns that one: say the code is older than the branch.
 
-Adjacent findings do not move the verdict — a PR that sits next to an older bug is still mergeable. They go in their own section, so the user can choose: fold it in here, or raise it as its own piece of work.
+Adjacent findings do not move the verdict — a PR that sits next to an older bug is still mergeable. They go in their own section, so the user can choose: fold it in here, or raise it as its own piece of work. First search the open PRs and issues for one that covers it, and name that one instead of offering the work. Add its line to the waiting file, marked `older`. If **Noted before** holds it already, do neither. A question about older code that was decided gets such a line too, with the decision.
 
 **What this PR owns goes in at its level**, by the Severity block, from the consequence as steps 6 to 6c left it:
 
@@ -541,9 +549,8 @@ the user sees a "fix it" button for a bug they cannot picture. The report goes o
 finding with all its labelled bullets. A box or a button afterwards carries only step 8's decision,
 never a finding.
 
-**Under `/pr-review loop`, print only the verdict line and the Change before merge titles here**,
-one line each, and how many are Noted. Nobody decides anything from this report, and loop.md L8 prints the full one for
-the PR as it ends.
+**Under `/pr-review loop`, print nothing here.** Loop.md L1 starts with a short form of this report, and L8 prints the
+full one for the PR as it ends.
 
 ### 8. Fix or comment
 
@@ -554,7 +561,7 @@ reached, so the next one can start here.
 **Every code fix runs through [reference/loop.md](./reference/loop.md)** — fix once is one round,
 fix until green runs to the round cap. Invoked as `/pr-review loop`, step 8 asks nothing: go
 straight to loop.md L1. **Review → fix → verify**: the loop ends with
-[reference/verify.md](./reference/verify.md) on the final commit, and once anything was fixed, only a
+[reference/verify.md](./reference/verify.md) on the final commit, and once a fix changed more than comments or docs, only a
 verify that passes makes the verdict **✅ Approve**.
 
 ## When something goes wrong

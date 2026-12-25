@@ -20,7 +20,7 @@ A regression test earns its place by its **claim**: a behaviour a user or caller
 - **Put it at the class that owns the behaviour**, the one whose code you change to fix the fault, in the framework and style of the tests already there. Read those first: the same branch with other inputs is a new case on the test that covers it.
 - **Assert state, not wording**: an outcome type, a flag, an enum, a count, what was stored or sent. From a message, assert only the data it carries (a key, a branch, an error line). Exact text is for text that a machine reads or a file stores. Take the expected value from the rule the finding names, not from what the code returns.
 - **Go through the public surface, with real collaborators.** Fake only what leaves the process: the network, the clock, another service.
-- **Run it and watch it fail.** Record the failing line. It must fail **for the finding's reason** — the wrong value, the throw, the missed call — not because it does not compile, imports something missing, or the setup is broken. A test that fails for another reason is not red yet; fix the test, not the code.
+- **Run it and watch it fail.** Record the failing line. It must fail **for the finding's reason** — the wrong value, the throw, the missed call — not because it does not compile, imports something missing, or the setup is broken. A test that fails for another reason is not red yet; fix the test, not the code. When it needs something that the fix adds, add that first as a stub that keeps today's behaviour, and see the test fail on it.
 - **A test that passes before the fix** means it does not reach the fault. Rework it until it fails. If you cannot make it fail, the REPRO does not reproduce here: return `failed` and say what the test showed in `NOTE`. Do not fix code you could not catch breaking.
 - **Test files count as your files.** A test file for one of your paths is in your set even when it was not listed; a new one goes beside the existing tests for that path.
 - **The finding is itself a missing or weak test** → production is right, so nothing there changes. Write or strengthen the test and see it pass. Then make the edit the finding names, see the test fail, and undo the edit. `BREAK` is that edit, `RED` the failing line, and `FILES` holds only the test, plus the harness when you built one.
@@ -76,9 +76,11 @@ After every finding in your group is green, run the checks that cover your files
 
 A check that was already failing before your edit, for a reason unrelated to your findings, is not yours. Say so in `CHECKS` and move on.
 
+Stop every command you started before you return.
+
 ## Never
 
-Commit, push, stash, switch branches, or reset. Edit files outside your set, or the counterpart's. Touch lockfiles or generated files unless the fix is in one, or your file set names the lockfile: then let the package manager update it. Delete, skip or loosen a test to make it pass; one the finding's **Decided** line names is changed to the new rule instead. Edit the code under test before you have seen its test fail, except for a fix with no claim and for a `BREAK` you undo.
+Commit, push, stash, switch branches, or reset. Edit files outside your set, or the counterpart's. Touch lockfiles or generated files unless the fix is in one, or your file set names the lockfile: then let the package manager update it. Delete, skip or loosen a test to make it pass; one the finding's **Decided** line names is changed to the new rule instead. Edit the code under test before you have seen its test fail, except for a fix with no claim, a stub the test needs, and a `BREAK` you undo.
 
 ## Return exactly this
 

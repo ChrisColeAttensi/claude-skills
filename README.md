@@ -126,6 +126,27 @@ did so with both. The wording was adjusted on these same findings, so another PR
 edits to it came after the replays. So did the limit of three entries, since one run had five, and logging the
 user's answer.
 
+## pr-review: what eight real runs changed
+
+On one day, eight runs in five repos were read back from their transcripts, each by an agent that compared it with
+the text it ran on. No verdict was clearly wrong, but the same costs came back:
+
+- **The loop's own fixes break things.** A fix that broke a working feature passed its skeptic and a re-review that
+  the main session did itself. So another agent reads every round, however small, and the skeptic on a fix is also
+  asked what worked before. Faults that turn up in the last round get one repair round.
+- **Waiting for the live check.** In three runs, 45 minutes went to trying 15 findings that skeptics had confirmed,
+  and no verdict changed. So it only tries what would block. It stays, since in one run it was the only pass that
+  saw the app crash.
+- **Nothing to see until the end.** Four runs fixed for 84 to 125 minutes before the user saw a verdict. The loop now
+  starts with it.
+- **"Safe" that nobody had tested.** The backwards finder called three routes safe that the next run broke, in code
+  that hadn't changed. Its table now asks what was tried.
+- **One cause, many patches.** In four runs, one design choice was behind most of the later findings. Three open
+  findings with one concept now go to a decider as one question.
+
+Skeptics refuted 3 of the 99 first findings. They still earn their place, mostly by correcting a trigger, a level or
+a fix. The changes were traced through the text with the runs' own cases, and have not been measured in a new run.
+
 ## pr-review: why one finder works backwards
 
 On the same PR, the backwards finder got the code from the second review and five outcomes to trace. Run twice

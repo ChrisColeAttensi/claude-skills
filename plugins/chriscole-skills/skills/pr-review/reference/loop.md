@@ -1,13 +1,19 @@
 # The fix loop
 
-Every code fix in this skill goes through this file: rounds of fix, prove, commit and re-review (L2 to
+Every code fix in this skill goes through this file: rounds of fix, prove, re-review and commit (L2 to
 L6), then one **verify** of the whole PR (L7). Only verify makes it green. The main session runs every
 step and fan-out; fixing and proving go to agents, since whoever wrote a fix is the worst judge of it.
 
-**The round cap.** Fix once: **1**. Fix until green (`/pr-review loop`, or chosen at step 8): **4**.
+**The round cap.** Fix once: **1**. Fix until green (`/pr-review loop`, or chosen at step 8): **4**. One **repair
+round** comes on top: L2 to L6 once more, only for what the loop's own fixes brought (`brought`, L1), when that turns
+up in the last round or in verify. The user should not get a commit back with a new fault in it.
 
-**No round follows** once the cap is reached, or once a finding that is not `picked` has failed two
-attempts; for a `picked` one, when it has failed two itself. Steps below name what changes then.
+**No round follows** once the cap is reached and no repair round is due, or once a finding that is not `picked` has
+failed two attempts; for a `picked` one, when it has failed two itself. In the last round, go by that until a repair
+round turns out to be due. Steps below name what changes then.
+
+**The user says to stop looking** ("just fix what's open") → from then on leave out L4's finders and
+verify's V2. Every other check stays, the skeptic for each `candidate` too. Say beside the verdict what was left out.
 
 ## The author's lines
 
@@ -16,8 +22,7 @@ SKILL.md step 1 defines it, in every round. A `^` line predates the PR; one afte
 own. A fix that removes or rewrites an author's line is **held**, unless the line is **covered**.
 
 **Three checks find them**, and any one is enough: the fixer's `REVERSES` (L2), `authors-lines.sh`
-on the uncommitted fix (L3) and on each round's fixes (L5), and an L3 skeptic's `CORRECTION`
-naming a decision the fix undoes.
+on the uncommitted fixes (L3), and a skeptic or finder in L3 or L4 naming a decision the fix undoes.
 
 **Covered** — only these four:
 
@@ -35,7 +40,7 @@ not raised again.
 
 **Held** — waiting for a decision. A fix not committed yet leaves the tree: `hold.sh out
 <scratch>/<id>.held.patch <FILES and TEST>`. When its files hold another finding's hunks, only its own go
-into that patch (**own hunks only**, below); when they can't be told apart, hold the whole group. A fix L5
+into that patch (**own hunks only**, below); when they can't be told apart, hold the whole group. A fix L4
 holds stays in until the answer. A held fix goes to L2b with "keep the author's line" as one option and the
 fix as the other. Go by what the `DECISION` keeps, not by `CHANGE` alone:
 
@@ -50,7 +55,7 @@ fix as the other. Go by what the `DECISION` keeps, not by `CHANGE` alone:
 
 ## Taking a fix out
 
-A fix that failed leaves the tree, so L4 never commits it and the next fixer starts from the defect:
+A fix that failed leaves the tree, so L5 never commits it and the next fixer starts from the defect:
 `hold.sh drop <FILES and TEST>`. The fixer returned no files or test → nothing to take out, and no call:
 given none, the script acts on the whole tree.
 
@@ -67,8 +72,9 @@ hunks. The changes can't be told apart, or the checks fail without them → take
 `hold.sh drop`, or `git revert <sha>` when it is committed. Its findings go back to `open`, or, when no round
 follows, a `picked` one to `noted` or `adjacent`. A held one takes the state its decision gives.
 
-**What came `from` a fix goes with it**: `dropped`, once the fix is out, by hand or by revert, unless it
-happens at `<start>` too.
+**What came `from` a fix goes with it**: `dropped`, once the fix is out, by hand or by revert, unless it still
+happens without that fix. Another of the loop's fixes can cause it too, and it is `from` that one then. One that
+Blocks is `dropped` only after a skeptic has checked that.
 
 ### L0. Preflight
 
@@ -81,14 +87,18 @@ loop's git work, from the repo root:
 - `bash <skill dir>/scripts/hold.sh out <patch> <files…>` saves the files' changes to `<patch>` and
   takes them out of the tree, new files included. `hold.sh in <patch>` puts them back and fails loudly
   if they do not re-apply. `hold.sh drop <files…>` takes them out and keeps nothing.
-- `bash <skill dir>/scripts/authors-lines.sh <PR base> <start> <rev> [<to>] -- <files…>` prints
-  every author's line the change removes or rewrites, with its blame. Nothing printed means none.
+- `bash <skill dir>/scripts/authors-lines.sh <PR base> <start> -- <files…>` prints every author's line that
+  the working tree removes or rewrites, with its blame. Nothing printed means none.
 - `bash <skill dir>/scripts/tree-id.sh [<rev>]` prints the tree id of the working tree, new files
   included, or of `<rev>`. Equal ids are identical trees.
 - `bash <skill dir>/scripts/fixer-tree.sh add <path>` makes a second working tree, with the uncommitted fixes
   copied in. `fixer-tree.sh back <path>` brings back what a fixer changed there and removes it.
 
 ### L1. Set up the ledger
+
+**First tell the user where the PR stands**, unless 7d's full report is on screen: the verdict line, the titles
+under **Change before merge**, any **Step back** entry, one line each, and how many are Noted. When nothing Blocks,
+say that the PR can merge as it is, and that the rounds to come only fix Noted findings.
 
 **Keep the review's intent brief, standards digest, usage map, Decisions in the code and counterpart.**
 Every round reuses them.
@@ -97,20 +107,20 @@ Every round reuses them.
 <title> · <state> · attempts <k>`, with its **Decided** line when it has one. Ids are `R1-1`, `R1-2`, … and
 never change. A finding that came out of a fix, whichever step found it, is marked `from <id>`: the finding
 that fix was for. Mark it `brought` too when something that worked at `<start>` no longer does: the commit
-that holds `<id>`'s fix brought it. The loop repairs what it broke: a `brought` finding that L3 or L5 turns up
-and that is only Noted goes in as `open`, marked `picked`, while a round follows. Each finding starts in the
-state its report section gives it:
+that holds `<id>`'s fix brought it. A message or a hint that is wrong about something that failed at `<start>` too
+is not `brought`. The loop repairs what it broke: a `brought` finding that is only Noted goes in as `open`, marked
+`picked`, until the repair round has run. Each finding starts in the state its report section gives it:
 
 - **Change before merge** → `open`: this is what the loop fixes. One that no fixer can cure, a merge
   conflict or a false claim in the PR's description, → `author-step`.
 - **Decided for you** → `ruled-fine`. **Needs your decision** → `escalated`: nobody in the loop decides it.
-- **Noted** → `noted`. **Worth its own PR** → `adjacent`. Both stay out, except the ones the user picked:
-  those go in as `open`, marked `picked`. With a yes to preflight's question about Noted bugs, so does every
-  `noted` finding from the first review that has not failed two attempts, where something goes wrong for whoever
-  uses the product that didn't at the `<PR base>`. One that is only a missing test, clumsy wording or a broken
-  rule waits for a pick by number, and so does one that a later step turns up, unless it is `brought`.
+- **Noted** → `noted`. **Worth its own PR** → `adjacent`. Both stay out, except the ones the user picked: those go
+  in as `open`, marked `picked`. With a yes to preflight's question about Noted bugs, so does every `noted` finding
+  from the first review that has not failed two attempts, where something goes wrong for whoever uses the product
+  that didn't, or clearly less, at the `<PR base>`. One that is only a missing test, clumsy wording or a broken rule
+  waits for a pick by number, and so does one that a later step turns up, unless it is `brought`.
 
-Later steps add `held`, `fixed`, `stuck` and `dropped`.
+Later steps add `held`, `fixed`, `stuck`, `dropped`, and `candidate`: claimed, with no skeptic's verdict yet.
 
 **An `author-step`** skips L2, spends no attempts, and waits under **Change before merge** with the exact
 action as its **Fix**: merge the base, or the sentence to change. A Noted one that no fixer can cure stays
@@ -118,12 +128,17 @@ action as its **Fix**: merge the base, or the sentence to change. A Noted one th
 [author-step.md](./author-step.md) and do it now, before L2.
 
 **A `picked` finding never holds up the verdict.** One that is still unfixed when no round follows goes
-back to `noted` or `adjacent` with the reason, and its fix comes out, **own hunks only**.
+back to `noted` or `adjacent` with the reason, and its fix comes out, **own hunks only**. So does the fix of one that
+brought a fault that Blocks, when that fault is still there and no round follows. One that verify found waits for the
+user's answer instead (verify.md **No round left**).
 
 **Settle the shape before L2**, also in a round that L8's question starts, so that round can fix it. Run
-[decide.md](./decide.md) on an `open` finding, and apply the answer as L2b does, when either holds:
+[decide.md](./decide.md) on an `open` finding, and apply the answer as L2b does, when any of these holds:
 
 - its **Fix** names more than one shape, and it has no **Decided** line;
+- it has no **Decided** line, and its **Fix** lists by hand the cases it covers, or it shares its concept (SKILL.md
+  **The PR's logs**) with two or more other `open` findings that have none. Ask one question for the whole group:
+  which one rule would make them all impossible? The answer is the **Decided** line of each;
 - its **Fix** removes or rewrites an author's line that is not covered. Blame the lines it would change:
   `git blame -s -l <PR base>..HEAD -L <line>,+<count> -- <file>`. The options are "keep the author's line"
   and the fix. When the fix stands, quote those lines in its **Decided** line, which covers them. A choice
@@ -217,9 +232,9 @@ Then two more fields of a `fixed` one:
 ### L2b. Decide
 
 Only when something waits on a choice: a fixer returned `needs-decision`, a fix is **held**, an L3 skeptic
-left a fix unsettled, or there is a chain (L5). The first two, when they come from this round's fixers, run
+left a fix unsettled, or there is a chain (L4). The first two, when they come from this round's fixers, run
 now, with every fixer back and the tree quiet. What L3 raises runs in the next round's L2b, or, when no round
-follows, before L4 commits. What L5 raises, and any chain, runs right after L5, in every round.
+follows, before L5 commits. What L4 raises, and any chain, runs right after L4, before L5 commits, in every round.
 
 Spawn one `pr-review-decider` per question, **all in a single message**, with
 [decide.md](./decide.md)'s prompt: the question is the fixer's `NOTE`, the competing shapes are its
@@ -227,12 +242,12 @@ Spawn one `pr-review-decider` per question, **all in a single message**, with
 
 - **decided, `CHANGE: needed`** → `open`, with the decision as its **Decided** line, for the next round.
   Asking **does not count as an attempt**.
-- **decided, `CHANGE: none`** → `ruled-fine`.
+- **decided, `CHANGE: none`** → `ruled-fine`, when it passes decide.md's check of what it costs.
 - **settled confirmed** → `open`, with the decider's `REPRO`. **Settled refuted** → `dropped`, with the
   evidence in the discarded file.
 - **escalate** → `escalated`, once it clears the bar as decide.md says. The loop goes on without it.
 
-A held fix goes by **The author's lines** instead, and a chain that is taken out or replaced by L5. A fix L3 left
+A held fix goes by **The author's lines** instead, and a chain that is taken out or replaced by L4. A fix L3 left
 unsettled goes by what the answer keeps: settled refuted, or a `DECISION` that keeps the fix → `fixed`, with
 any decision as its **Decided** line. Any other answer takes its state from the list, and the fix comes out,
 **own hunks only**; **settled confirmed** counts as an attempt.
@@ -257,16 +272,19 @@ non-test files out together, and expect every one of the group's tests to fail. 
 failure-modes' "patch does not re-apply": stop.
 
 - **Fails without the fix for the finding's reason, passes with it** → proved. On to the next check.
-- **Passes without the fix, or fails for another reason** (compile error, missing import) → the test
+- **Passes without the fix, or fails for another reason** (a missing import, a broken setup) → the test
   proves nothing. Take the fix out, one attempt, back to `open`, with that as the reason.
+- **Can't compile without the fix**, since it names something the fix added, or passes because another uncommitted
+  fix went out with it → take out by hand only the line that stops the Repro, see the test fail for the finding's
+  reason, and put the line back. `tree-id.sh` has to print the same id before and after.
 
 **A finding that is itself a missing or weak test** has only tests in `FILES`. Skip `hold.sh` for it: given
 no files, it acts on the whole tree. Make the fixer's `BREAK` edit, run the test, and undo the edit: it must
 fail with the edit in place, and pass without it.
 
 **Then the author's lines**, whatever the fixer's `REVERSES` said. For each fixed finding, `authors-lines.sh
-<PR base> <start> <start> -- <the finding's FILES and TEST>`: with `<start>` as the old side, it also sees a
-line an earlier round rewrote or put back. A line it prints is held unless covered.
+<PR base> <start> -- <the finding's FILES and TEST>`: compared with `<start>`, it also sees a line that an earlier
+round rewrote or put back. A line it prints is held unless covered.
 
 **Then the machine**: the repo's build and full test suite, filtered, as step 2 does. It catches a fix in
 one group breaking another. When it is green, record in the ledger `machine green at tree
@@ -290,7 +308,8 @@ findings with others, take the `picked` hunks out first and rerun.
 Then rerun the machine checks on the tree that remains, and record that run.
 
 **Then one skeptic per fixed finding**, a `pr-review-verifier` with the claim as it was, all in a single
-message:
+message, and L4's finders in that message too. All of them only read: change nothing in the tree until the last one
+is back.
 
 > Try to refute this claim about `<repo path>`, as the code stands in the working tree now.
 >
@@ -312,7 +331,7 @@ message:
 > **Stated intent and Decisions in the code:** <the review's blocks for these files>
 > **Counterpart:** `<path>`, version `<branch or tag>`; the fixer cited `<COUNTERPART>`. Omit when the review had none.
 >
-> Two questions. Does the repro still reach the fault? And does the change undo anything the author decided — a line above, the stated intent, a comment? Name any such decision in `CORRECTION`, whatever the verdict.
+> Three questions. Does the repro still reach the fault? What worked before the change, on the other routes through these lines, and no longer does? And does the change undo anything the author decided — a line above, the stated intent, a comment? Name what you find for the last two in `CORRECTION`, whatever the verdict.
 >
 > Run the repro against the code as it is now. **Refuted** means the repro no longer reaches the fault — then `WHY` names the line in the change that stops it. Refuted for any other reason (unreachable, already handled elsewhere) is a different answer: say so in `CORRECTION`.
 
@@ -324,8 +343,8 @@ Apply the verdicts:
   `CORRECTION` in the discarded file, so the next round's finders look at that code fresh.
 - **refuted, and `CORRECTION` gives another trigger, or a fault the change brings** → the finding goes by the
   lines above. What `CORRECTION` gives is a new finding, `from` this one. When the skeptic ran it with and
-  without the change, it is confirmed. Otherwise it is a candidate for L5, whose skeptic it needs like any
-  other. When this one is held, it goes into the L2b question instead: a fix that goes back in meets a skeptic
+  without the change, it is confirmed. Otherwise it goes into the ledger as `candidate`, and gets a skeptic with
+  L4's. When this one is held, it goes into the L2b question instead: a fix that goes back in meets a skeptic
   again.
 - **confirmed** → the repro in the prompt still reaches the fault: the fix did not take. Take it out,
   one attempt, back to `open`. **Last attempt failed because** says the old test passed while the fault
@@ -335,7 +354,53 @@ Apply the verdicts:
 A live check was approved → L7 drives the app, once. A finding that reproduces there is not fixed,
 whatever the skeptic said.
 
-### L4. Commit the round
+### L4. Re-review the round
+
+A fix is new code, so run SKILL.md steps 1 to 7 on **this round's fixes** before they are committed: the working
+tree against `<round-k-base>`, which is `git rev-parse HEAD` as the round's first fixer starts. Nothing `fixed` this
+round → skip L4, and say so. These parts differ:
+
+- **Always in an agent.** Where step 1 would have you read the diff yourself, spawn one `pr-review-finder`: the
+  session that made the fixes is the worst judge of them. Only a round that changed nothing but comments or docs
+  goes without, since L3's skeptics read all of it. Once the finder has returned, write
+  `round <k>: re-reviewed by <agent id>` in the ledger.
+- **The diff includes new files**: `git add -N` them, use `git diff <round-k-base>` for each `...HEAD` diff, then
+  `git reset -q`. Name in every prompt the `open` findings whose old edits are still in a file: those get undone,
+  so nothing is raised on them.
+- **Add to every finder's prompt**: "These are fixes that a review applied to the PR. Look first for what worked
+  before them and no longer does, and for a behaviour the PR states that a fix stops from running."
+- **Add**, as **In the ledger**: every ledger entry for its files, with its state (`fixed` for one that is with L3's
+  skeptics now), and this: "The loop already has these, so this goes before the rule for **Already raised**: report
+  one again only when it is marked `fixed` or `dropped` and still happens, or marked `noted`, `adjacent` or `picked`
+  and this diff makes it Block."
+- **Reuse what L1 kept** instead of rebuilding it in steps 3 to 4b.
+- **Skip steps 2 and 6b.** L7 drives the app. L3 ran the machine on this tree, and
+  `<scratch>/pr-<n>-baseline.txt` stays the first review's, for verify to compare against.
+- **Step 6 applies whole**: each new finding, and each `candidate` from L3, gets a skeptic of its own. One that stays
+  unsettled and would only be Noted is `dropped`.
+- **Append to `<scratch>/pr-<n>-discarded.md`**, under a `Round <k>` heading.
+- **Print no 7d report**, and leave the found log to L8. Findings go to the ledger, and L6 prints one line.
+
+New confirmed findings get new ids (`R2-1`, …) and a concept (SKILL.md **The PR's logs**), and go into the ledger:
+the ones that Block as `open` or `author-step`, the rest as `noted`, unless L1 makes them `open`. One the ledger
+already holds is new only when every entry for it is `fixed` or `dropped`, and then it is `from` the latest `fixed`
+one. Otherwise it keeps its id and its state, except that a `noted`, `adjacent` or `picked` one that now Blocks
+becomes `open` or `author-step`, without the `picked` mark, and `from` the finding whose fix did that.
+
+**A chain** is a new `open` finding, `from` one that is itself `from` another. So are three or more new `open`
+findings of one round under the same concept, together with the fixes they are `from`. When a round follows, it goes
+to L2b before any fixer gets it, as one question, with every **Decided** line in the chain and these options: a
+different shape, a narrower one, one simpler rule that replaces the chain's fixes and decisions, keeping the fault
+when it is only Noted, or taking every fix in the chain out.
+
+- **A simpler rule** → the new finding stays `open`. Its **Decided** line names the fixes the rule takes out, and any
+  of their tests that assert a replaced decision. The fixer changes those tests, and each still runs its finding's
+  Repro. The earlier findings stay `fixed`: their tests show that the rule stops them too. In the report and in V2's
+  list, the rule's commit, change and **Decided** line replace theirs.
+- **The fixes come out**, **own hunks only** → each finding that isn't `from` a fix is `stuck`, and takes over the Repros
+  of those `from` its fix, and why each fix failed. Those are `dropped`.
+
+### L5. Commit the round
 
 **One commit per fixer group**, the fix and its test together, so verify can take one group's fix out by
 its commit:
@@ -350,64 +415,22 @@ it. A new finding `from` a fix has no hunks yet, so it keeps nothing out. Before
 `git status --porcelain` — not `git diff --stat`, which misses new files — must show only what you are about
 to add, plus the files you are leaving out on purpose.
 
-Follow the repo's commit convention when it has one (`git log --format=%s -15` shows it). `<round-k-base>` is
-`git rev-parse HEAD` as this step starts, `<round-k-head>` as it ends. Nothing `fixed` this round, and no
-earlier fix that can be committed now → skip L5, and say so. Anything `fixed` gets its L5, also when no file
-could be committed.
-
-### L5. Re-review the round
-
-A fix is new code, so run SKILL.md steps 1 to 7 on **this round's fixes**, committed or not: fixed point =
-`<round-k-base>`. These parts differ:
-
-- **L4 left out a file that holds a `fixed` finding** → review up to the working tree, not `HEAD`, and say so
-  in every prompt: `git add -N` the new files, use `git diff <round-k-base>` for each `...HEAD` diff, then
-  `git reset -q`. Leave `<round-k-head>` off `authors-lines.sh`. Name the `open` findings whose old edits are
-  still in the file: those get undone, so nothing is raised on them.
-- **Reuse what L1 kept** instead of rebuilding it in steps 3 to 4b, on step 1's inline path too.
-- **Skip steps 2 and 6b.** L7 drives the app. L3 ran the machine on this tree, and
-  `<scratch>/pr-<n>-baseline.txt` stays the first review's, for verify to compare against.
-- **Append to `<scratch>/pr-<n>-discarded.md`**, under a `Round <k>` heading.
-- **Print no 7d report**, and leave the found log to L8. Findings go to the ledger, and L6 prints one line.
-- **Add to every finder's prompt**, as **In the ledger**: every ledger entry for its files, with its state, and
-  this: "The loop already has these, so this goes before the rule for **Already raised**: report one again only
-  when it is marked `fixed` or `dropped` and still happens, or marked `noted`, `adjacent` or `picked` and this
-  diff makes it Block."
-- **Check the author's lines**: `authors-lines.sh <PR base> <start> <start> <round-k-head> -- <the round's
-  files>`. On step 1's inline path, also read the commits against the stated intent and the decisions list
-  yourself: a small diff is where a reversed decision hides best.
-
-New confirmed findings get new ids (`R2-1`, …) and go into the ledger: the ones that Block as `open` or
-`author-step`, the rest as `noted`, unless L1 makes them `open`. One the ledger already holds is new only when
-every entry for it is `fixed` or `dropped`, and then it is `from` the latest `fixed` one. Otherwise it keeps its
-id and its state, except that a `noted`, `adjacent` or `picked` one that now Blocks becomes `open` or
-`author-step`, without the `picked` mark, and `from` the finding whose fix did that.
-
-**A chain** is a new `open` finding, `from` one that is itself `from` another. When a round follows, it goes
-to L2b before any fixer gets it, with every **Decided** line in the chain and these options: a different shape, a
-narrower one, one simpler rule that replaces the chain's fixes and decisions, keeping the fault when it is only
-Noted, or taking every fix in the chain out.
-
-- **A simpler rule** → the new finding stays `open`. Its **Decided** line names the fixes the rule takes out, and any
-  of their tests that assert a replaced decision. The fixer changes those tests, and each still runs its finding's
-  Repro. The earlier findings stay `fixed`: their tests show that the rule stops them too. In the report and in V2's
-  list, the rule's commit, change and **Decided** line replace theirs.
-- **The fixes come out**, **own hunks only** → the first finding is `stuck`, and takes over the others' Repros and
-  why each fix failed. The rest are `dropped`.
+Follow the repo's commit convention when it has one (`git log --format=%s -15` shows it). Nothing that can be
+committed → say so, and go on.
 
 ### L6. Converged, stuck, or another round
 
 **Converged**, and on to L7, when all of these hold:
 
-- no `open` or `held` finding left, and none that Blocks is `escalated`, `stuck` or `author-step`;
+- no `open`, `held` or `candidate` finding left, and none that Blocks is `escalated`, `stuck` or `author-step`;
 - build and tests pass on the last commit;
-- the last re-review returned nothing new that Blocks. `noted` findings, however many, call for no round. When the
-  yes to preflight's question about them came since, apply L1's rule first.
+- `noted` findings, however many, call for no round. When the yes to preflight's question about them came since,
+  apply L1's rule first.
 
 **Stop, not green**, when it has not converged and any of these holds:
 
 - a finding that is not `picked` has failed **two** attempts since the last answer → `stuck`;
-- the round cap has been reached;
+- the round cap has been reached, and no repair round is due: it has run, or no `open` finding is `brought`;
 - nothing is `open` or `held`, and a finding that Blocks is `escalated`, `stuck` or `author-step`.
 
 A stop still goes through L7 when any round committed: the report must say whether those commits broke
@@ -425,9 +448,9 @@ Read [verify.md](./verify.md) and follow it, at the last round's commit, with `<
 L1 kept from the review. The fixed findings' `TEST` lines are what V1 looks for in the suite's output.
 
 - **Passes** → **green**, when the loop converged. On to L8.
-- **Fails, after a converged loop with rounds left** → every failure goes into the ledger as
-  `V<k>-<n>`, `open`, marked as L1 says, and the loop goes on from L2, with the rounds it has left.
-- **Fails at the round cap, or after a stop** → verify.md's **No round left** finds the cause and reports it.
+- **Fails, after a converged loop with rounds left**, or a repair round for what a fix brought → every failure goes
+  into the ledger as `V<k>-<n>`, `open`, marked as L1 says, and the loop goes on from L2, with the rounds it has left.
+- **Fails with no round left, or after a stop** → verify.md's **No round left** finds the cause and reports it.
 
 Say one line when it ends: `Verify: build and 412 tests green, 6 fix tests green, fixes read
 together — no regression.` or what failed.
@@ -447,9 +470,13 @@ pushing, also `pushed` or `not pushed: <why>`. Its sections, where the loop adds
     the fix crosses a boundary
   - `↳ changes the author's line: "<what it said>" · decided: <decision>`, or `· covered: <by what>`, for
     every author's line it rewrote except a carrier edit
-  - `↳ decided: <decision> · basis: <basis>`, for every **Decided** line, so it can be overruled
+  - `↳ decided: <decision> · basis: <basis> · still goes wrong: <COST>`, for every **Decided** line, so it can be
+    overruled. Leave out a `COST` of none
   - `↳ live check: failed first, because of <the suspected part> · passed without it`, when verify.md V3 repeated
     it. A premise point gets the same line under the verdict
+
+  Above about 15 fixes, write one line per area instead, with its commits. The lines that carry a decision or a
+  warning stay, each on its own.
 - **🛠️ Change before merge** — everything still `open` or `author-step`, with its **Decided** line.
 - **⚖️ Decided for you** — also every `ruled-fine` decision from L2b. One marked `brought` names the commit
   that brought it, and what worked before.
@@ -468,14 +495,16 @@ ever comes back, it is news. Do it again after the answer, and put back the line
 
 **Before you print it**, so that it can say how these went:
 
-1. **Push, if the user already said yes**, on their own branch, when the loop ended green, item 2 below has
-   nothing to ask, and no `escalated` or `stuck` finding is marked `brought`: [deliver.md](./deliver.md)'s
-   **Closing** push and record, then verify.md's **Pushed**, its CI watch in the background.
+1. **Push, if the user already said yes**, on their own branch, when verify passed, nothing that Blocks is left but an
+   `author-step`, and item 2 below has nothing to ask. Search the ledger for `brought` to know: one that is neither
+   `fixed` nor `dropped` holds the push. Then [deliver.md](./deliver.md)'s **Closing** push and record, and
+   verify.md's **Pushed**, its CI watch in the background: print the report without waiting for CI.
 2. Write the ledger's last state into the discarded-reasoning file the footer points at, and again after
-   the answer when it changed a state. Stop a live check's app: L7 was its last use.
+   the answer when it changed a state. Stop a live check's app, but keep its harness and scripts in `<scratch>`: an
+   answer can start another round.
 3. Move the lines still waiting into the noted log (SKILL.md **The PR's logs**), and add to this run's part of the
-   found log what the loop confirmed since 7d, except `adjacent` and `dropped` findings. Mark each
-   `ruled-fine` one `stays`, and each `escalated` one that Blocks `asked`. Do it again after the answer.
+   found log what the loop confirmed since 7d, except `adjacent` and `dropped` findings, each with `· round <k>`.
+   Mark each `ruled-fine` one `stays`, and each `escalated` one that Blocks `asked`. Do it again after the answer.
 
 **Then print it whole, and end the same message with one question**, carrying whichever of these apply, in this
 order. None applies → ask nothing, and do what **After the answer** says now. Of what is `open` now, the rounds
@@ -486,29 +515,31 @@ an answer starts fix only what the answer names:
    (a `stuck` finding keeps its own), and the loop runs again from L2, same ledger, two more rounds, every
    finding's attempts back at 0. One marked `not this PR's` first gets its place, as deliver.md says; only a
    fold goes to L2.
-2. **A verify failure the loop caused** (verify.md's **No round left**), a `picked` fix that did not work in
-   the app, or an `open`, `noted` or `ruled-fine` finding marked `brought` — revert the named commit, keep it,
-   or one more round that fixes the fault, however many have run. Keeping it takes the mark off one that is
-   `noted` or `ruled-fine`. A revert puts that commit's other findings back to `open`, or a `picked` one to
-   `noted` or `adjacent`, before the verdict is restated. One of them marked `brought` is asked about the same
-   way before any push. One more round runs from L2, same ledger, with the fault as `open`, marked `picked`
-   unless it Blocks, and the user's answer in place of its **Decided** line.
-3. **Step back** entries — redesign, cut the scope, or carry on with the design as it is. The first two are work of
-   their own: the loop leaves out what they would replace. Log the answer (SKILL.md **The PR's logs**).
+2. **A verify failure the loop caused** (verify.md's **No round left**), a `picked` fix that did not work in the
+   app, or an `open`, `noted`, `ruled-fine`, `escalated` or `stuck` finding marked `brought` — revert the named
+   commit, keep it, or one more round that fixes the fault, however many have run. Keeping it takes the mark off one
+   that is `noted` or `ruled-fine`. A revert puts that commit's other findings back to `open`, or a `picked` one to
+   `noted` or `adjacent`, before the verdict is restated. One of them marked `brought` is asked about the same way
+   before any push. One more round runs from L2, same ledger, with the fault as `open`, marked `picked` unless it
+   Blocks, and the user's answer in place of its **Decided** line.
+3. **Step back** entries — redesign, cut the scope, fix it in the other system, or carry on with the design as it is.
+   All but the last are work of their own: the loop leaves out what they would replace. Log the answer (SKILL.md
+   **The PR's logs**).
 4. **Anything else still `open`** — fix until green, from L2, same ledger, up to three more rounds.
-5. **`author-step`** items — take any of the actions, by number, as L1 says. A base merge is one more
-   round, however many have run.
+5. **`author-step`** items — take any of the actions, by number, as L1 says. Taking in the base is one more
+   round, however many have run. Read author-step.md before you offer it: in a stack it takes a force push.
 6. **Noted** and **Worth its own PR** items — fix or fold any into this branch, by number as deliver.md
-   takes it, or leave them for their own work; name the tracker if the repo has one. A pick joins the
+   takes it, fix an older one on a branch of its own, or leave them; name the tracker if the repo has one. A pick joins the
    ledger as L1 says, one a decider returned with its Repro and **Decided** line from
-   `<scratch>/pr-<n>-repros.md`, and runs one more round from L2, however many have run; the question says so.
+   `<scratch>/pr-<n>-repros.md`, and runs one more round from L2, however many have run; the question says so. One
+   that only changes comments or docs goes by deliver.md instead.
 
 An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision is handled like 1, and
 logged as deliver.md says.
 
 **After the answer**, restate the verdict, then do what is left of deliver.md's **Closing**: the push; the
 comment or short note if that was chosen, otherwise, with a PR, offer it once; the record. Push only if **verify
-passed** and the restated verdict is green: on the user's branch, whatever the answer added or made green,
+passed** and nothing that Blocks is left but an `author-step`: on the user's branch, whatever the answer added or made green,
 under the same yes; on someone else's, after asking once, there. After a push, verify.md's **Pushed** gets
 the last word: red CI is a verify failure, one more round if the cap allows, otherwise the verdict is
 restated as not green.
