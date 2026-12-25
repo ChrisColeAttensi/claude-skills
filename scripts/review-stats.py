@@ -13,7 +13,7 @@ import json, sys, glob, os, datetime
 FIELDS = dict(out='output_tokens', cw='cache_creation_input_tokens', cr='cache_read_input_tokens')
 
 def load(path):
-    for line in open(path):
+    for line in open(path, encoding='utf-8'):
         try:
             yield json.loads(line)
         except ValueError:
@@ -55,7 +55,7 @@ def main():
     rows = [('main session', turns, tot, wall)]
 
     for f in sorted(glob.glob(root + '/subagents/*.jsonl')):
-        meta = json.load(open(f.replace('.jsonl', '.meta.json')))
+        meta = json.load(open(f.replace('.jsonl', '.meta.json'), encoding='utf-8'))
         t, u, a, b = usage(f)
         rows.append((meta['agentType'].split(':')[-1], t, u, mins(a, b)))
 
