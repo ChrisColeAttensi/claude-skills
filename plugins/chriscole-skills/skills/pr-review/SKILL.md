@@ -78,6 +78,10 @@ found nothing: `## Run <n> · <date> at <short sha>`, numbered one above the las
 confirmed finding this PR owns: `<concept> · path:line · <title>`, with `· stays` once it is decided, in
 this run or a later one, that it stays as it is. The line is kept when its finding is fixed. A finding that an
 earlier run logged gets no second line.
+A **Needs your decision** question that holds up the verdict gets a line too, ending in `· asked: <the question, with
+its options>`, and keeps that mark until the user answers or a later run settles it. The outcome then takes its place:
+`stays`, or `decided: <the decision>` when the code has to change. Refuted, the line goes. In the PR's thread, only a
+comment by the user (`gh api user --jq .login`) is an answer.
 When the user answers a **Step back** entry, add `<concept> · answered: <redesign | smaller scope | carry on>` under
 the run's heading. Choosing to fix the findings under it is to carry on.
 
@@ -285,7 +289,7 @@ other client", "the consumer now accepts", "compatible with v3 of the library" �
 part of the review. Name it under Constraints, and step 4b's counterpart block is required,
 profile or not ([reference/counterpart.md](./reference/counterpart.md)). A claim about a system nobody read is the claim most likely to be wrong.
 
-**A known blocker counts until the code is fixed.** Read the code at HEAD behind each **Already raised** defect, whatever its thread says. When only the newest commits are under review, do the same for each finding in the found log: it can sit outside the diff. One that is still there and Blocks is a candidate finding, whether or not a finder returns it, unless the refuted log holds it for a reason that still stands, or the found log marks it `stays`.
+**A known blocker counts until the code is fixed.** Read the code at HEAD behind each **Already raised** defect, whatever its thread says. When only the newest commits are under review, do the same for each finding in the found log: it can sit outside the diff. One that is still there and Blocks is a candidate finding, whether or not a finder returns it, unless the refuted log holds it for a reason that still stands, or the found log marks it `stays`. One marked `asked` there is an open question for step 6c, while the code it asks about is still there. One marked `decided` is still there until the code does what was decided: its skeptic gets the decision as the **Rule**, it skips step 6c, and the decision is its **Decided** bullet.
 
 Done when the **Stated intent** block matches `gh pr view --json title,body` character for character, and every defect and decision in the PR's comments sits somewhere in the brief.
 
@@ -407,7 +411,7 @@ Each prompt carries **one** claim and nothing else — no other findings, no vot
 > **Claim:** <defect sentence>
 > **Consequence claimed:** <what breaks and when>
 > **Where:** `<path>:<line>`
-> **Rule:** "<the rule, quoted>" — breaching it is the consequence. Omit unless the finding breaches a rule the profile marks as blocking.
+> **Rule:** "<the rule, quoted>" — breaching it is the consequence. Omit unless the finding breaches a rule the profile marks as blocking, or a `decided` line in the found log.
 >
 > ```diff
 > <the hunk, plus enough surrounding lines to judge it>

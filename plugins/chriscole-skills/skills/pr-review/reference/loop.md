@@ -474,11 +474,12 @@ ever comes back, it is news. Do it again after the answer, and put back the line
 2. Write the ledger's last state into the discarded-reasoning file the footer points at, and again after
    the answer when it changed a state. Stop a live check's app: L7 was its last use.
 3. Move the lines still waiting into the noted log (SKILL.md **The PR's logs**), and add to this run's part of the
-   found log what the loop confirmed since 7d, except `adjacent`, `escalated` and `dropped` findings. Mark each
-   `ruled-fine` one `stays`. Do it again after the answer.
+   found log what the loop confirmed since 7d, except `adjacent` and `dropped` findings. Mark each
+   `ruled-fine` one `stays`, and each `escalated` one that Blocks `asked`. Do it again after the answer.
 
 **Then print it whole, and end the same message with one question**, carrying whichever of these apply, in this
-order. None applies → ask nothing, and do what **After the answer** says now. Of what is `open` now, the rounds an answer starts fix only what the answer names:
+order. None applies → ask nothing, and do what **After the answer** says now. Of what is `open` now, the rounds
+an answer starts fix only what the answer names:
 
 1. **Needs your decision** items — an answer that accepts the code as it is makes its item `ruled-fine`. The
    others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md` becomes its Repro
