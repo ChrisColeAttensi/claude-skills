@@ -10,11 +10,11 @@ straight to [loop.md](./loop.md) L1, and come back to **Closing** below from its
 - Is every one a contained edit — a few files, no open design decision?
 - Do the repo's checks run locally, so we can prove the fix?
 
-Both yes, fixing wins. Otherwise comment: a finding that needs the author's decision, or a fix that reshapes the change.
+Both yes, fixing wins. Otherwise comment: a finding that needs the author's decision, or a fix that reshapes the change. With no PR, the report on screen is the comment.
 
 **Noted findings and Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fix a Noted one or leave it, fold an older one into this branch or raise it as its own work. Leave both out of the fix batch until the user picks them — every fix grows the diff the author has to defend, and brings a test and another re-review along. A PR comment carries the Noted list, without the line that asks for a number, and leaves the older ones out until they are picked.
 
-**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only whether to fix any Noted item by number, what to do about any **Step back** entry, whether to push (as **Whose push** below says), and whether to post the comment. A pick here runs as **fix once**, one round, and the question says so.
+**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only about what is there: which **Noted** items to fix and which **Worth its own PR** ones to fold in or raise, by number, and whether to push those changes (as **Whose push** below says); what to do about a **Step back** entry; and, with a PR, whether to post the comment. A pick here runs as **fix once**, one round, and the question says so. Nothing on that list → ask nothing, and go to **Closing**.
 
 The 7d report is already on screen in full by now. If it is not, print it before asking anything: the user decides fix or comment from the findings, so the question cannot come first.
 
@@ -35,10 +35,10 @@ Recommend one in a sentence, with the reason. Then ask, in one question:
 
 - **fix once** — one round of [loop.md](./loop.md): fix test-first, prove, re-review, verify;
 - **fix until green** — the same, round after round, up to the cap;
-- **post the comment**;
+- **post the comment**, with a PR;
 - **step back first**, when the report has a **Step back** entry: redesign or cut the scope, as work of its own, and
   **fix once** only what neither would replace;
-- or fix once and post a short note at **Closing**.
+- or, with a PR, fix once and post a short note at **Closing**.
 
 On fix, the **Noted** and **Worth its own PR** lists are asked in loop.md L8's question. On comment, ask about them separately, and name the tracker if the repo has one. Either way, take the answer by number — "fix 5", "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A pick given up front, alongside the fix choice, counts: those items join the fix batch from the start. So does one from an earlier run's noted log, named by its title. A finding that takes a base merge or an edit to the PR's text (loop.md L1, `author-step`) is left out of both fix choices unless its number comes with the choice: name those in the question.
 
@@ -73,5 +73,5 @@ Push only what verify passed. On the user's branch, push if they said yes earlie
 
 ```bash
 git config --local pr-review.last-<pr-number> $(git rev-parse HEAD)
-git config --local "pr-review.<branch>.last" $(git rev-parse HEAD)   # with no PR, instead: the name as it is
+git config --local "pr-review.$(git branch --show-current).last" $(git rev-parse HEAD)   # with no PR, instead
 ```

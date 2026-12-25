@@ -186,7 +186,15 @@ the thing to catch.
 | a branch, tag, SHA, `main`, `HEAD~5` | that is the fixed point |
 | nothing at all | ask |
 
-Confirm it resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. Then read the shape only — **never the whole patch into context**:
+**With a PR, run this from the repo root before you read a log or the last endpoint.** A branch reviewed before it had
+a PR has them under its own name, and this moves them to the PR's number. `<skill dir>` is the base directory this
+skill was loaded from:
+
+```bash
+bash <skill dir>/scripts/adopt-branch.sh <pr-number>
+```
+
+Confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. Then read the shape only — **never the whole patch into context**:
 
 ```bash
 git diff --stat <fixed-point>...HEAD
@@ -214,7 +222,7 @@ An incremental re-review is the usual narrowing, and the last review's endpoint 
 
 ```bash
 git config --local --get pr-review.last-<pr-number>   # empty on a first review
-git config --local --get "pr-review.<branch>.last"    # with no PR: the branch name as it is, each `/` kept
+git config --local --get "pr-review.$(git branch --show-current).last"   # with no PR
 ```
 
 Use that SHA as the fixed point **when the user asked for the increment**, and say so in the report. Step 8 writes the value back either way, so the option stays open for next time.
@@ -297,7 +305,7 @@ Assemble it **whole**, covering the diff. Step 5 hands each finder only the entr
 
 A few facts decide most verdicts, and each is a shell command rather than a judgement. Compute them once here, paste them into every agent, and no finder or skeptic ever spends a turn rediscovering them. This is the cheapest confidence in the review.
 
-One script computes the first three, from the repo root. `<skill dir>` is the base directory this skill was loaded from:
+One script computes the first three, from the repo root:
 
 ```bash
 bash <skill dir>/scripts/surroundings.sh <fixed-point> [search root — default: the whole repo]

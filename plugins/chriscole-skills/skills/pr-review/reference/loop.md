@@ -478,7 +478,7 @@ ever comes back, it is news. Do it again after the answer, and put back the line
    `ruled-fine` one `stays`. Do it again after the answer.
 
 **Then print it whole, and end the same message with one question**, carrying whichever of these apply, in this
-order. Of what is `open` now, the rounds an answer starts fix only what the answer names:
+order. None applies → ask nothing, and do what **After the answer** says now. Of what is `open` now, the rounds an answer starts fix only what the answer names:
 
 1. **Needs your decision** items — an answer that accepts the code as it is makes its item `ruled-fine`. The
    others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md` becomes its Repro
@@ -506,7 +506,7 @@ An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision i
 logged as deliver.md says.
 
 **After the answer**, restate the verdict, then do what is left of deliver.md's **Closing**: the push; the
-comment or short note if that was chosen, otherwise offer it once; the record. Push only if **verify
+comment or short note if that was chosen, otherwise, with a PR, offer it once; the record. Push only if **verify
 passed** and the restated verdict is green: on the user's branch, whatever the answer added or made green,
 under the same yes; on someone else's, after asking once, there. After a push, verify.md's **Pushed** gets
 the last word: red CI is a verify failure, one more round if the cap allows, otherwise the verdict is
