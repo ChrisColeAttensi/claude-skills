@@ -19,6 +19,7 @@ agent, and asks everything the loop will need **once, together**, so it can run 
   again. On someone else's branch, don't ask here — Closing asks once, after verify, when the
   answer means something. Never push mid-loop;
 - **fix the bugs this PR introduced, also when they are only Noted?** (default: no, the final report lists them).
+  Say that a yes covers what the first review finds: what later rounds turn up is listed, unless a fix broke it.
 
 Ask in your message text, not in a question box, and go on without waiting. Until an answer comes, it is a no: no
 push, no Noted fixes, and each optional pass is offered and skipped. A yes that comes later counts from the next

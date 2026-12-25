@@ -59,6 +59,16 @@ The author is reading this at the end of their day, on a phone, on a change they
 
 ---
 
+## 🔭 Step back · <n>
+
+The same part of the design keeps causing findings, run after run. It doesn't hold up the merge.
+
+- **<k>. <concept, plain words>** · runs <list> · <count> findings
+  ↳ *so far:* <two or three of their titles>
+  ↳ *ask:* <"Should …?": the redesign that would make this kind of fault impossible>
+
+---
+
 ## ⚖️ Decided for you · <n>
 
 Ruled fine as it is. Reply with the number to overrule one.
@@ -106,7 +116,8 @@ Rules for the shape:
 - **Findings are H3 and numbered**, so `#2` is a thing a person can say in a reply.
 - **No tables anywhere in the report.** Most of this is read in a terminal, where a markdown table wraps into rubble at the first long sentence. Labelled bullets say the same thing and survive any width.
 - **The labelled bullets are the finding**, exactly as the template shows: `What happens`, `Why`, `Repro`, `Fix` always; `Repro` is the finding's `REPRO`, copied. `Decided` only when step 6c chose among real alternatives; `PR says` only when the PR declared the behaviour. No other labels, nothing outside the bullets.
-- **Decided for you, Needs your decision, Noted and Worth its own PR are numbered with the findings**, continuing the count, so "overrule 4", "fix 6" or "fold 9" is a thing a person can say.
+- **Step back** lists each concept in the found log (SKILL.md **The PR's logs**) with findings from three runs or more, this run included, whatever their level, counting only runs after the one that holds its last answer: at most three, the ones with the most findings. The *ask* is the one redesign that would have made those findings impossible, as a question. A redesign, a smaller scope or carrying on is the user's choice, and the section never moves the verdict.
+- **Step back, Decided for you, Needs your decision, Noted and Worth its own PR are numbered with the findings**, continuing the count, so "overrule 4", "fix 6" or "fold 9" is a thing a person can say.
 - **`not this PR's` in Decided for you and Needs your decision** appears only on an item decide.md marked so. A marked question also offers where a change would go: folded in here, or its own PR.
 - **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it; later runs only count it, in the footer, which drops that part when the log held nothing before this run. That count is the entries step 3 read that are still in the log, in the loop's report too. A decided one adds `↳ *decided:* <decision>`.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".

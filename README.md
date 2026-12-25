@@ -101,6 +101,31 @@ blocks: it marked 21 or 22 of the 27, since a long checklist turns nearly every 
 other spelled out "even a single control", and one of its two agents marked 45 of the 86, reading every promise
 in the PR as a requirement.
 
+## pr-review: why a report can say step back
+
+Blocking on less doesn't help when the findings are real and keep coming from one design choice: each run fixes
+what it finds, and the next finds more of the same kind. No run could see that, since nothing remembered what was
+fixed. So every run now logs its findings by concept, the part of the design they come from, and the report asks
+about a concept once three runs have found something in it.
+
+The rule was replayed over old findings, titles and paths only, by two agents per PR that saw one run at a time. On
+three PRs that kept getting findings, a sort by hand had named five patterns, and the run where each came up for
+the third time. Three of them came up within a run of that with both agents. One was split into several concepts,
+the first in the expected run and the rest four or five runs later. The fifth came up in the expected run with one
+agent, and three runs later with the other.
+
+Of 101 PRs with review logs, only six had three runs or more, so elsewhere the rule can't fire. The other three
+of the six merged. One stayed quiet with both agents, one spoke up with one of the two in its last run, and one
+with both in its last run. That is thin evidence for three runs as the limit. Waiting for a fourth would quiet one
+more of those, but it would miss one of the five patterns with both agents and show others later. A needless entry
+costs a few lines, since it never moves the verdict.
+
+Two earlier wordings of "concept" were tried. One gave names so narrow that a pattern due in run 5 came up in run
+10. The other let names widen until they covered a whole feature, and a merged PR that now speaks up with one agent
+did so with both. The wording was adjusted on these same findings, so another PR could sort differently. The last
+edits to it came after the replays. So did the limit of three entries, since one run had five, and logging the
+user's answer.
+
 ## pr-review: why one finder works backwards
 
 On the same PR, the backwards finder got the code from the second review and five outcomes to trace. Run twice

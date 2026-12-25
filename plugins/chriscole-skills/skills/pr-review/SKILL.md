@@ -30,7 +30,7 @@ goes straight into the loop, round after round, until green or stuck.
 
 Ask the machine first — compiler, analyzers, CI, the repo's own docs — for free. Judgement is for what is left: **does this do the right thing, and what the author said it does?** Missing a defect is a reading problem: read well, risk-first, once, split by area. Inventing one is a confidence problem: every finding survives a skeptic, who needs one hunk where re-deriving needs the whole diff.
 
-**There are two levels, and one of them holds up the merge.** A finding this PR owns **Blocks**, or it is **Noted**: listed once, and fixed only when the user asks for it or the loop's own fix caused it ([Severity](#severity)). An older defect the PR works in spite of gets its own section (7c) and never blocks.
+**There are two levels, and one of them holds up the merge.** A finding this PR owns **Blocks**, or it is **Noted**: listed once, and fixed only when the user asks for it or a fix in the loop broke what worked before ([Severity](#severity)). An older defect the PR works in spite of gets its own section (7c) and never blocks.
 
 **And one question decides every finding twice:** *what breaks, and who meets it?* The finder applies it, the skeptic attacks it, and step 7 applies it again to what is left. If nothing ever reaches the fault, it is a fact about the code rather than a bug in it.
 
@@ -52,14 +52,16 @@ This block is the only definition of the two levels. Where a prompt asks for it,
 > - **A false claim in the PR's description** is Noted, unless it would mislead whoever merges about the risk.
 > - **A failing build, a failing test and a merge conflict** always Block.
 
-**The noted log** remembers a PR's Noted findings between runs, so each is reported once. It lives beside the
-overrides log, in the repo's git directory. With no PR, the branch name stands in for the number, each `/` as a `-`:
+## The PR's logs
+
+Three logs carry a PR's findings from one run to the next. They live beside the overrides log, in the repo's git
+directory. With no PR, the branch name stands in for the number, each `/` as a `-`:
 
 ```bash
-cat "$(git rev-parse --git-common-dir)/pr-review-noted-<pr-number>.md" 2>/dev/null
+cat "$(git rev-parse --git-common-dir)/pr-review-<noted|refuted|found>-<pr-number>.md" 2>/dev/null
 ```
 
-One line per finding, whole enough to fix from later:
+**The noted log** holds the Noted findings, so each is reported once. One line per finding, whole enough to fix from later:
 `path:line · <title> · <what happens> · repro: <REPRO> · fix: <Fix> · <date> at <short sha>`,
 with `· decided: <decision>` when it has one.
 
@@ -67,10 +69,23 @@ Until its finding is reported, a line waits in `<scratch>/pr-<n>-noted.md`, whic
 the waiting lines into the log right before you print the report that lists them: 7d's, or loop.md L8's under
 `/pr-review loop` and after any fix round.
 
-**The refuted log**, `pr-review-refuted-<pr-number>.md`, is beside it and named the same way. It keeps later
-runs from paying for the same refutation. Add a line for each finding a skeptic in step 6 or a decider in step
-6c refutes: `path:line · <claim> · refuted: <WHY> · <date> at <short sha>`. Take the line out when its claim
-is confirmed.
+**The refuted log** keeps later runs from paying for the same refutation. Add a line for each finding a skeptic in
+step 6 or a decider in step 6c refutes: `path:line · <claim> · refuted: <WHY> · <date> at <short sha>`. Take the
+line out when its claim is confirmed.
+
+**The found log** shows when findings keep coming from one design choice. Every run adds a heading, also when it
+found nothing: `## Run <n> · <date> at <short sha>`, numbered one above the last. Under it goes one line for each
+confirmed finding this PR owns, also one that was decided to stay: `<concept> · path:line · <title>`. A line stays
+when its finding is fixed. A finding that an earlier run logged gets no second line.
+When the user answers a **Step back** entry, add `<concept> · answered: <redesign | smaller scope | carry on>` under
+the run's heading. Choosing to fix the findings under it is to carry on.
+
+A **concept** is the part of the design a finding comes from: a state the code keeps, or a rule it has to hold.
+Name that part, not what went wrong with it: "the cart's total, kept by each page", not "the total goes stale".
+It is narrow enough that one redesign could make every finding under it impossible: a feature, a file, "error
+handling" and "missing tests" are all too wide. Reuse a name from the log when that redesign covers the new finding
+too. Write `none` when no redesign would have stopped the finding. Rename earlier lines, `none` included, when a
+new finding shows what they share.
 
 ## Process
 
@@ -399,7 +414,7 @@ Then apply the verdicts, and this is not negotiable — a refuted finding does n
 
 - **confirmed** → it goes in the report. The skeptic's `REPRO` is the evidence, and it carries through to the report's own `Repro` bullet.
 - **confirmed with no `REPRO`** → treat it as refuted. A skeptic that cannot say what sets the fault off has agreed with the finder rather than tested it, and agreement is the thing this pass exists to replace.
-- **refuted** → dropped. Count it, and add its line to the refuted log ([Severity](#severity)).
+- **refuted** → dropped. Count it, and add its line to the refuted log ([The PR's logs](#the-prs-logs)).
 - **unsettled** → step 6c, with what would settle it. Not the report — not yet.
 
 Where a skeptic returns a `CORRECTION`, take it: it read the code more closely than the finder did.
@@ -482,12 +497,15 @@ Adjacent findings do not move the verdict — a PR that sits next to an older bu
 **What this PR owns goes in at its level**, by the Severity block, from the consequence as steps 6 to 6c left it:
 
 - **Blocks** → **Change before merge**, naming the clause it meets. If the noted log or the waiting file holds it, take its line out.
-- **Noted** → **Noted**, and add its line to the waiting file ([Severity](#severity)). If the log holds it already, leave it out of the report.
+- **Noted** → **Noted**, and add its line to the waiting file ([The PR's logs](#the-prs-logs)). If the log holds it already, leave it out of the report.
 
 #### 7d. Write it
 
 **The report answers one question: can this merge?** A title saying what the PR does, then the
 answer, then only what someone has to act on.
+
+**First add this run to the found log** ([The PR's logs](#the-prs-logs)), with each finding's concept: the
+report's **Step back** section is counted from it.
 
 Read [reference/report.md](./reference/report.md) now, before writing a word of it, and follow it
 whole — how to write for a tired reader, the template, and the rules for its shape.

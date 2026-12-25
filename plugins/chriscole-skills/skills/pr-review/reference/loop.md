@@ -106,9 +106,9 @@ state its report section gives it:
 - **Decided for you** → `ruled-fine`. **Needs your decision** → `escalated`: nobody in the loop decides it.
 - **Noted** → `noted`. **Worth its own PR** → `adjacent`. Both stay out, except the ones the user picked:
   those go in as `open`, marked `picked`. With a yes to preflight's question about Noted bugs, so does every
-  `noted` finding from the first review, L3 or L5 that has not failed two attempts, where something goes wrong
-  for whoever uses the product that didn't at the `<PR base>`. One that is only a missing test, clumsy wording
-  or a broken rule waits for a pick by number.
+  `noted` finding from the first review that has not failed two attempts, where something goes wrong for whoever
+  uses the product that didn't at the `<PR base>`. One that is only a missing test, clumsy wording or a broken
+  rule waits for a pick by number, and so does one that a later step turns up, unless it is `brought`.
 
 Later steps add `held`, `fixed`, `stuck` and `dropped`.
 
@@ -189,7 +189,7 @@ overlapped: run that group's fixer again in this tree.
 > Return the schema from your instructions and nothing else.
 
 Copy the finding's bullets, do not re-summarise them; a `picked` Noted one has its Repro and Fix in
-the noted log. On a second attempt, add why the first one failed under the finding, as **Last attempt
+the waiting file or the noted log. On a second attempt, add why the first one failed under the finding, as **Last attempt
 failed because:** — the skeptic's `REPRO` against the fixed code, the red check that passed, or the
 failing check line.
 
@@ -232,7 +232,7 @@ Spawn one `pr-review-decider` per question, **all in a single message**, with
   evidence in the discarded file.
 - **escalate** → `escalated`, once it clears the bar as decide.md says. The loop goes on without it.
 
-A held fix goes by **The author's lines** instead, and a chain that is taken out by L5. A fix L3 left
+A held fix goes by **The author's lines** instead, and a chain that is taken out or replaced by L5. A fix L3 left
 unsettled goes by what the answer keeps: settled refuted, or a `DECISION` that keeps the fix → `fixed`, with
 any decision as its **Decided** line. Any other answer takes its state from the list, and the fix comes out,
 **own hunks only**; **settled confirmed** counts as an attempt.
@@ -368,7 +368,7 @@ A fix is new code, so run SKILL.md steps 1 to 7 on **this round's fixes**, commi
 - **Skip steps 2 and 6b.** L7 drives the app. L3 ran the machine on this tree, and
   `<scratch>/pr-<n>-baseline.txt` stays the first review's, for verify to compare against.
 - **Append to `<scratch>/pr-<n>-discarded.md`**, under a `Round <k>` heading.
-- **Print no 7d report.** Findings go to the ledger, and L6 prints one line.
+- **Print no 7d report**, and leave the found log to L8. Findings go to the ledger, and L6 prints one line.
 - **Add to every finder's prompt**, under **Already raised**: every ledger entry for its files, with its
   state.
 - **Check the author's lines**: `authors-lines.sh <PR base> <start> <start> <round-k-head> -- <the round's
@@ -380,9 +380,16 @@ New confirmed findings get new ids (`R2-1`, …) and go into the ledger: the one
 its id and changes state.
 
 **A chain** is a new `open` finding, `from` one that is itself `from` another. When a round follows, it goes
-to L2b before any fixer gets it, with these options: a different shape, a narrower one, keeping the fault when
-it is only Noted, or taking every fix in the chain out. When they come out, **own hunks only**, the first
-finding is `stuck`, and takes over the others' Repros and why each fix failed. The rest are `dropped`.
+to L2b before any fixer gets it, with every **Decided** line in the chain and these options: a different shape, a
+narrower one, one simpler rule that replaces the chain's fixes and decisions, keeping the fault when it is only
+Noted, or taking every fix in the chain out.
+
+- **A simpler rule** → the new finding stays `open`. Its **Decided** line names the fixes the rule takes out, and any
+  of their tests that assert a replaced decision. The fixer changes those tests, and each still runs its finding's
+  Repro. The earlier findings stay `fixed`: their tests show that the rule stops them too. In the report and in V2's
+  list, the rule's commit, change and **Decided** line replace theirs.
+- **The fixes come out**, **own hunks only** → the first finding is `stuck`, and takes over the others' Repros and
+  why each fix failed. The rest are `dropped`.
 
 ### L6. Converged, stuck, or another round
 
@@ -462,10 +469,12 @@ ever comes back, it is news. Do it again after the answer, and put back the line
    **Closing** push and record, then verify.md's **Pushed**, its CI watch in the background.
 2. Write the ledger's last state into the discarded-reasoning file the footer points at, and again after
    the answer when it changed a state. Stop a live check's app: L7 was its last use.
-3. Move the lines still waiting into the noted log (SKILL.md **Severity**).
+3. Move the lines still waiting into the noted log (SKILL.md **The PR's logs**), and add to this run's part of the
+   found log what the loop confirmed since 7d, except `adjacent`, `escalated` and `dropped` findings. Do it
+   again after the answer.
 
 **Then print it whole, and end the same message with one question**, carrying whichever of these apply, in this
-order:
+order. Of what is `open` now, the rounds an answer starts fix only what the answer names:
 
 1. **Needs your decision** items — an answer that accepts the code as it is makes its item `ruled-fine`. The
    others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md` becomes its Repro
@@ -479,10 +488,12 @@ order:
    `noted` or `adjacent`, before the verdict is restated. One of them marked `brought` is asked about the same
    way before any push. One more round runs from L2, same ledger, with the fault as `open`, marked `picked`
    unless it Blocks, and the user's answer in place of its **Decided** line.
-3. **Anything else still `open`** — fix until green, from L2, same ledger, up to three more rounds.
-4. **`author-step`** items — take any of the actions, by number, as L1 says. A base merge is one more
+3. **Step back** entries — redesign, cut the scope, or carry on with the design as it is. The first two are work of
+   their own: the loop leaves out what they would replace. Log the answer (SKILL.md **The PR's logs**).
+4. **Anything else still `open`** — fix until green, from L2, same ledger, up to three more rounds.
+5. **`author-step`** items — take any of the actions, by number, as L1 says. A base merge is one more
    round, however many have run.
-5. **Noted** and **Worth its own PR** items — fix or fold any into this branch, by number as deliver.md
+6. **Noted** and **Worth its own PR** items — fix or fold any into this branch, by number as deliver.md
    takes it, or leave them for their own work; name the tracker if the repo has one. A pick joins the
    ledger as L1 says, one a decider returned with its Repro and **Decided** line from
    `<scratch>/pr-<n>-repros.md`, and runs one more round from L2, however many have run; the question says so.
