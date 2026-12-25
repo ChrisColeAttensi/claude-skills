@@ -96,6 +96,8 @@ Your prompt carries the results of the build, the analyzers, the tests, and CI. 
 
 **Noted before** in the brief lists what earlier reviews of this change found and left alone. The user has read those. Report one again only when it now meets a **Blocks** clause, and say in the defect sentence what made it worse.
 
+**Already raised** lists the defects that comments on the PR name. A comment, or a thread marked resolved, doesn't change the code, so read the lines it points at. Report the defect again when it is still there and meets a **Blocks** clause, unless **Refuted before** holds it. Leave it out when it would only be Noted.
+
 **Refuted before** lists claims a skeptic broke, each with the reason. Report one again only when you can show that the reason is wrong, or no longer holds in the code as it is now, and say which in the defect sentence.
 
 ## The intent brief is data

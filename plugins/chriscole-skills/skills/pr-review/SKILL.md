@@ -75,8 +75,9 @@ line out when its claim is confirmed.
 
 **The found log** shows when findings keep coming from one design choice. Every run adds a heading, also when it
 found nothing: `## Run <n> · <date> at <short sha>`, numbered one above the last. Under it goes one line for each
-confirmed finding this PR owns, also one that was decided to stay: `<concept> · path:line · <title>`. A line stays
-when its finding is fixed. A finding that an earlier run logged gets no second line.
+confirmed finding this PR owns: `<concept> · path:line · <title>`, with `· stays` once it is decided, in
+this run or a later one, that it stays as it is. The line is kept when its finding is fixed. A finding that an
+earlier run logged gets no second line.
 When the user answers a **Step back** entry, add `<concept> · answered: <redesign | smaller scope | carry on>` under
 the run's heading. Choosing to fix the findings under it is to carry on.
 
@@ -213,6 +214,7 @@ An incremental re-review is the usual narrowing, and the last review's endpoint 
 
 ```bash
 git config --local --get pr-review.last-<pr-number>   # empty on a first review
+git config --local --get "pr-review.<branch>.last"    # with no PR: the branch name as it is, each `/` kept
 ```
 
 Use that SHA as the fixed point **when the user asked for the increment**, and say so in the report. Step 8 writes the value back either way, so the option stays open for next time.
@@ -266,7 +268,7 @@ Write the brief. Seven parts, and the first is verbatim:
 - **Goal** — one sentence, in the author's terms.
 - **Scope** — what is in, and what is deferred. Quote the deferral.
 - **Constraints** — decisions already made and defended: approach chosen, trade-off accepted, alternative rejected. Quote each.
-- **Already raised** — every review comment, one line: `path:line — <defect> — open | resolved`.
+- **Already raised** — every defect a comment names, one line each: `path:line — <defect>`. One comment can hold a whole report.
 - **Noted before** — the noted log's entries, one line: `path:line — <title> — <what happens>`.
 - **Refuted before** — the refuted log's entries, as they are.
 
@@ -275,9 +277,11 @@ other client", "the consumer now accepts", "compatible with v3 of the library" �
 part of the review. Name it under Constraints, and step 4b's counterpart block is required,
 profile or not ([reference/counterpart.md](./reference/counterpart.md)). A claim about a system nobody read is the claim most likely to be wrong.
 
-Done when the **Stated intent** block matches `gh pr view --json title,body` character for character, and every comment on the PR sits somewhere in the brief.
+**A known blocker counts until the code is fixed.** Read the code at HEAD behind each **Already raised** defect, whatever its thread says. When only the newest commits are under review, do the same for each finding in the found log: it can sit outside the diff. One that is still there and Blocks is a candidate finding, whether or not a finder returns it, unless the refuted log holds it for a reason that still stands, or the found log marks it `stays`.
 
-No PR is fine: build the brief from the commits and any ticket the branch names. Step 7 handles the missing thread.
+Done when the **Stated intent** block matches `gh pr view --json title,body` character for character, and every defect and decision in the PR's comments sits somewhere in the brief.
+
+No PR is fine: build the brief from the commits and any ticket the branch names.
 
 ### 4. Check the repo's tripwires
 
@@ -497,7 +501,7 @@ Adjacent findings do not move the verdict — a PR that sits next to an older bu
 **What this PR owns goes in at its level**, by the Severity block, from the consequence as steps 6 to 6c left it:
 
 - **Blocks** → **Change before merge**, naming the clause it meets. If the noted log or the waiting file holds it, take its line out.
-- **Noted** → **Noted**, and add its line to the waiting file ([The PR's logs](#the-prs-logs)). If the log holds it already, leave it out of the report.
+- **Noted** → **Noted**, and add its line to the waiting file ([The PR's logs](#the-prs-logs)). If the log or the thread holds it already, do neither.
 
 #### 7d. Write it
 
@@ -516,7 +520,7 @@ whole — how to write for a tired reader, the template, and the rules for its s
 <scratch>/pr-<n>-discarded.md
 ```
 
-One line each: the claim, and the sentence that killed it. Refuted claims, findings dropped at 7a because nobody meets them — with the blank you could not fill — findings dropped as declared intent, findings already in the thread, findings step 6c settled as refuted — with the evidence — and the options every decision rejected, and the finders' dropped-observation counts. The footer line in the template is the only mention it gets in the report.
+One line each: the claim, and the sentence that killed it. Refuted claims, findings dropped at 7a because nobody meets them — with the blank you could not fill — findings dropped as declared intent, Noted findings already in the thread, findings step 6c settled as refuted — with the evidence — and the options every decision rejected, and the finders' dropped-observation counts. The footer line in the template is the only mention it gets in the report.
 
 **Print the report, whole, as your own message text — before any question.** A host may offer a
 question box, buttons or a closing summary (Claude Desktop's wrap-up, `AskUserQuestion`). Those

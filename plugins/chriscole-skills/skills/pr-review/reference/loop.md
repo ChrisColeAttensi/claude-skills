@@ -369,15 +369,19 @@ A fix is new code, so run SKILL.md steps 1 to 7 on **this round's fixes**, commi
   `<scratch>/pr-<n>-baseline.txt` stays the first review's, for verify to compare against.
 - **Append to `<scratch>/pr-<n>-discarded.md`**, under a `Round <k>` heading.
 - **Print no 7d report**, and leave the found log to L8. Findings go to the ledger, and L6 prints one line.
-- **Add to every finder's prompt**, under **Already raised**: every ledger entry for its files, with its
-  state.
+- **Add to every finder's prompt**, as **In the ledger**: every ledger entry for its files, with its state, and
+  this: "The loop already has these, so this goes before the rule for **Already raised**: report one again only
+  when it is marked `fixed` or `dropped` and still happens, or marked `noted`, `adjacent` or `picked` and this
+  diff makes it Block."
 - **Check the author's lines**: `authors-lines.sh <PR base> <start> <start> <round-k-head> -- <the round's
   files>`. On step 1's inline path, also read the commits against the stated intent and the decisions list
   yourself: a small diff is where a reversed decision hides best.
 
 New confirmed findings get new ids (`R2-1`, …) and go into the ledger: the ones that Block as `open` or
-`author-step`, the rest as `noted`, unless L1 makes them `open`. One the ledger already holds as `noted` keeps
-its id and changes state.
+`author-step`, the rest as `noted`, unless L1 makes them `open`. One the ledger already holds is new only when
+every entry for it is `fixed` or `dropped`, and then it is `from` the latest `fixed` one. Otherwise it keeps its
+id and its state, except that a `noted`, `adjacent` or `picked` one that now Blocks becomes `open` or
+`author-step`, without the `picked` mark, and `from` the finding whose fix did that.
 
 **A chain** is a new `open` finding, `from` one that is itself `from` another. When a round follows, it goes
 to L2b before any fixer gets it, with every **Decided** line in the chain and these options: a different shape, a
@@ -397,7 +401,7 @@ Noted, or taking every fix in the chain out.
 
 - no `open` or `held` finding left, and none that Blocks is `escalated`, `stuck` or `author-step`;
 - build and tests pass on the last commit;
-- the last re-review returned nothing that Blocks. `noted` findings, however many, call for no round. When the
+- the last re-review returned nothing new that Blocks. `noted` findings, however many, call for no round. When the
   yes to preflight's question about them came since, apply L1's rule first.
 
 **Stop, not green**, when it has not converged and any of these holds:
@@ -470,8 +474,8 @@ ever comes back, it is news. Do it again after the answer, and put back the line
 2. Write the ledger's last state into the discarded-reasoning file the footer points at, and again after
    the answer when it changed a state. Stop a live check's app: L7 was its last use.
 3. Move the lines still waiting into the noted log (SKILL.md **The PR's logs**), and add to this run's part of the
-   found log what the loop confirmed since 7d, except `adjacent`, `escalated` and `dropped` findings. Do it
-   again after the answer.
+   found log what the loop confirmed since 7d, except `adjacent`, `escalated` and `dropped` findings. Mark each
+   `ruled-fine` one `stays`. Do it again after the answer.
 
 **Then print it whole, and end the same message with one question**, carrying whichever of these apply, in this
 order. Of what is `open` now, the rounds an answer starts fix only what the answer names:

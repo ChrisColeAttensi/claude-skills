@@ -73,4 +73,5 @@ Push only what verify passed. On the user's branch, push if they said yes earlie
 
 ```bash
 git config --local pr-review.last-<pr-number> $(git rev-parse HEAD)
+git config --local "pr-review.<branch>.last" $(git rev-parse HEAD)   # with no PR, instead: the name as it is
 ```
