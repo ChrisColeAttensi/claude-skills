@@ -19,6 +19,14 @@ call `tabs_context_mcp` once, then `tabs_create_mcp` for your own tab and `navig
 Chrome is the user's own browser. Open a tab of your own, stay on the app under test, and touch
 no other tab, account or saved session.
 
+## A script
+
+`playwright-core`, installed in `<scratch>`, drives the Chrome that is already there (`channel: 'chrome'`). Write one
+script for all the points. Wait for a state, not for a time, and print one line per point: what you did, and what the
+page held.
+
+Leave the script in `<scratch>`, and give its path and how to run it in your answer.
+
 ## Read with text, not pictures
 
 A screenshot costs roughly a thousand tokens and answers less than a page read.

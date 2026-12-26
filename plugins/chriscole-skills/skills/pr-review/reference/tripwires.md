@@ -48,6 +48,9 @@ one thing: a consequence, in the repo's own terms. "The commit has no `!` marker
 "an old client will write `null` over this field on round-trip, and the repo's own rule
 exists to prevent exactly that" is a finding.
 
+That consequence sets its level, by the Severity block in SKILL.md: the old client that writes `null` loses
+saved data, so it Blocks.
+
 Tripwires do not need verification — the check was deterministic, so there is nothing for a
 skeptic to refute. Send them to the report directly, and say in the report that they came
 from the repo's documented rules rather than from a reading of the code.

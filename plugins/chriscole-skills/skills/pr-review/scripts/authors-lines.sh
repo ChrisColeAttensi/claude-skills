@@ -1,24 +1,21 @@
 #!/usr/bin/env bash
-# The lines a change removes or rewrites that the PR's author wrote.
+# The lines the working tree removes or rewrites that the PR's author wrote.
 #
-#   authors-lines.sh <fixed-point> <start> <rev> [<to>] -- <files...>
+#   authors-lines.sh <PR base> <start> -- <files...>
 #
-# <fixed-point>  the PR's base, from step 1 — never a later round's
+# <PR base>      where the whole PR starts, from step 1 — not the reviewed range's fixed point
 # <start>        the SHA before the loop's first fix (L0); commits after it are the loop's own
-# <rev>          the old side of the change: HEAD for an uncommitted fix, <round-k-base> for a round
-# <to>           the new side; omit for the working tree, <round-k-head> for a committed round
 #
+# Compares with <start>, so it also sees a line that an earlier round rewrote or put back.
 # Prints `file:line  <blame line>` for each author line touched; nothing means none.
 set -euo pipefail
 
-fp=${1:?}; start=${2:?}; rev=${3:?}; shift 3
-to=""
-if [ "${1:-}" != "--" ]; then to=$1; shift; fi
+fp=${1:?}; start=${2:?}; shift 2
+# No commit in between, as on a branch made for one fix: no line is the author's.
+[ "$(git rev-parse "$fp")" = "$(git rev-parse "$start")" ] && exit 0
 [ "${1:-}" = "--" ] && shift
 
-loop=$(git rev-list "$start".."$rev" | tr '\n' ' ')
-
-git diff -U0 "$rev" ${to:+"$to"} -- "$@" | awk '
+git diff -U0 "$start" -- "$@" | awk '
   function flush() { if (args != "") print file, args; args = "" }
   /^--- a\// { flush(); file = substr($0, 7); next }
   /^--- /    { flush(); file = ""; next }
@@ -27,6 +24,6 @@ git diff -U0 "$rev" ${to:+"$to"} -- "$@" | awk '
     if (count > 0) args = args " -L" line ",+" count
   }
   END { flush() }' | while read -r file args; do
-  git blame -s -l "$fp".."$rev" $args -- "$file" 2>/dev/null \
-    | awk -v loop="$loop" -v f="$file" 'substr($0,1,1) != "^" && index(loop, substr($0,1,40)) == 0 { print f ": " $0 }'
+  git blame -s -l "$fp".."$start" $args -- "$file" 2>/dev/null \
+    | awk -v f="$file" 'substr($0,1,1) != "^" { print f ": " $0 }'
 done
