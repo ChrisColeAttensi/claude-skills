@@ -25,24 +25,29 @@ agent, and asks everything the loop will need **once, together**, so it can run 
 - **fix the bugs this PR introduced, also when they are only Noted?** A yes covers what the first review finds: what
   later rounds turn up is listed, unless a fix broke it.
 
+**Ask at once.** The user has just pressed enter and is still there. One batch of commands is all it takes: the
+profile lookup (SKILL.md step 0), `gh pr view` with `mergeable`, `git status`, and the names of the changed files.
+Leave the diff, the comments, the logs and every other file until the answer is in.
+
 **How to ask.** Leave out what the command already answered. Nothing left → go on. Otherwise start a three-minute
 timer in the background (`sleep 180`, by whatever this session has for that), and end the turn with the questions and
 nothing else, as your message text and not in a question box:
 
 ```
-## ❓ <n> questions before the loop starts
+## ❓ <n> quick questions
 
-Answer "yes to all", or by number. Without an answer in 3 minutes I go on, with **no** to all of them.
+Reply **y** for all, **n** for none, or the numbers you want: **1 3**
 
-1. **Push when it's done?** Fixes are always committed locally. Yes: I push them to `<branch>` once verify passes.
-2. **Also fix small bugs this PR introduced?** Yes: the ones the first review finds. No: the report lists them.
-3. **Run a live check?** <what it would try, and what it runs on>
+1. **Push when done** to `<branch>`, once verify passes. Otherwise the fixes stay local.
+2. **Fix small bugs too**, the ones this PR introduced. Otherwise the report lists them.
+3. **Live check**: <what it tries, and what it runs on>.
 
-Next time, add `push: yes, live check: yes, Noted bugs: yes` to the command and I start right away.
+No answer in 3 minutes: I go on with none of them. Next time, `loop <n> yes` skips this.
 ```
 
-A plain yes has to be enough for each. When one needs something from the user, such as a login or a project name, say
-what you use without it, or ask for it in that line.
+Each is one line, worded as something the user gets by naming its number. A plain **y** has to be enough: when one
+needs a project name or other data, pick a default that works and say it in the line. A login is asked for when it
+comes to that.
 
 - **An answer** → stop the timer, and go on with it. What it leaves out is a no.
 - **The timer first** → a no to each: no push, no Noted fixes, and each optional pass is offered and skipped. A yes

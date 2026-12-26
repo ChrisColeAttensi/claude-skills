@@ -1,7 +1,7 @@
 ---
 name: pr-review
 description: Review a PR the cheap way round — machine facts first, then the repo's own written rules, then one risk-first reading of the diff, then a skeptic per finding — and report only the defects that survive being argued with and that somebody will actually meet. Then comment, or fix test-first and re-review; `/pr-review loop` fixes round after round, unattended, until nothing blocks and the whole PR verifies green.
-argument-hint: "[loop] [PR number, URL, branch or SHA] [push: yes] [live check: yes] [Noted bugs: yes]"
+argument-hint: "[loop] [PR number, URL, branch or SHA] [yes | no | push, live check, small bugs]"
 disable-model-invocation: true
 model: opus
 ---
@@ -191,13 +191,15 @@ the thing to catch.
 
 | Input | How to resolve |
 |---|---|
-| a leading `loop` | strip it, resolve the rest by this table, then read [reference/loop-preflight.md](./reference/loop-preflight.md) now and run it before step 2 — not loop.md, which waits for step 8 |
+| a leading `loop` | strip it, resolve the rest by this table, then read [reference/loop-preflight.md](./reference/loop-preflight.md) now and run it before anything else in this step: its questions come first — not loop.md, which waits for step 8 |
 | a PR number or URL | `gh pr view <n> --json number,url,title,body,state,headRefName,baseRefName,reviews` |
 | nothing, or "this PR" | `gh pr view --json ...` for the current branch; no PR, use the branch |
 | a branch, tag, SHA, `main`, `HEAD~5` | that is the fixed point |
 | nothing at all | ask |
 
-**Answers that came with the command** (pushing, the live check, Noted bugs) are given: don't ask for them again.
+**Answers that came with the command** are given: don't ask for them again. `yes` is a yes to pushing, the live check
+and fixing Noted bugs, `no` a no to all three. Naming some of them (`loop 12 push, small bugs`) is a yes to those,
+unless it says no, and a no to the rest. None of these answers whether to take the base in: that offer has to be seen first.
 
 **With a PR, run this from the repo root before you read a log or the last endpoint.** A branch reviewed before it had
 a PR has them under its own name, and this moves them to the PR's number. `<skill dir>` is the base directory this
