@@ -31,7 +31,7 @@ Medium playbooks say what those cash out to. Web: [live-check-web.md](./live-che
 No playbook for the medium the profile names — say so, apply the three rules directly, and keep
 the agent.
 
-**A web check has two drivers; use the one this session has.** The built-in browser
+**A web check has two browser drivers; use the one this session has.** The built-in browser
 (`mcp__Claude_Browser__*`) exists only inside Claude Desktop. Claude in Chrome
 (`mcp__claude-in-chrome__*`) exists when the CLI runs with `--chrome`, or after `/chrome`.
 Prefer the built-in browser when both are there, and name the driver in the agent's brief so it
@@ -61,7 +61,18 @@ a different port has none, and a prompt there is expected — say which port whe
 logs in; never enter credentials and never ask for them. One login then serves the premise check
 and step 6b.
 
-**Neither driver is a gap to offer a fix for, not a reason to skip quietly.** With a user in the
+**A script is the third driver**, when Playwright and a Chrome can run here. Use it when the session has neither
+browser, and for what nobody can click by hand: a race, a slow load, made-up data. The live checker writes it in
+`<scratch>` and runs it with `Bash`. On step 1's inline path run it yourself: it prints a few lines. Made-up data
+goes in `<scratch>`, or, where the app has to see it, in new files kept out of git the way `<scratch>` is. Never edit a
+tracked file for it, and remove them when the last check is done.
+
+**A claim that a bug is gone needs the old code to show the bug**, with the same script. Do that run here, once no
+agent is reading the tree, on a dev server that reloads its files: `bash <skill dir>/scripts/on-base.sh <PR base>
+<files> -- <the script>`. The bug doesn't show → the script proves nothing. An app that runs from a build of its own →
+leave this out, and say so.
+
+**No driver at all is a gap to offer a fix for, not a reason to skip quietly.** With a user in the
 loop, say what the check would settle and offer Claude in Chrome: "`/chrome` connects your
 Chrome, then I can run it." With nobody to ask (`-p`), the pass is unreachable: say so in the
 report's facts row, and name the fix — rerun with `--chrome`, or from Claude Desktop — so the

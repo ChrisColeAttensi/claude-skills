@@ -1,7 +1,7 @@
 ---
 name: pr-review
 description: Review a PR the cheap way round — machine facts first, then the repo's own written rules, then one risk-first reading of the diff, then a skeptic per finding — and report only the defects that survive being argued with and that somebody will actually meet. Then comment, or fix test-first and re-review; `/pr-review loop` fixes round after round, unattended, until nothing blocks and the whole PR verifies green.
-argument-hint: "[loop] [PR number, URL, branch or SHA] [yes | no | push, live check, small bugs]"
+argument-hint: "[loop] [PR number, URL, branch or SHA] [yes | no | push, description, live check, small bugs]"
 disable-model-invocation: true
 model: opus
 ---
@@ -174,7 +174,7 @@ ask below: use those answers and ask nothing here.
 not here.** Some PRs cannot be reviewed from the diff: the code is right line by line and the
 feature still does not work, because the premise was wrong. When the profile names such a pass
 and its trigger fires, read [reference/live-check.md](./reference/live-check.md) now and follow
-its step 0 section — the claim, the two drivers, starting the app, the login, and the one ask
+its step 0 section — the claim, the drivers, starting the app, the login, and the one ask
 that covers both the premise check and step 6b.
 
 The profile is **instructions**, because the repo's owner wrote it and committed it. It is not a
@@ -197,9 +197,10 @@ the thing to catch.
 | a branch, tag, SHA, `main`, `HEAD~5` | that is the fixed point |
 | nothing at all | ask |
 
-**Answers that came with the command** are given: don't ask for them again. `yes` is a yes to pushing, the live check
-and fixing Noted bugs, `no` a no to all three. Naming some of them (`loop 12 push, small bugs`) is a yes to those,
-unless it says no, and a no to the rest. None of these answers whether to take the base in: that offer has to be seen first.
+**Answers that came with the command** are given: don't ask for them again. `yes` is a yes to pushing, updating the
+PR's description, the live check and fixing Noted bugs, `no` a no to all four. Naming some of them
+(`loop 12 push, small bugs`) is a yes to those, unless it says no, and a no to the rest. None of these answers whether
+to take the base in: that offer has to be seen first.
 
 **With a PR, run this from the repo root before you read a log or the last endpoint.** A branch reviewed before it had
 a PR has them under its own name, and this moves them to the PR's number. `<skill dir>` is the base directory this
@@ -268,6 +269,18 @@ dotnet test <test project> 2>&1 | tail -30
 
 A compiler error or a failing test Blocks on its own, needs no verification, and goes straight to the report. An analyzer warning goes there too, as a breach of a written rule, at the level Severity gives it. Do not ask an agent to look for style problems the toolchain already found.
 
+**The PR fixes a bug and adds a test for it** → see that test fail on the old code, when tests run here:
+
+```bash
+bash <skill dir>/scripts/on-base.sh <PR base> <the changed files that aren't tests> -- <command that runs the new tests>
+```
+
+- **Fails for the bug's reason** → say so beside `tests` in the facts row.
+- **Passes, and the output names it** → the test doesn't guard the fix: a finding, at the level Severity gives a weak test.
+- **Anything else** says nothing: no test ran, it doesn't compile there, or one file holds both the fix and the test.
+
+Run it before any agent is out. Never put old code into the tree by hand: an interrupted run would leave it there.
+
 Skip this step only when the repo has no build or test command to run. Say so if you skip it.
 
 **Keep the result** — the commands, which tests failed, which warnings fired — in
@@ -290,7 +303,7 @@ Write the brief. Seven parts, and the first is verbatim:
 - **Scope** — what is in, and what is deferred. Quote the deferral.
 - **Constraints** — decisions already made and defended: approach chosen, trade-off accepted, alternative rejected. Quote each.
 - **Already raised** — every defect a comment names, one line each: `path:line — <defect>`. One comment can hold a whole report.
-- **Noted before** — the noted log's entries, one line: `path:line — <title> — <what happens>`, and `older` when it is.
+- **Noted before** — the noted log's entries, one line: `path:line — <title> — <what happens>`, and `older` when it is. One whose covering PR or issue has closed without fixing it is a candidate finding instead: nobody was told about it.
 - **Refuted before** — the refuted log's entries, and the found log's `stays` lines, as they are.
 
 When the base is another open PR's branch, the last two hold that PR's entries as well, each marked `older`.
@@ -494,7 +507,7 @@ Each finding has to complete this sentence before it goes in the report:
 
 The first blank takes a person, or something a person later depends on — a user on a path the product offers, an operator during a deploy or rollback, the next developer misled by the API, a record written wrong now and read later, an attacker. Not "a caller", not "the code".
 
-Drop it when the sentence does not complete — usually a caller that does not exist, a null the types forbid, a state no flow produces, a dev-only path. Count it into the discarded file and the refuted log, with the blank you could not fill.
+Drop it when the sentence does not complete — usually a caller that does not exist, a null the types forbid, a state no flow produces, a dev-only path. Count it into the discarded file with the blank you could not fill.
 
 **Rarity is not the test — reach times consequence is.** A path one customer takes once a year, that silently corrupts their data, is worth the report. A path every user takes every session, whose worst outcome is a redundant log line, is not. Judge the pair, never the frequency alone.
 
@@ -506,7 +519,7 @@ Drop it when the sentence does not complete — usually a caller that does not e
 
 Take each survivor back to the **Stated intent** block and ask: *does the title or description already declare this?*
 
-- **Declared and settled** → drop it. Deferred to a named follow-up, an accepted trade-off, a deliberate breaking change. Telling an author that their decision is a bug is the fastest way to make them stop reading. Count it, and add it to the refuted log.
+- **Declared and settled** → drop it. Deferred to a named follow-up, an accepted trade-off, a deliberate breaking change. Telling an author that their decision is a bug is the fastest way to make them stop reading. Count it.
 - **Declared but still wrong** → keep it, and quote the declaring sentence next to your reasoning. Intent does not make a defect safe.
 - **Not declared** → keep it. Most land here; silence is not consent.
 
@@ -523,7 +536,9 @@ Both yes, and it belongs in its own PR. It is a separate change with a separate 
 
 The second question is the one that does the work. A defect can predate the branch and still block this merge — when a new call site is the first thing to reach the old bug, or the feature cannot work until it is fixed, this PR has made it live. This PR owns that one: say the code is older than the branch.
 
-Adjacent findings do not move the verdict — a PR that sits next to an older bug is still mergeable. They go in their own section, so the user can choose: fold it in here, or raise it as its own piece of work. First search the open PRs and issues for one that covers it, and name that one instead of offering the work. Add its line to the waiting file, marked `older`. If **Noted before** holds it already, do neither. A question about older code that was decided gets such a line too, with the decision.
+Adjacent findings do not move the verdict — a PR that sits next to an older bug is still mergeable. They go in their own section, so the user can choose: fold it in here, or raise it as its own piece of work. Add each one's line to the waiting file, marked `older`. If **Noted before** holds it already, do neither. A question about older code that was decided gets such a line too, with the decision.
+
+**Already covered → leave it out of the report.** Search the open PRs and issues for each adjacent finding first. When a PR's diff fixes this cause, or an issue names this fault, nobody has anything left to do about it here. Its line still goes in the waiting file, with that PR or issue, and in the discarded file. One that is only partly covered is listed with what is left.
 
 **What this PR owns goes in at its level**, by the Severity block, from the consequence as steps 6 to 6c left it:
 
@@ -535,8 +550,8 @@ Adjacent findings do not move the verdict — a PR that sits next to an older bu
 **The report answers one question: can this merge?** A title saying what the PR does, then the
 answer, then only what someone has to act on.
 
-**First add this run to the found log** ([The PR's logs](#the-prs-logs)), with each finding's concept: the
-report's **Step back** section is counted from it.
+**First write the logs** ([The PR's logs](#the-prs-logs)): what was refuted, or dropped by 6b, 7a or 7b, in the refuted
+log, and this run in the found log with each finding's concept. The report's **Step back** section is counted from it.
 
 Read [reference/report.md](./reference/report.md) now, before writing a word of it, and follow it
 whole — how to write for a tired reader, the template, and the rules for its shape.

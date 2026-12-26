@@ -102,7 +102,7 @@ None of it holds up the merge. Reply with a number to have it fixed.
 Pre-existing, and this change works without them. None of it blocks the merge.
 
 - **<k>. <title, a few words>** · `path:line` — <what happens, plain words> — <who sees it, and when>
-  ↳ *present since* <before this branch | commit> · *covered by* <the open PR or issue>
+  ↳ *present since* <before this branch | commit>
 
 ---
 
@@ -120,7 +120,7 @@ Rules for the shape:
 - **Step back** lists each concept in the found log (SKILL.md **The PR's logs**) with findings from three runs or more, this run included, whatever their level, counting only runs after the one that holds its last answer: at most three, the ones with the most findings. A round of the loop that added a finding counts as a run. It also lists a cause in another system that this PR works around, once a finding or a decision rests on it: the *ask* is then whether to fix it there, once per PR. The *ask* is the one redesign that would have made those findings impossible, as a question. A redesign, a smaller scope, a fix in the other system or carrying on is the user's choice, and the section never moves the verdict.
 - **Step back, Decided for you, Needs your decision, Noted and Worth its own PR are numbered with the findings**, continuing the count, so "overrule 4", "fix 6" or "fold 9" is a thing a person can say.
 - **`not this PR's` in Decided for you and Needs your decision** appears only on an item decide.md marked so. A marked question also offers where a change would go: folded in here, or its own PR.
-- ***still goes wrong*** is the decider's `COST`, on every decision that leaves a confirmed fault in the code: here, or at the end of a **Decided** bullet. ***covered by*** appears when 7c found one.
+- ***still goes wrong*** is the decider's `COST`, on every decision that leaves a confirmed fault in the code: here, or at the end of a **Decided** bullet.
 - **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it, like a **Worth its own PR** one; later runs only count it, in the footer, which drops that part when the log held nothing before this run. That count is the entries step 3 read that are still in the log, in the loop's report too. A decided one adds `↳ *decided:* <decision>`.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".
 - **`---` between sections only**, never between findings.

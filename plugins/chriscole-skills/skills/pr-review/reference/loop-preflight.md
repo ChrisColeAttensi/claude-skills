@@ -22,6 +22,8 @@ agent, and asks everything the loop will need **once, together**, so it can run 
   commits are never in question. A yes is the go-ahead: Closing pushes without asking
   again. On someone else's branch, don't ask here — Closing asks once, after verify, when the
   answer means something. Never push mid-loop;
+- **update the PR's description when done?** — only on the user's own PR, and only after the push. A yes covers what
+  deliver.md **Closing** says;
 - **fix the bugs this PR introduced, also when they are only Noted?** A yes covers what the first review finds: what
   later rounds turn up is listed, unless a fix broke it.
 
@@ -39,8 +41,9 @@ nothing else, as your message text and not in a question box:
 Reply **y** for all, **n** for none, or the numbers you want: **1 3**
 
 1. **Push when done** to `<branch>`, once verify passes. Otherwise the fixes stay local.
-2. **Fix small bugs too**, the ones this PR introduced. Otherwise the report lists them.
-3. **Live check**: <what it tries, and what it runs on>.
+2. **Correct the PR's description** after that, where the fixes made it untrue.
+3. **Fix small bugs too**, the ones this PR introduced. Otherwise the report lists them.
+4. **Live check**: <what it tries, and what it runs on>.
 
 No answer in 3 minutes: I go on with none of them. Next time, `loop <n> yes` skips this.
 ```
@@ -50,8 +53,8 @@ needs a project name or other data, pick a default that works and say it in the 
 comes to that.
 
 - **An answer** → stop the timer, and go on with it. What it leaves out is a no.
-- **The timer first** → a no to each: no push, no Noted fixes, and each optional pass is offered and skipped. A yes
-  that comes later counts from the next step that uses it.
+- **The timer first** → a no to each: no push, no new description, no Noted fixes, and each optional pass is offered
+  and skipped. A yes that comes later counts from the next step that uses it.
 - **A checkout question** has no timer: the loop can't run on another branch.
 - **Nobody there to ask** (`-p`) → don't ask. The answers are no, and the report says so.
 

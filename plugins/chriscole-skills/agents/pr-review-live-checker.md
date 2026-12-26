@@ -19,8 +19,8 @@ what the app does, and that is all you are for.
 
 ## Which browser
 
-The brief names the driver. Use that one: the built-in browser (`mcp__Claude_Browser__*`) or
-Claude in Chrome (`mcp__claude-in-chrome__*`). Chrome is the user's real browser, with their
+The brief names the driver. Use that one: the built-in browser (`mcp__Claude_Browser__*`),
+Claude in Chrome (`mcp__claude-in-chrome__*`), or a script you write and run with `Bash`. Chrome is the user's real browser, with their
 sessions in it — work in a tab you opened, stay on the app under test, and leave every other
 tab and account alone.
 

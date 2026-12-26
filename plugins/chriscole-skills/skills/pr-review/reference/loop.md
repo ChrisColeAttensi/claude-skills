@@ -458,9 +458,9 @@ together — no regression.` or what failed.
 
 ### L8. Report, then deliver
 
-Step 7d's report **for the whole PR as it now stands**: `<fixed-point>` → `HEAD` in the facts row, plus
-`🔁 <k> rounds · <n> fixed in <c> commits` and, after fixes, `🔬 verify **passed** at <sha>`. After a yes to
-pushing, also `pushed` or `not pushed: <why>`. Its sections, where the loop adds to them:
+Step 7d's report **for the whole PR as it now stands**: `<fixed-point>` → `HEAD` in the facts row. After
+fixes, also `🔁 <k> rounds · <n> fixed in <c> commits`, `🔬 verify **passed** at <sha>` and, on a yes to pushing,
+`pushed` or `not pushed: <why>`. Its sections, where the loop adds to them:
 
 - **🔧 Fixed by the loop · <n>** — new: one bullet per fixed finding, its plain-language title, then:
   - `↳ <commit short sha> · <the fixer's CHANGE sentence>`
@@ -498,7 +498,7 @@ ever comes back, it is news. Do it again after the answer, and put back the line
 
 1. **Push, if the user already said yes**, on their own branch, when verify passed, nothing that Blocks is left but an
    `author-step`, and item 2 below has nothing to ask. Search the ledger for `brought` to know: one that is neither
-   `fixed` nor `dropped` holds the push. Then [deliver.md](./deliver.md)'s **Closing** push and record, and
+   `fixed` nor `dropped` holds the push. Then [deliver.md](./deliver.md)'s **Closing** push, description and record, and
    verify.md's **Pushed**, its CI watch in the background: print the report without waiting for CI.
 2. Write the ledger's last state into the discarded-reasoning file the footer points at, and again after
    the answer when it changed a state. Stop a live check's app, but keep its harness and scripts in `<scratch>`: an
@@ -534,13 +534,15 @@ an answer starts fix only what the answer names:
    ledger as L1 says, one a decider returned with its Repro and **Decided** line from
    `<scratch>/pr-<n>-repros.md`, and runs one more round from L2, however many have run; the question says so. One
    that only changes comments or docs goes by deliver.md instead.
-7. **The push** — on the user's own branch, when verify passed and nobody has asked about it yet.
+7. **The push**, and the PR's description after it — on the user's own branch, when verify passed and nobody has asked
+   about them yet.
 
 An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision is handled like 1, and
 logged as deliver.md says.
 
 **After the answer**, restate the verdict, then do what is left of deliver.md's **Closing**: the push; the
-comment or short note if that was chosen, otherwise, with a PR, offer it once; the record. Push only if **verify
+comment or short note if that was chosen, otherwise, on somebody else's PR, offer it once; the PR's description, on a
+yes; the record. Push only if **verify
 passed** and nothing that Blocks is left but an `author-step`: on the user's branch, whatever the answer added or made green,
 under the same yes; on someone else's, after asking once, there. After a push, verify.md's **Pushed** gets
 the last word: red CI is a verify failure, one more round if the cap allows, otherwise the verdict is
