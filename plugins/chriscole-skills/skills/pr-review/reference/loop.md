@@ -4,13 +4,16 @@ Every code fix in this skill goes through this file: rounds of fix, prove, re-re
 L6), then one **verify** of the whole PR (L7). Only verify makes it green. The main session runs every
 step and fan-out; fixing and proving go to agents, since whoever wrote a fix is the worst judge of it.
 
-**The round cap.** Fix once: **1**. Fix until green (`/pr-review loop`, or chosen at step 8): **4**. One **repair
-round** comes on top: L2 to L6 once more, only for what the loop's own fixes brought (`brought`, L1), when that turns
-up in the last round or in verify. The user should not get a commit back with a new fault in it.
+**The round cap.** Fix once: **1**. Fix until green (`/pr-review loop`, or chosen at step 8): **4**. Two kinds of
+round come on top of it:
 
-**No round follows** once the cap is reached and no repair round is due, or once a finding that is not `picked` has
-failed two attempts; for a `picked` one, when it has failed two itself. In the last round, go by that until a repair
-round turns out to be due. Steps below name what changes then.
+- one **repair round**: L2 to L6 once more, only for what the loop's own fixes brought (`brought`, L1), when that turns
+  up in the last round or in verify. The user should not get a commit back with a new fault in it;
+- one for an **answer that came while a round ran**, for what it names.
+
+**No round follows** once the cap is reached and none on top of it is due, or once a finding that is not `picked` has
+failed two attempts; for a `picked` one, when it has failed two itself. In the last round, go by that until one on
+top turns out to be due. Steps below name what changes then.
 
 **The user says to stop looking** ("just fix what's open") → from then on leave out L4's finders and
 verify's V2. Every other check stays, the skeptic for each `candidate` too. Say beside the verdict what was left out.
@@ -28,7 +31,7 @@ on the uncommitted fixes (L3), and a skeptic or finder in L3 or L4 naming a deci
 
 - the finding's own `Where` line, when what the finding says is wrong is that line's text: a false
   sentence, a wrong value;
-- a line the finding's **Decided** line names;
+- a line the finding's **Decided** line names, or, for a **Step back** redesign, any line of the code it replaces;
 - a carrier edit: the author's line survives word for word, with a trailing comma for an added
   argument, or moved unchanged into a variable;
 - a test line changed only to add a case, or to strengthen the test the finding calls weak: every input and
@@ -133,10 +136,16 @@ back to `noted` or `adjacent` with the reason, and its fix comes out, **own hunk
 brought a fault that Blocks, when that fault is still there and no round follows. One that verify found waits for the
 user's answer instead (verify.md **No round left**).
 
+**A Step back redesign the user picked** goes in as `open`, marked `picked`, with its *ask* as the **Fix**. They have
+decided to do it, so its decider settles only the shape. The `open` findings it replaces join its fixer's group, and
+their Repros are its Repro. With none, it has no claim of its own: the tests that guard the concept stay green, and its
+skeptic's claim is that the faults the found log lists under the concept can still happen. When it fails, it is a **Step
+back** entry again, with its answer taken out of the found log.
+
 **Settle the shape before L2**, also in a round that L8's question starts, so that round can fix it. Run
 [decide.md](./decide.md) on an `open` finding, and apply the answer as L2b does, when any of these holds:
 
-- its **Fix** names more than one shape, and it has no **Decided** line;
+- its **Fix** names more than one shape, or it is a **Step back** redesign, and it has no **Decided** line;
 - it has no **Decided** line, and its **Fix** lists by hand the cases it covers, or it shares its concept (SKILL.md
   **The PR's logs**) with two or more other `open` findings that have none. Ask one question for the whole group:
   which one rule would make them all impossible? The answer is the **Decided** line of each;
@@ -215,8 +224,8 @@ failing check line.
 - `failed` → one attempt; back to L2 next round.
 - `fixed`, with `RED` and `GREEN` filled in → L3.
 - `fixed`, with `RED: none — no claim` → check the change. It leaves behaviour as it was (copy, layout,
-  styling, a label, docs, or a rule breach cured) → L3, where the skeptic is the whole proof. It changes
-  what the code does → `failed`: "the change has a claim, and no test".
+  styling, a label, docs, a rule breach cured, or a redesign) → L3, where the skeptic is the whole proof. It
+  changes what the code does → `failed`: "the change has a claim, and no test".
 - `fixed`, with any other `RED: none` → L3 without the red check, and `no test` in the ledger and the
   report.
 - `fixed`, with a test but no `RED` line → `failed`: "the test was never seen to fail".
@@ -327,7 +336,7 @@ is back.
 >
 > **The regression test:** `<TEST>`, run with `<RUN>`. It failed without the change and passes with it. Judge whether it actually exercises the claim — a test that asserts something next to the fault proves nothing. *Or, for a fix with no claim:* none, since it changes only <what the fixer's `RED` names>. Judge the change itself. *Or, for a finding that is a missing or weak test:* `<TEST>` is the fix. It fails with `<BREAK>` in place and passes without it.
 >
-> **Lines this PR wrote that the change removes or rewrites:** <the author's-lines check above, each with what it said and, when covered, what covers it: "the finding's own line", "named in Decided", or "carrier edit" — or "none">
+> **Lines this PR wrote that the change removes or rewrites:** <the author's-lines check above, each with what it said and, when covered, what covers it: "the finding's own line", "named in Decided", "replaced by the redesign", or "carrier edit" — or "none">
 > **Decided:** <the finding's Decided line, copied — or "none">
 > **Stated intent and Decisions in the code:** <the review's blocks for these files>
 > **Counterpart:** `<path>`, version `<branch or tag>`; the fixer cited `<COUNTERPART>`. Omit when the review had none.
@@ -377,8 +386,9 @@ round → skip L4, and say so. These parts differ:
 - **Reuse what L1 kept** instead of rebuilding it in steps 3 to 4b.
 - **Skip steps 2 and 6b.** L7 drives the app. L3 ran the machine on this tree, and
   `<scratch>/pr-<n>-baseline.txt` stays the first review's, for verify to compare against.
-- **Step 6 applies whole**: each new finding, and each `candidate` from L3, gets a skeptic of its own. One that stays
-  unsettled and would only be Noted is `dropped`.
+- **Step 6 applies whole**: each new finding, and each `candidate` from L3, gets a skeptic of its own. Add to its
+  prompt: "If confirmed, say in `CORRECTION` whether it also happens at `<start>`." That settles `brought`. One that
+  stays unsettled and would only be Noted is `dropped`.
 - **Append to `<scratch>/pr-<n>-discarded.md`**, under a `Round <k>` heading.
 - **Print no 7d report**, and leave the found log to L8. Findings go to the ledger, and L6 prints one line.
 
@@ -421,6 +431,8 @@ committed → say so, and go on.
 
 ### L6. Converged, stuck, or another round
 
+**An answer that came while the round ran** goes into the ledger first, as L1 says.
+
 **Converged**, and on to L7, when all of these hold:
 
 - no `open`, `held` or `candidate` finding left, and none that Blocks is `escalated`, `stuck` or `author-step`;
@@ -431,7 +443,8 @@ committed → say so, and go on.
 **Stop, not green**, when it has not converged and any of these holds:
 
 - a finding that is not `picked` has failed **two** attempts since the last answer → `stuck`;
-- the round cap has been reached, and no repair round is due: it has run, or no `open` finding is `brought`;
+- the round cap has been reached, and no round on top is due: no answer waits, and the repair round has run or no
+  `open` finding is `brought`;
 - nothing is `open` or `held`, and a finding that Blocks is `escalated`, `stuck` or `author-step`.
 
 A stop still goes through L7 when any round committed: the report must say whether those commits broke
@@ -507,11 +520,12 @@ ever comes back, it is news. Do it again after the answer, and put back the line
    Mark each `ruled-fine` one `stays`, and each `escalated` one that Blocks `asked`. Do it again after the answer.
 4. **After a push, start the CI watch, and print the report without its result.** Start it as verify.md **Pushed**
    says, in the background and awaited nowhere, a script included. CI can take longer than the whole last round, and
-   the user is waiting for a report that is ready. Its end starts a turn of its own, for one line.
+   the user is waiting for a report that is ready. Its end starts a turn of its own: one line, and what is still open
+   of **Your call**.
 
-**Then print it whole, and end the same message with one question**, carrying whichever of these apply, in this
-order. None applies → ask nothing: do what **After the answer** says first, and end the turn with the report. Of what
-is `open` now, the rounds an answer starts fix only what the answer names:
+**Then print it whole, and end the same message with report.md's Your call block**: a line for each choice below that
+applies, in this order. None applies → ask nothing: do what **After the answer** says first, and end the turn with the
+report. Of what is `open` now, the rounds an answer starts fix only what the answer names:
 
 1. **Needs your decision** items — an answer that accepts the code as it is makes its item `ruled-fine`. The
    others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md` becomes its Repro
@@ -525,9 +539,9 @@ is `open` now, the rounds an answer starts fix only what the answer names:
    `noted` or `adjacent`, before the verdict is restated. One of them marked `brought` is asked about the same way
    before any push. One more round runs from L2, same ledger, with the fault as `open`, marked `picked` unless it
    Blocks, and the user's answer in place of its **Decided** line.
-3. **Step back** entries — redesign, cut the scope, fix it in the other system, or carry on with the design as it is.
-   All but the last are work of their own: the loop leaves out what they would replace. Log the answer (SKILL.md
-   **The PR's logs**).
+3. **Step back** entries — the redesign here, or as work of its own, a smaller scope, a fix in the other system, or
+   carry on with the design as it is. Here, it runs one more round, however many have run, as L1 says. The other
+   three are work outside the loop, and so is what they would replace. Log the answer (SKILL.md **The PR's logs**).
 4. **Anything else still `open`** — fix until green, from L2, same ledger, up to three more rounds.
 5. **`author-step`** items — take any of the actions, by number, as L1 says. Taking in the base is one more
    round, however many have run. Read author-step.md before you offer it: in a stack it takes a force push.
@@ -545,7 +559,7 @@ logged as deliver.md says.
 **After the answer**, restate the verdict, then do what is left of deliver.md's **Closing**: the push; the
 comment or short note if that was chosen, otherwise, on somebody else's PR, offer it once; the PR's description, on a
 yes; the record. Push only if **verify
-passed** and nothing that Blocks is left but an `author-step`: on the user's branch, whatever the answer added or made green,
-under the same yes; on someone else's, after asking once, there. After a push, verify.md's **Pushed** gets
+passed**, nothing that Blocks is left but an `author-step`, and nothing is marked `brought`: on the user's branch, whatever
+the answer added or made green, under the same yes; on someone else's, after asking once, there. After a push, verify.md's **Pushed** gets
 the last word: red CI is a verify failure, one more round if the cap allows, otherwise the verdict is
 restated as not green.

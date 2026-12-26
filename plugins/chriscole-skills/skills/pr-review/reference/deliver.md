@@ -14,7 +14,7 @@ Both yes, fixing wins. Otherwise comment: a finding that needs the author's deci
 
 **Noted findings and Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fix a Noted one or leave it, fold an older one into this branch, fix it on a branch of its own, or raise it for later. Leave both out of the fix batch until the user picks them — every fix grows the diff the author has to defend, and brings a test and another re-review along. A PR comment carries the Noted list, without the line that asks for a number, and leaves the older ones out until they are picked.
 
-**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only about what is there: which **Noted** items to fix and which **Worth its own PR** ones to fold in or raise, by number, and whether to push those changes and update the PR's description (as **Whose push** below says); what to do about a **Step back** entry; and, on somebody else's PR, whether to post the comment. A pick here runs as **fix once**, one round, and the question says so, unless it only changes comments or docs (below). Nothing on that list → ask nothing, and go to **Closing**.
+**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only about what is there, in report.md's **Your call** block: which **Noted** items to fix and which **Worth its own PR** ones to fold in or raise, by number, and whether to push those changes and update the PR's description (as **Whose push** below says); what to do about a **Step back** entry; and, on somebody else's PR, whether to post the comment. A pick here runs as **fix once**, one round, and the question says so, unless it only changes comments or docs (below). Nothing on that list → ask nothing, and go to **Closing**.
 
 The 7d report is already on screen in full by now. If it is not, print it before asking anything: the user decides fix or comment from the findings, so the question cannot come first.
 
@@ -35,14 +35,14 @@ echo "$(date +%F) · <TOPIC> · <path> · decided: <decision> · user: <what the
 
 Step 6c feeds that log to every decider, so the next review leans their way. When the log holds three or more overrides on the same topic, all the same way, say so once and offer the line for the repo's profile decision policy — written down, it applies to everyone who reviews this repo, not just this clone.
 
-Recommend one in a sentence, with the reason. Then ask, in one question:
+Recommend one in a sentence, with the reason. Then ask, in report.md's **Your call** block. What blocks has one line, under its own numbers, with a letter for each way that applies (`**1–2. Fix what blocks:** **1a** one round · **1b** until green`):
 
 - **fix once** — one round of [loop.md](./loop.md): fix test-first, prove, re-review, verify;
 - **fix until green** — the same, round after round, up to the cap;
 - **post the comment**, on somebody else's PR;
-- **step back first**, when the report has a **Step back** entry: redesign or cut the scope, as work of its own, and
-  **fix once** only what neither would replace;
-- or, on somebody else's PR, fix once and post a short note at **Closing**.
+- **fix once and post a short note** at **Closing**, on somebody else's PR.
+
+A **Step back** entry has a line of its own, with a letter for each way that fits: the redesign here (loop.md L8, item 3), or as work of its own, or a smaller scope. A pick there leaves out of the fix what it would replace.
 
 On fix, the **Noted** and **Worth its own PR** lists are asked in loop.md L8's question. On comment, ask about them separately, and name the tracker if the repo has one. Either way, take the answer by number — "fix 5", "fold 7, 9", "fold all", "none" — reading each number against the report the user is answering, since L8's report counts afresh. A "fix" that reaches into **Worth its own PR** ("fix 1-10") starts with the rest, and asks where those go: here, or on a branch of their own. A pick given up front, alongside the fix choice, counts: those items join the fix batch from the start. So does one from an earlier run's noted log, named by its title. A finding that takes a base merge or an edit to the PR's text (loop.md L1, `author-step`) is left out of both fix choices unless its number comes with the choice: name those in the question.
 
@@ -61,7 +61,7 @@ A branch that won't take our push gets `git format-patch`, a branch to pull, or 
 
 - **Demote every heading one level.** `## <what this PR does>` for the title and `### ✅ Approve` for the verdict, because GitHub already gives the comment a frame. Everything else keeps its shape — the facts row, the numbered findings one level down, the labelled bullets, the rules.
 - **Open with one sentence naming the fixed point**, under the verdict heading, so nobody reads a narrowed review as a full one.
-- **Drop the 🗂️ footer.** That file is for us, not for the thread.
+- **Drop the 🗂️ footer and the Your call block.** Both are for us, not for the thread.
 
 Quote the author back to themselves on any declared finding and say why it still stands. Show the full draft, then ask before posting.
 

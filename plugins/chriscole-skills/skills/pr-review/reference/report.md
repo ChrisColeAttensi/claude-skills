@@ -124,7 +124,7 @@ Rules for the shape:
 - **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it, like a **Worth its own PR** one; later runs only count it, in the footer, which drops that part when the log held nothing before this run. That count is the entries step 3 read that are still in the log, in the loop's report too. A decided one adds `↳ *decided:* <decision>`.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".
 - **`---` between sections only**, never between findings.
-- **The emoji vocabulary is closed**: the template's, 🛑 and ❌ as the rules above use them, plus 🔁 and 🔧 after the fix loop and ⚠️ on a `↳` line flagging an unproved fix. One per heading, none in a finding's sentences.
+- **The emoji vocabulary is closed**: the template's, 🛑 and ❌ as the rules above use them, plus 🔁 and 🔧 after the fix loop, ⚠️ on a `↳` line flagging an unproved fix, and ❓ and 👍 in the closing question. One per heading, none in a finding's sentences.
 
 Omit any heading whose list is empty, and its rule with it. **Approve** when nothing Blocks: **Change before merge** is empty, and no **Needs your decision** item about this PR's own code would Block if the answer went the wrong way. A **Noted**, **Worth its own PR** or **Decided for you** list, however long, does not hold it back. Say what backs the approve in the same sentence — build green, tests green, nothing that blocks. That is a stronger statement than an empty list, and it is the honest one.
 
@@ -132,4 +132,33 @@ Nothing else goes in the report. No counts of what was dropped, no refuted claim
 
 A **Noted** or **Worth its own PR** entry clears the same bar as any other: name what breaks, name who meets it. Those sections are for defects the reading turned up, not a home for the observations the bar already rejected.
 
-**If the repo's profile says no emoji, drop them and change nothing else.** The structure does the work; the markers only help the eye find it. Same headings, same bullets, same rules — plain `Approve` and `Request changes`, and `passed` / `failed` in the facts row.
+**If the repo's profile says no emoji, drop them and change nothing else.** The structure does the work; the markers only help the eye find it. Same headings, same bullets, same rules — plain `Approve` and `Request changes`, `passed` / `failed` in the facts row, and `recommended` for 👍 in the question.
+
+##### Your call
+
+**Every choice this step asks about has a line at the end of the message**, since the end is what the user reads first. It is always this block:
+
+```
+## ❓ Your call
+
+Reply with the numbers you want, **y** for the ones marked 👍, or **n** for none.
+
+- **1. Change the design:** one shared read returns the id and the data together, so no page can mix them up · here, in one more round · 👍
+- **2.** Add the two missing tests for the read order · 👍
+- **3.** Stop a large offline edit from overwriting a newer small one · older than this PR
+- **4.** When the file is gone: **4a** say so and stop · **4b** make a new one · 👍 4a
+- **5–9.** Fix the rest of **Noted**
+- **10.** Push to `<branch>`, and bring the PR's description in line
+```
+
+- **Each line stands alone**: what the user gets by picking it, clear to somebody who skipped the report.
+- **The numbers are the report's.** A choice with no entry, like the push, takes the next free one. Several ways to settle one entry get letters.
+- **👍 marks what you would do**, with a short reason when it isn't obvious. None marked → leave **y** out.
+- **Past eight lines**, the **Noted** and **Worth its own PR** entries you don't recommend share one line per section.
+- **Still open → ask again.** The block, with what is left of it, ends every message that closes a round, verify or CI, or restates the verdict after an answer.
+
+**Reading the answer.** Numbers, letters, "fix 5", "fold 7, 9" and plain words all count. A bare number on an entry with letters means its 👍 option; none marked → ask which. One that comes while a round runs gets the round after it (loop.md L6).
+
+- **Turned down, by number or by `n`** → a no, noted in the ledger, and later questions in this run leave it out. For a **Step back** entry it means carry on.
+- **On a line of the block, and not mentioned** → the same, except a **Step back** entry, which stays open.
+- **Needs your decision**, and a fix that broke something (loop.md L8, item 2), close only on an answer to their question. `n` and silence leave them open.

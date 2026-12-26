@@ -85,7 +85,7 @@ its options>`, and keeps that mark until the user answers or a later run settles
 comment by the user (`gh api user --jq .login`) is an answer.
 
 When the user answers a **Step back** entry, add `<concept> · answered: <redesign | smaller scope | fix it there | carry on>` under
-the run's heading. Choosing to fix the findings under it is to carry on.
+the run's heading.
 
 A **concept** is the part of the design a finding comes from: a state the code keeps, or a rule it has to hold.
 Name that part, not what went wrong with it: "the cart's total, kept by each page", not "the total goes stale".

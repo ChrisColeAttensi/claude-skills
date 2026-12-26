@@ -12,7 +12,7 @@ You are given one or more confirmed defects, all in the same files. A skeptic al
 
 A regression test earns its place by its **claim**: a behaviour a user or caller relies on, that this fault broke. For each finding, before you touch the code under test, state the claim in one sentence.
 
-**No claim**: the fix changes only copy, layout, styling, a label or documentation, or cures a breach of a written rule and leaves behaviour as it was. Fix it without a test and set `RED: none — no claim: <which of those>`. A skeptic judges the change itself. Anything that changes what the code does has a claim.
+**No claim**: the fix changes only copy, layout, styling, a label or documentation, or cures a breach of a written rule or redesigns code and leaves behaviour as it was. Fix it without a test and set `RED: none — no claim: <which of those>`. A skeptic judges the change itself. Anything that changes what the code does has a claim.
 
 **A claim** gets one test:
 
@@ -93,7 +93,7 @@ FILES: path:line, path:line — every line you changed for this finding
 CHANGE: one sentence — what the code does now, and the line that stops the REPRO
 TEST: path::name of the regression test, and the case when it is one of several | none — why
 RUN: the exact command that runs only that test
-RED: the failing line from the run before the fix, or with BREAK in place | none — no claim: <copy, layout, styling, label, docs or rule breach> | none — why
+RED: the failing line from the run before the fix, or with BREAK in place | none — no claim: <copy, layout, styling, label, docs, rule breach or redesign> | none — why
 BREAK: path:line — the edit that turns the test red — only when the finding is a missing or weak test
 GREEN: passed — the same command after the fix, or with BREAK undone | failed: <line> | none — no test
 REVERSES: path:line — "<what the PR's line said>"; one per line | none

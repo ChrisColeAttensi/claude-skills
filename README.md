@@ -145,7 +145,20 @@ the text it ran on. No verdict was clearly wrong, but the same costs came back:
   findings with one concept now go to a decider as one question.
 
 Skeptics refuted 3 of the 99 first findings. They still earn their place, mostly by correcting a trigger, a level or
-a fix. The changes were traced through the text with the runs' own cases, and have not been measured in a new run.
+a fix. The changes were traced through the text with the runs' own cases.
+
+The day after, two loops of two and three rounds ran on the new text. Both ended in an Approve with green CI, and showed four more costs:
+
+- **A question nobody saw.** A **Step back** entry stood in the middle of the report, and the last sentence called it
+  "1". The user answered the rest and found it later. So every open choice now has a line of its own at the end.
+- **One old bug held up everything.** A finder built a test project to measure a fault older than the PR, and its
+  skeptic built the same one again. The round's only fix waited 12 minutes for that. Finders now read, and skeptics run.
+- **Nine minutes before the first finder**, spent on seeing the PR's tests fail on the old code. That check now gets one
+  try and two minutes.
+- **CI that ended green too early.** A deployment was done before the test runs had started, so the watch stopped.
+  `watch-ci.sh` waits for the workflows that ran on the commit before.
+
+These four have been traced through the text too, and not yet seen in a run.
 
 ## pr-review: why one finder works backwards
 

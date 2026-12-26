@@ -84,8 +84,8 @@ small, and step 5's full paste would cost more than the reading:
 >
 > Return the schema from your instructions and nothing else.
 
-Each candidate goes to one `pr-review-verifier`, all in one message, as step 6 — at most the four
-of highest consequence; a focused read of a small diff that returns more is guessing. Confirmed with
+Each candidate goes to one `pr-review-verifier`, all in one message, as step 6, with L4's question about
+`<start>` — at most the four of highest consequence; a focused read of a small diff that returns more is guessing. Confirmed with
 a `REPRO`, and through 7a, it goes by where it came from, by the same two rules as an `ALSO WRONG` under V3. One
 that is only Noted has its line added to the waiting file, as SKILL.md 7c says.
 
@@ -113,8 +113,8 @@ report gives the first failure, the suspected part and the repeat. A variant of 
 What comes back under `ALSO WRONG` goes to a skeptic, as a V2 candidate does. Confirmed, it depends on where it
 came from:
 
-- **A fix brought it**: it does not happen at `<start>`. It Blocks → a verify failure. Only Noted → `noted`,
-  with loop.md L1's marks: when one is `brought`, L8's question offers to revert that commit. 7b never drops it: a
+- **A fix brought it**: it does not happen at `<start>`. It Blocks → a verify failure. Only Noted → the
+  state loop.md L1 gives it, and still `brought` at L8, its question offers to revert that commit. 7b never drops it: a
   sentence in the PR that names this exact behaviour sends it to **Decided for you**, with the sentence quoted.
 - **It was there at `<start>`** → nothing to revert. 7b and 7c as usual: one this PR owns that Blocks is
   `open`, for L2 or, with no round left, **Change before merge**. An older one is `adjacent`.
@@ -162,11 +162,21 @@ CI runs on a machine this review did not, and it gets the last word. Start it in
 report without it. When it ends, it starts a turn of its own:
 
 ```bash
-gh pr checks <n> --watch --fail-fast
+bash <skill dir>/scripts/watch-ci.sh <n>
 ```
 
+Stop the watch of an earlier push first. Keep to the script: `gh pr checks --watch` can end green before the test runs
+have started. Its last line decides:
+
+- **passed** → CI is green. Say which workflows it names as not run, unless the repo skips them for these files.
+- **failed** → red.
+- **can't tell** → the verdict keeps "verify passed locally", and says why CI isn't known. Runs still open → start the
+  watch once more.
+- **no checks ran** → leave CI out of the verdict.
+
 Until it returns, an Approve reads `✅ Approve — verify passed locally; CI pending on <sha>`. Red
-CI is a verify failure, handled as above, and the verdict is restated in one line.
+CI is a verify failure, handled as above, and the verdict is restated in one line, with what is still open of
+report.md's **Your call** under it.
 
 `gh pr view <n> --json mergeable` answers for the pushed head, so ask it again now, and repeat while it says
 `UNKNOWN`. A `CONFLICTING` that the ledger doesn't hold yet is handled like red CI, except that its
