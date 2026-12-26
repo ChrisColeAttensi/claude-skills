@@ -269,15 +269,15 @@ dotnet test <test project> 2>&1 | tail -30
 
 A compiler error or a failing test Blocks on its own, needs no verification, and goes straight to the report. An analyzer warning goes there too, as a breach of a written rule, at the level Severity gives it. Do not ask an agent to look for style problems the toolchain already found.
 
-**The PR fixes a bug and adds a test for it** → see that test fail on the old code, when tests run here:
+**The PR fixes a bug and adds a test for it** → see that test fail on the old code, when tests run here. Every finder waits for this, so it gets one try, with the one test that covers the main fix, and is stopped after two minutes:
 
 ```bash
-bash <skill dir>/scripts/on-base.sh <PR base> <the changed files that aren't tests> -- <command that runs the new tests>
+bash <skill dir>/scripts/on-base.sh -t 120 <PR base> <the changed files that aren't tests> -- <command that runs that one test>
 ```
 
 - **Fails for the bug's reason** → say so beside `tests` in the facts row.
 - **Passes, and the output names it** → the test doesn't guard the fix: a finding, at the level Severity gives a weak test.
-- **Anything else** says nothing: no test ran, it doesn't compile there, or one file holds both the fix and the test.
+- **Anything else** says nothing: the time ran out, no test ran, it doesn't compile there, or one file holds both the fix and the test. Go on without it.
 
 Run it before any agent is out. Never put old code into the tree by hand: an interrupted run would leave it there.
 
@@ -450,7 +450,7 @@ Each prompt carries **one** claim and nothing else — no other findings, no vot
 >
 > **Counterpart — the other system's source, read-only:** `<path>`, version `<branch or tag>`; look in <where to look>. Omit when 4b had none.
 >
-> Read the file at HEAD and whatever else you need. Name any file you write `probe-<claim number>`, and delete it before you return. <While a live check runs: "Another agent is driving the app. Work from the code and tests."> Return the verdict schema from your instructions.
+> <For a finding marked `adjacent`: "Settle this one by reading. Run something only when reading can't tell."> Read the file at HEAD and whatever else you need. Name any file you write `probe-<claim number>`, and delete it before you return. <While a live check runs: "Another agent is driving the app. Work from the code and tests."> Return the verdict schema from your instructions.
 
 Then apply the verdicts, and this is not negotiable — a refuted finding does not go in the report, however plausible it read:
 

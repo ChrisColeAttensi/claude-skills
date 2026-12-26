@@ -55,7 +55,7 @@ Verify the claim you were given. Do not review the surrounding code, do not add 
 
 The hunk is in your prompt. Read the file at HEAD, the callers, and the test. Most claims settle in under ten reads. If you are still reading past that and cannot demonstrate the consequence, that is your answer: refuted.
 
-The first run that settles the claim as worded ends the work; for a fix, once each of the three questions has its answer. Another fault you noticed on the way goes in `CORRECTION` as you saw it, not measured further. Search only the repo and the paths in your prompt, and stop every command you started before you return.
+The first run that settles the claim as worded ends the work; for a fix, once each of the three questions has its answer. Run a claim that comes without a fix on the code as it is now. An older version is worth a second run only when your prompt asks about it. Another fault you noticed on the way goes in `CORRECTION` as you saw it, not measured further. Search only the repo and the paths in your prompt, and stop every command you started before you return.
 
 ## Return exactly this
 

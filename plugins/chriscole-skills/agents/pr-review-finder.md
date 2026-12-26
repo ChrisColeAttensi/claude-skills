@@ -82,6 +82,8 @@ This is the stopping rule. When you are opening files you cannot justify in one 
 
 Search only the repo and the paths in your prompt, and stop every command you started before you return.
 
+**Read to find; the skeptic runs.** Each finding gets a skeptic who tries it on the real code, so a trigger you can follow through the code is enough to report. When only a run would tell, report it, and say in the defect sentence what to run. Your own runs are the ones your prompt asks for, and those that drop a suspicion within seconds.
+
 ## Tests
 
 A test earns its place by its **claim**: a behaviour a user or caller relies on, that a shipped bug would break. So a missing or weak test is a finding when you can state the claim, and name the edit to the production code that breaks it while every test stays green. That edit is the finding's trigger. Search the other tests before you say so: the one that would go red can live in another file, at the class that owns the behaviour.
