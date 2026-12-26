@@ -50,7 +50,7 @@ Fixes are always committed locally — editing and running checks is reversible 
 
 **Whose push.** The branch is the user's when the PR's author is them (`gh pr view <n> --json author --jq .author.login` equals `gh api user --jq .login`), or, with no PR, when it is their local branch.
 
-- **The user's branch** → add to the same question, worded so commits are never in question: "Fixes are always committed locally. Push them once verify passes, and correct the PR's description where they made it untrue? (default: no, you push)". A yes is the go-ahead for both; Closing does not ask again.
+- **The user's branch** → add to the same question, worded so commits are never in question: "Fixes are always committed locally. Push them once verify passes, and bring the PR's description in line? (default: no, you push)". A yes is the go-ahead for both; Closing does not ask again.
 - **Someone else's branch** → don't ask now: a yes here would still need a second ask at Closing, so the first one is noise. Closing asks once, after verify passes.
 
 A branch that won't take our push gets `git format-patch`, a branch to pull, or a diff in the comment instead.
@@ -79,9 +79,10 @@ Push only what verify passed, or what changed only comments or docs since. On th
 
 - a sentence that the fixes made untrue;
 - something the PR now does, or no longer does, that a reader would want to know;
-- evidence that no longer holds.
+- evidence that no longer holds;
+- an older bug that was folded in from **Worth its own PR**. The base has it too, so the reader needs to know, but it only rides along. Give those a short list of their own after the main story, "Also fixed along the way" or the place the repo's template has for it. One line each: what went wrong, for whom, and that it is older than this PR. The title, the summary and the main evidence stay about what the PR is for.
 
-Rewrite those sentences where they stand, with `gh pr edit <n> --body-file <file>`. The review, its rounds and its fixes are not mentioned, and the text gets no longer unless the PR does more. When it has already grown into a log of earlier fixes, offer to write it from scratch, from the diff against the base and in the repo's template. Say in one line what changed. Not pushed yet → leave it, say so, and offer it for after the push.
+Rewrite those sentences where they stand, with `gh pr edit <n> --body-file <file>`. The review, its rounds and its fixes are not mentioned, and the text gets no longer unless the PR does more, a folded-in fix included. When it has already grown into a log of earlier fixes, offer to write it from scratch, from the diff against the base and in the repo's template. Say in one line what changed. Not pushed yet → leave it, say so, and offer it for after the push.
 
 The record:
 

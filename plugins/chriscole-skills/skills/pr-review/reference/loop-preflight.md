@@ -41,7 +41,7 @@ nothing else, as your message text and not in a question box:
 Reply **y** for all, **n** for none, or the numbers you want: **1 3**
 
 1. **Push when done** to `<branch>`, once verify passes. Otherwise the fixes stay local.
-2. **Correct the PR's description** after that, where the fixes made it untrue.
+2. **Bring the PR's description in line** after that, where the fixes changed what it says.
 3. **Fix small bugs too**, the ones this PR introduced. Otherwise the report lists them.
 4. **Live check**: <what it tries, and what it runs on>.
 
