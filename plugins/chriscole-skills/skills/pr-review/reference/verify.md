@@ -158,8 +158,8 @@ Never push a tree that failed verify, and never call it green. A reverted fix an
 
 ## Pushed
 
-CI runs on a machine this review did not, and it gets the last word. In the background, so it
-costs no turns while it runs:
+CI runs on a machine this review did not, and it gets the last word. Start it in the background, and go on to the
+report without it. When it ends, it starts a turn of its own:
 
 ```bash
 gh pr checks <n> --watch --fail-fast

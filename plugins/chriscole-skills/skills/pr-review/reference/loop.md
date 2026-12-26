@@ -498,18 +498,20 @@ ever comes back, it is news. Do it again after the answer, and put back the line
 
 1. **Push, if the user already said yes**, on their own branch, when verify passed, nothing that Blocks is left but an
    `author-step`, and item 2 below has nothing to ask. Search the ledger for `brought` to know: one that is neither
-   `fixed` nor `dropped` holds the push. Then [deliver.md](./deliver.md)'s **Closing** push, description and record, and
-   verify.md's **Pushed**, its CI watch in the background: print the report without waiting for CI.
+   `fixed` nor `dropped` holds the push. Then [deliver.md](./deliver.md)'s **Closing** push, description and record.
 2. Write the ledger's last state into the discarded-reasoning file the footer points at, and again after
    the answer when it changed a state. Stop a live check's app, but keep its harness and scripts in `<scratch>`: an
    answer can start another round.
 3. Move the lines still waiting into the noted log (SKILL.md **The PR's logs**), and add to this run's part of the
    found log what the loop confirmed since 7d, except `adjacent` and `dropped` findings, each with `· round <k>`.
    Mark each `ruled-fine` one `stays`, and each `escalated` one that Blocks `asked`. Do it again after the answer.
+4. **After a push, start the CI watch, and print the report without its result.** Start it as verify.md **Pushed**
+   says, in the background and awaited nowhere, a script included. CI can take longer than the whole last round, and
+   the user is waiting for a report that is ready. Its end starts a turn of its own, for one line.
 
 **Then print it whole, and end the same message with one question**, carrying whichever of these apply, in this
-order. None applies → ask nothing, and do what **After the answer** says now. Of what is `open` now, the rounds
-an answer starts fix only what the answer names:
+order. None applies → ask nothing: do what **After the answer** says first, and end the turn with the report. Of what
+is `open` now, the rounds an answer starts fix only what the answer names:
 
 1. **Needs your decision** items — an answer that accepts the code as it is makes its item `ruled-fine`. The
    others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md` becomes its Repro

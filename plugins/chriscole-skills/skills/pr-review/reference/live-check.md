@@ -54,6 +54,11 @@ the app. Then:
 
 The profile owns the specifics — which script, which port to prefer, how its cert gets trusted.
 
+**No login, no data or no backend → use made-up content**, through a script (below). Feed the app's own components,
+stores and router what the claim needs. That settles most claims about behaviour, and the report says that it ran on
+made-up content. Only a claim about what the backend does needs a login, and only what neither can show is
+`unreachable`.
+
 **A login is the user's, and often already done.** Before asking for one, open the app and let it
 settle: still on the app, rendered → a session is cached, say so and carry on; redirected to the
 login host the profile names → only now ask. Sessions are per origin, so a server that landed on

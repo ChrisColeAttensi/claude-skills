@@ -49,8 +49,8 @@ No answer in 3 minutes: I go on with none of them. Next time, `loop <n> yes` ski
 ```
 
 Each is one line, worded as something the user gets by naming its number. A plain **y** has to be enough: when one
-needs a project name or other data, pick a default that works and say it in the line. A login is asked for when it
-comes to that.
+needs a project name or other data, pick a default that works and say it in the line. For a live check that is
+made-up content. A login is asked for when it comes to that.
 
 - **An answer** → stop the timer, and go on with it. What it leaves out is a no.
 - **The timer first** → a no to each: no push, no new description, no Noted fixes, and each optional pass is offered
