@@ -98,7 +98,8 @@ loop's git work, from the repo root:
 
 **First tell the user where the PR stands**, unless 7d's full report is on screen: the verdict line, the titles
 under **Change before merge**, any **Step back** entry, one line each, and how many are Noted. When nothing Blocks,
-say that the PR can merge as it is, and that the rounds to come only fix Noted findings.
+say that the PR can merge as it is, and that the rounds to come only fix Noted findings. Print it when this step's
+deciders or L2's fixers are running, as the message that ends the turn: what they return starts the next one.
 
 **Keep the review's intent brief, standards digest, usage map, Decisions in the code and counterpart.**
 Every round reuses them.
@@ -533,6 +534,7 @@ an answer starts fix only what the answer names:
    ledger as L1 says, one a decider returned with its Repro and **Decided** line from
    `<scratch>/pr-<n>-repros.md`, and runs one more round from L2, however many have run; the question says so. One
    that only changes comments or docs goes by deliver.md instead.
+7. **The push** — on the user's own branch, when verify passed and nobody has asked about it yet.
 
 An overrule of anything in **Decided for you** or a Fixed-by-the-loop decision is handled like 1, and
 logged as deliver.md says.

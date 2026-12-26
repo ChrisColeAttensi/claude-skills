@@ -1,7 +1,7 @@
 ---
 name: pr-review
 description: Review a PR the cheap way round — machine facts first, then the repo's own written rules, then one risk-first reading of the diff, then a skeptic per finding — and report only the defects that survive being argued with and that somebody will actually meet. Then comment, or fix test-first and re-review; `/pr-review loop` fixes round after round, unattended, until nothing blocks and the whole PR verifies green.
-argument-hint: "[loop] [PR number, URL, branch or SHA]"
+argument-hint: "[loop] [PR number, URL, branch or SHA] [push: yes] [live check: yes] [Noted bugs: yes]"
 disable-model-invocation: true
 model: opus
 ---
@@ -109,6 +109,11 @@ instructions name a place for such files. Give agents its absolute path. Inside 
 `git check-ignore -q` says it isn't, add it to `$(git rev-parse --git-path info/exclude)`. Leave it out of every
 build, test, lint and format run: what those say about it is not about the PR.
 
+**What the user has to read or answer goes in the message that ends a turn.** Claude Code cuts longer text between
+tool calls down to a few plain sentences, and a question drowns there. So end the turn with it. The run goes on by
+itself when something in the background finishes: agents you spawned, or a timer you started first. Between tool
+calls, write only progress that nobody has to act on.
+
 Batch your own commands wherever one does not need the last one's answer — every `gh` call in step 1, every grep in step 4, is independent. Agents do not batch, whatever their prompt says; parallelism comes only from spawning more of them.
 
 ### 0. Load the repo's review profile
@@ -160,7 +165,7 @@ A pass that fires produces one of three things:
   second line, next to build and tests.
 
 **A pass the profile marks `ask-first` is a question to the user, before it runs.** Say what it
-would do, what it would cost, and what it would tell you that the diff alone cannot. Then wait.
+would do, what it would cost, and what it would tell you that the diff alone cannot. Then end the turn and wait.
 If the user declines, that is a fact for the report — one line saying the pass was offered and
 skipped — not a silence. Under `/pr-review loop`, the loop's preflight already asked it, and the live-check
 ask below: use those answers and ask nothing here.
@@ -244,7 +249,7 @@ gh pr checks <n>                    # CI has often already built and tested this
 gh pr view <n> --json mergeable     # CI proves the head; this answers for the merge
 ```
 
-Green CI proves the head, not the merge. `CONFLICTING` Blocks on its own, like a failing test: the change cannot land as it was reviewed. On the user's own branch, ask at once whether to take the base in before the finders run, as [loop-preflight.md](./reference/loop-preflight.md) words it; under `/pr-review loop` that is done. `UNKNOWN` means GitHub is still computing it; ask again.
+Green CI proves the head, not the merge. `CONFLICTING` Blocks on its own, like a failing test: the change cannot land as it was reviewed. On the user's own branch, ask whether to take the base in before the finders run, as [loop-preflight.md](./reference/loop-preflight.md) words it, in one message with any `ask-first` pass, and wait for the answer. Under `/pr-review loop` that is done. `UNKNOWN` means GitHub is still computing it; ask again.
 
 If CI is green and current, take it. If it is red, read the failing job's log — filtered, never whole:
 

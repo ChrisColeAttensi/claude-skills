@@ -2,7 +2,7 @@
 
 When what blocks is small, a comment is ceremony wrapped around work we could just do.
 
-**Invoked as `/pr-review loop`** → preflight already asked. Ask nothing here. **Without `loop`, but with a yes to fixing Noted bugs in the command** → that chooses **fix until green**. Ask only whether to push, if the command didn't say and it is the user's branch, and go on without waiting. Either way, go
+**Invoked as `/pr-review loop`** → preflight already asked. Ask nothing here. **Without `loop`, but with a yes to fixing Noted bugs in the command** → that chooses **fix until green**. Whether to push, if the command didn't say, goes in loop.md L8's question. Either way, go
 straight to [loop.md](./loop.md) L0, and come back to **Closing** below from its L8.
 
 **Whose branch it is does not enter this decision.** Not the author, not the remote, not whether we can push. Ask only, of the findings under **Change before merge**:
