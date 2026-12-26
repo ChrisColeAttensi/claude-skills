@@ -145,7 +145,7 @@ Reply with the numbers you want, **y** for the ones marked 👍, or **n** for no
 
 - **1. Change the design:** one shared read returns the id and the data together, so no page can mix them up · here, in one more round · 👍
 - **2.** Add the two missing tests for the read order · 👍
-- **3.** Stop a large offline edit from overwriting a newer small one · older than this PR
+- **3.** Stop a large offline edit from overwriting a newer small one · older than this PR · new code in two files
 - **4.** When the file is gone: **4a** say so and stop · **4b** make a new one · 👍 4a
 - **5–9.** Fix the rest of **Noted**
 - **10.** Push to `<branch>`, and bring the PR's description in line
@@ -153,7 +153,8 @@ Reply with the numbers you want, **y** for the ones marked 👍, or **n** for no
 
 - **Each line stands alone**: what the user gets by picking it, clear to somebody who skipped the report.
 - **The numbers are the report's.** A choice with no entry, like the push, takes the next free one. Several ways to settle one entry get letters.
-- **👍 marks what you would do**, with a short reason when it isn't obvious. None marked → leave **y** out.
+- **A fix says what it adds to the PR** when that is more than a few lines. Read the code it touches first: the size is what the user weighs it by.
+- **👍 marks what you would do**, with a short reason when it isn't obvious. A fix that doesn't block has to be small to get it. None marked → leave **y** out.
 - **Past eight lines**, the **Noted** and **Worth its own PR** entries you don't recommend share one line per section.
 - **Still open → ask again.** The block, with what is left of it, ends every message that closes a round, verify or CI, or restates the verdict after an answer.
 
