@@ -218,6 +218,34 @@ git log --oneline <fixed-point>..HEAD
 
 Three dots, so you see what the branch adds and not what landed on the base meanwhile.
 
+**Is somebody already on this?** Find out before you pay for a review: work that another PR already does is likely to be closed, however good it is.
+
+```bash
+bash <skill dir>/scripts/overlaps.sh <fixed-point>
+```
+
+It lists the open PRs that change the same files, the closest first. Read the description of each one whose title could be about something this PR does, drafts included, and its diff of the shared files when the description doesn't settle it. Then search the tracker, once by symptom for each thing this PR fixes or adds. The tracker is the one the profile names or the ticket ids in PR titles point to, in this repo's team, and otherwise the repo's issues. One you can't reach goes under **Not checked**.
+
+An **overlap** is another PR, or a ticket somebody is working on, that does part of what this PR does. Sharing files alone is none, and neither is a PR in the same stack. A ticket that nobody is on, for a fault this PR fixes, is none either: offer to link it in the PR's description.
+
+**On the user's own PR**, tell them before any agent runs, all overlaps in one message, and end the turn with it:
+
+```
+## ⚠️ Somebody is already on part of this
+
+- **#<n>** · <author>, <draft | ready>, opened <date> · <ticket> — <what both do>
+
+**Only this PR:** <what none of them does>
+
+<Which you would do, and why.> **Stop** here, **trim** this PR to what only it does, or **go on**?
+```
+
+It has no timer: a review of work that may be closed can wait for the answer. After a "stop", offer a comment on the other PR about what only this one does, worded as an offer to its author. Show the draft, and post it on a yes.
+
+**On somebody else's PR, or with nobody there to answer** (`-p`) → go on, and the report lists it under **Step back**.
+
+Each overlap gets a line in the found log ([The PR's logs](#the-prs-logs)), under this run's heading: `overlap · #<n> · <what both do>`, with `· answered: <stop | trim | go on>` once the user has said so. An answered one is not raised again. One that overlaps another PR of the same stack is told in the same message, and logged under that PR's number.
+
 **Then pick a size.** This is the difference between a review that costs pennies and one that costs pounds:
 
 - **Under ~5 files and ~150 changed lines** — no agents. Read the diff yourself, apply steps 2 to 4, and write the report. A skeptic pass on your own findings is still worth it if you found more than one thing.
@@ -537,7 +565,7 @@ The second question is the one that does the work. A defect can predate the bran
 
 Adjacent findings do not move the verdict — a PR that sits next to an older bug is still mergeable. They go in their own section, so the user can choose: fold it in here, or raise it as its own piece of work. Add each one's line to the waiting file, marked `older`. If **Noted before** holds it already, do neither. A question about older code that was decided gets such a line too, with the decision.
 
-**Already covered → leave it out of the report.** Search the open PRs and issues for each adjacent finding first. When a PR's diff fixes this cause, or an issue names this fault, nobody has anything left to do about it here. Its line still goes in the waiting file, with that PR or issue, and in the discarded file. One that is only partly covered is listed with what is left.
+**Already covered → leave it out of the report.** Before you list an adjacent finding, look for it in the open PRs, whoever wrote them (`overlaps.sh <fixed-point> -- <its files>`), and by symptom in the tracker, as in step 1. When a PR's diff fixes this cause, or an issue names this fault, nobody has anything left to do about it here. Its line still goes in the waiting file, with that PR or issue, and in the discarded file. One that is only partly covered is listed with what is left.
 
 **What this PR owns goes in at its level**, by the Severity block, from the consequence as steps 6 to 6c left it:
 

@@ -10,7 +10,8 @@
 set -euo pipefail
 
 n=${1:?usage: adopt-branch.sh <pr-number>}
-pr=$(gh pr view "$n" --json headRefName,headRefOid --jq '.headRefOid + " " + .headRefName')
+pr=$(gh pr view "$n" --json headRefName,headRefOid --jq '.headRefOid + " " + .headRefName' 2>/dev/null) \
+  || { echo "adopt-branch: can't read PR $n" >&2; exit 1; }
 oid=${pr%% *}; head=${pr#* }
 [ "$(git branch --show-current)" = "$head" ] || exit 0
 git merge-base --is-ancestor "$oid" HEAD 2>/dev/null || exit 0

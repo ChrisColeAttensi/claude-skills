@@ -161,6 +161,20 @@ The day after, two loops of two and three rounds ran on the new text. Both ended
 
 These four have been traced through the text too, and not yet seen in a run.
 
+## pr-review: why it looks for somebody else's PR first
+
+Over a week, one author's stack of canvas fixes got over twenty reviews. Then it turned out that five open PRs by two
+colleagues, each with a ticket, already dealt with parts of it, and four PRs of the stack were closed. All five had been
+opened before the stack's first PR. Three of the overlapping fixes were older bugs that a review itself had listed as
+**Worth its own PR**, and that the user then folded in. Two later reviews had the colleagues' PRs on screen, and one
+called one of them "the sibling PR", but nothing told them to say so.
+
+Listing the open PRs that change the same files takes about five seconds in that repo, with 119 open PRs. For the three
+PRs that overlapped, every match was in the first four. For three small fixes that overlap with nobody, the list
+was empty or held only PRs that a title rules out. Two fresh agents then followed the new step on real branches. One
+flagged exactly the three PRs that overlap with its branch, and the other rightly flagged none. So a review now looks before it spends anything, and again before
+it offers an older bug.
+
 ## pr-review: why one finder works backwards
 
 On the same PR, the backwards finder got the code from the second review and five outcomes to trace. Run twice

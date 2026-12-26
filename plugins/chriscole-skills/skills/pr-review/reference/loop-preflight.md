@@ -28,8 +28,13 @@ agent, and asks everything the loop will need **once, together**, so it can run 
   later rounds turn up is listed, unless a fix broke it.
 
 **Ask at once.** The user has just pressed enter and is still there. One batch of commands is all it takes: the
-profile lookup (SKILL.md step 0), `gh pr view` with `mergeable`, `git status`, and the names of the changed files.
-Leave the diff, the comments, the logs and every other file until the answer is in.
+profile lookup (SKILL.md step 0), `gh pr view` with `mergeable`, `git status`, the names of the changed files, and
+step 1's `adopt-branch.sh` and `overlaps.sh`. Then judge the overlaps as step 1 says, with its tracker searches and the
+`overlap` lines in the found log. Leave the PR's own diff, the comments, the other logs and every other file until the
+answer is in.
+
+**An overlap is asked about first, and alone**, as SKILL.md step 1 words it, also when the command said `yes`. The
+questions below follow on a "go on".
 
 **How to ask.** Leave out what the command already answered. Nothing left → go on. Otherwise start a three-minute
 timer in the background (`sleep 180`, by whatever this session has for that), and end the turn with the questions and
@@ -55,7 +60,7 @@ made-up content. A login is asked for when it comes to that.
 - **An answer** → stop the timer, and go on with it. What it leaves out is a no.
 - **The timer first** → a no to each: no push, no new description, no Noted fixes, and each optional pass is offered
   and skipped. A yes that comes later counts from the next step that uses it.
-- **A checkout question** has no timer: the loop can't run on another branch.
+- **A checkout question** has no timer either: the loop can't run on another branch.
 - **Nobody there to ask** (`-p`) → don't ask. The answers are no, and the report says so.
 
 Then return to SKILL.md step 2. Steps 2 to 7 run as written, step 8 asks nothing, and the loop

@@ -119,7 +119,7 @@ is not `brought`. The loop repairs what it broke: a `brought` finding that is on
   conflict or a false claim in the PR's description, → `author-step`.
 - **Decided for you** → `ruled-fine`. **Needs your decision** → `escalated`: nobody in the loop decides it.
 - **Noted** → `noted`. **Worth its own PR** → `adjacent`. Both stay out, except the ones the user picked: those go
-  in as `open`, marked `picked`. With a yes to preflight's question about Noted bugs, so does every `noted` finding
+  in as `open`, marked `picked`. An older one that an earlier run listed is looked up again first, as SKILL.md 7c says. With a yes to preflight's question about Noted bugs, so does every `noted` finding
   from the first review that has not failed two attempts, where something goes wrong for whoever uses the product
   that didn't, or clearly less, at the `<PR base>`. One that is only a missing test, clumsy wording or a broken rule
   waits for a pick by number, and so does one that a later step turns up, unless it is `brought`.
