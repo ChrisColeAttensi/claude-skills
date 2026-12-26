@@ -166,8 +166,7 @@ A pass that fires produces one of three things:
 
 **A pass the profile marks `ask-first` is a question to the user, before it runs.** Say what it
 would do, what it would cost, and what it would tell you that the diff alone cannot. Then end the turn and wait.
-If the user declines, that is a fact for the report — one line saying the pass was offered and
-skipped — not a silence. Under `/pr-review loop`, the loop's preflight already asked it, and the live-check
+If the user declines, that goes under **Not checked** in the report (report.md, **Where it stands**). Under `/pr-review loop`, the loop's preflight already asked it, and the live-check
 ask below: use those answers and ask nothing here.
 
 **A pass that stands the app up and uses it — a live check — runs in `pr-review-live-checker`,
@@ -468,7 +467,7 @@ Where a skeptic returns a `CORRECTION`, take it: it read the code more closely t
 
 Findings the finder marked `adjacent` go through a skeptic like any other — a wrong claim about old code is still a wrong claim, and the user is going to decide what to do about it. Their marking changes where they are reported, not whether they are checked.
 
-Verify every candidate proposed as Blocks, and every Noted one when the user wants those fixed. Otherwise add Noted ones, the highest consequence first, up to about 12 candidates in all, and **say in the report which ones went unverified**, in one line under the verdict. A silent cap reads as coverage you did not have, and this is the one piece of method the reader has to see.
+Verify every candidate proposed as Blocks, and every Noted one when the user wants those fixed. Otherwise add Noted ones, the highest consequence first, up to about 12 candidates in all, and **say in the report which ones went unverified**, under **Not checked** (report.md, **Where it stands**). A silent cap reads as coverage you did not have, and this is the one piece of method the reader has to see.
 
 ### 6b. Try the findings in the app
 
@@ -564,7 +563,8 @@ whole — how to write for a tired reader, the template, and the rules for its s
 
 One line each: the claim, and the sentence that killed it. Refuted claims, findings dropped at 7a because nobody meets them — with the blank you could not fill — findings dropped as declared intent, Noted findings already in the thread, findings step 6c settled as refuted — with the evidence — and the options every decision rejected, and the finders' dropped-observation counts. The footer line in the template is the only mention it gets in the report.
 
-**Print the report, whole, as your own message text — before any question.** A host may offer a
+**Print the report, whole, as your own message text — before any question.** Read step 8's deliver.md first: the report and
+its question are one message, with one **Where it stands** block at the end. A host may offer a
 question box, buttons or a closing summary (Claude Desktop's wrap-up, `AskUserQuestion`). Those
 end the turn and hold a few hundred characters: a finding squeezed into one loses its `Repro`, and
 the user sees a "fix it" button for a bug they cannot picture. The report goes out first, every

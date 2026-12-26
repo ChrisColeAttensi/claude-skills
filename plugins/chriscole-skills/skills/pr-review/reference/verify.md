@@ -175,8 +175,8 @@ have started. Its last line decides:
 - **no checks ran** → leave CI out of the verdict.
 
 Until it returns, an Approve reads `✅ Approve — verify passed locally; CI pending on <sha>`. Red
-CI is a verify failure, handled as above, and the verdict is restated in one line, with what is still open of
-report.md's **Your call** under it.
+CI is a verify failure, handled as above. Either way the message is report.md's **Where it stands** block, with the
+verdict as it is now.
 
 `gh pr view <n> --json mergeable` answers for the pushed head, so ask it again now, and repeat while it says
 `UNKNOWN`. A `CONFLICTING` that the ledger doesn't hold yet is handled like red CI, except that its

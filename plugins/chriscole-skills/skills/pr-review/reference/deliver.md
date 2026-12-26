@@ -14,9 +14,9 @@ Both yes, fixing wins. Otherwise comment: a finding that needs the author's deci
 
 **Noted findings and Worth-its-own-PR findings sit outside this decision.** Each one is the user's call: fix a Noted one or leave it, fold an older one into this branch, fix it on a branch of its own, or raise it for later. Leave both out of the fix batch until the user picks them — every fix grows the diff the author has to defend, and brings a test and another re-review along. A PR comment carries the Noted list, without the line that asks for a number, and leaves the older ones out until they are picked.
 
-**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only about what is there, in report.md's **Your call** block: which **Noted** items to fix and which **Worth its own PR** ones to fold in or raise, by number, and whether to push those changes and update the PR's description (as **Whose push** below says); what to do about a **Step back** entry; and, on somebody else's PR, whether to post the comment. A pick here runs as **fix once**, one round, and the question says so, unless it only changes comments or docs (below). Nothing on that list → ask nothing, and go to **Closing**.
+**Nothing under Change before merge, and no open decision that would Block** → the PR is ready as it is, so recommend leaving it. Ask only about what is there, in report.md's **Where it stands** block: which **Noted** items to fix and which **Worth its own PR** ones to fold in or raise, by number, and whether to push those changes and update the PR's description (as **Whose push** below says); what to do about a **Step back** entry; and, on somebody else's PR, whether to post the comment. A pick here runs as **fix once**, one round, and the question says so, unless it only changes comments or docs (below). Nothing on that list → ask nothing, and go to **Closing**.
 
-The 7d report is already on screen in full by now. If it is not, print it before asking anything: the user decides fix or comment from the findings, so the question cannot come first.
+The question goes out in the 7d report's own message, in its closing block: the user decides fix or comment from the findings above it.
 
 **Decisions ride with the fix.** A finding with a **Decided** bullet is fixed the way it was decided, and a **Decided for you** entry needs nothing. Do not ask about them one by one; the report already invites an overrule. **Needs your decision** items are the exception: they wait for the user's answer, and are fixed only once they have one. Ask for it in the question below, by number, with the options. An answer that calls for a change puts the item in the fix batch; one that accepts the code goes in the found log as `stays`.
 
@@ -35,7 +35,7 @@ echo "$(date +%F) · <TOPIC> · <path> · decided: <decision> · user: <what the
 
 Step 6c feeds that log to every decider, so the next review leans their way. When the log holds three or more overrides on the same topic, all the same way, say so once and offer the line for the repo's profile decision policy — written down, it applies to everyone who reviews this repo, not just this clone.
 
-Recommend one in a sentence, with the reason. Then ask, in report.md's **Your call** block. What blocks has one line, under its own numbers, with a letter for each way that applies (`**1–2. Fix what blocks:** **1a** one round · **1b** until green`):
+Ask in report.md's **Where it stands** block, whose last line recommends one, with the reason. What blocks has one line, under its own numbers, with a letter for each way that applies (`**1–2. Fix what blocks:** **1a** one round · **1b** until green`):
 
 - **fix once** — one round of [loop.md](./loop.md): fix test-first, prove, re-review, verify;
 - **fix until green** — the same, round after round, up to the cap;
@@ -61,7 +61,7 @@ A branch that won't take our push gets `git format-patch`, a branch to pull, or 
 
 - **Demote every heading one level.** `## <what this PR does>` for the title and `### ✅ Approve` for the verdict, because GitHub already gives the comment a frame. Everything else keeps its shape — the facts row, the numbered findings one level down, the labelled bullets, the rules.
 - **Open with one sentence naming the fixed point**, under the verdict heading, so nobody reads a narrowed review as a full one.
-- **Drop the 🗂️ footer and the Your call block.** Both are for us, not for the thread.
+- **Drop the 🗂️ footer and the Where it stands block**, which are for us, and put its **Not checked** line under the verdict.
 
 Quote the author back to themselves on any declared finding and say why it still stands. Show the full draft, then ask before posting.
 
@@ -82,7 +82,7 @@ Push only what verify passed, or what changed only comments or docs since. On th
 - evidence that no longer holds;
 - an older bug that was folded in from **Worth its own PR**. The base has it too, so the reader needs to know, but it only rides along. Give those a short list of their own after the main story, "Also fixed along the way" or the place the repo's template has for it. One line each: what went wrong, for whom, and that it is older than this PR. The title, the summary and the main evidence stay about what the PR is for.
 
-Rewrite those sentences where they stand, with `gh pr edit <n> --body-file <file>`. The review, its rounds and its fixes are not mentioned, and the text gets no longer unless the PR does more, a folded-in fix included. When it has already grown into a log of earlier fixes, offer to write it from scratch, from the diff against the base and in the repo's template. Say in one line what changed. Not pushed yet → leave it, say so, and offer it for after the push.
+Rewrite those sentences where they stand, with `gh pr edit <n> --body-file <file>`. The review, its rounds and its fixes are not mentioned, and the text gets no longer unless the PR does more, a folded-in fix included. When it has already grown into a log of earlier fixes, offer to write it from scratch, from the diff against the base and in the repo's template. **Where it stands** says what changed. Not pushed yet → leave it, say so, and offer it for after the push.
 
 The record:
 

@@ -16,7 +16,7 @@ failed two attempts; for a `picked` one, when it has failed two itself. In the l
 top turns out to be due. Steps below name what changes then.
 
 **The user says to stop looking** ("just fix what's open") → from then on leave out L4's finders and
-verify's V2. Every other check stays, the skeptic for each `candidate` too. Say beside the verdict what was left out.
+verify's V2. Every other check stays, the skeptic for each `candidate` too. What was left out goes under **Not checked** (report.md, **Where it stands**).
 
 ## The author's lines
 
@@ -472,8 +472,7 @@ together — no regression.` or what failed.
 ### L8. Report, then deliver
 
 Step 7d's report **for the whole PR as it now stands**: `<fixed-point>` → `HEAD` in the facts row. After
-fixes, also `🔁 <k> rounds · <n> fixed in <c> commits`, `🔬 verify **passed** at <sha>` and, on a yes to pushing,
-`pushed` or `not pushed: <why>`. Its sections, where the loop adds to them:
+fixes, also `🔁 <k> rounds · <n> fixed in <c> commits` and `🔬 verify **passed** at <sha>`. Its sections, where the loop adds to them:
 
 - **🔧 Fixed by the loop · <n>** — new: one bullet per fixed finding, its plain-language title, then:
   - `↳ <commit short sha> · <the fixer's CHANGE sentence>`
@@ -487,7 +486,7 @@ fixes, also `🔁 <k> rounds · <n> fixed in <c> commits`, `🔬 verify **passed
   - `↳ decided: <decision> · basis: <basis> · still goes wrong: <COST>`, for every **Decided** line, so it can be
     overruled. Leave out a `COST` of none
   - `↳ live check: failed first, because of <the suspected part> · passed without it`, when verify.md V3 repeated
-    it. A premise point gets the same line under the verdict
+    it. A premise point gets the same line, under **Not checked**
 
   Above about 15 fixes, write one line per area instead, with its commits. The lines that carry a decision or a
   warning stay, each on its own.
@@ -520,12 +519,12 @@ ever comes back, it is news. Do it again after the answer, and put back the line
    Mark each `ruled-fine` one `stays`, and each `escalated` one that Blocks `asked`. Do it again after the answer.
 4. **After a push, start the CI watch, and print the report without its result.** Start it as verify.md **Pushed**
    says, in the background and awaited nowhere, a script included. CI can take longer than the whole last round, and
-   the user is waiting for a report that is ready. Its end starts a turn of its own: one line, and what is still open
-   of **Your call**.
+   the user is waiting for a report that is ready. Its end starts a turn of its own, for the
+   **Where it stands** block alone.
 
-**Then print it whole, and end the same message with report.md's Your call block**: a line for each choice below that
-applies, in this order. None applies → ask nothing: do what **After the answer** says first, and end the turn with the
-report. Of what is `open` now, the rounds an answer starts fix only what the answer names:
+**Then print it whole, and end the same message with report.md's Where it stands block.** Its choices are the ones
+below that apply, in this order. None applies → ask nothing: do what **After the answer** says first, and end the turn
+with the report. Of what is `open` now, the rounds an answer starts fix only what the answer names:
 
 1. **Needs your decision** items — an answer that accepts the code as it is makes its item `ruled-fine`. The
    others become **Decided** lines, each item's `REPRO` from `<scratch>/pr-<n>-repros.md` becomes its Repro
@@ -562,4 +561,4 @@ yes; the record. Push only if **verify
 passed**, nothing that Blocks is left but an `author-step`, and nothing is marked `brought`: on the user's branch, whatever
 the answer added or made green, under the same yes; on someone else's, after asking once, there. After a push, verify.md's **Pushed** gets
 the last word: red CI is a verify failure, one more round if the cap allows, otherwise the verdict is
-restated as not green.
+restated as not green. The message ends with **Where it stands**, as it is now.

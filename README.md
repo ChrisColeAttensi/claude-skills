@@ -150,7 +150,8 @@ a fix. The changes were traced through the text with the runs' own cases.
 The day after, two loops of two and three rounds ran on the new text. Both ended in an Approve with green CI, and showed four more costs:
 
 - **A question nobody saw.** A **Step back** entry stood in the middle of the report, and the last sentence called it
-  "1". The user answered the rest and found it later. So every open choice now has a line of its own at the end.
+  "1". The user answered the rest and found it later. So the report now ends with a short block: what the run did, what
+  nobody checked, and a line for every open choice.
 - **One old bug held up everything.** A finder built a test project to measure a fault older than the PR, and its
   skeptic built the same one again. The round's only fix waited 12 minutes for that. Finders now read, and skeptics run.
 - **Nine minutes before the first finder**, spent on seeing the PR's tests fail on the old code. That check now gets one

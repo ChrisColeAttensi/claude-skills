@@ -113,7 +113,7 @@ Rules for the shape:
 
 - **The H1 is the intent brief's Goal**, in the author's terms, so a reader who has not opened the branch knows what they are asked to merge. Not a file list, a findings summary, or the description pasted back. Always a heading, never a blockquote, approve or not.
 - **The verdict H2 sits directly under it and carries its own reason** after an em dash: `## ✅ Approve — …` or `## 🛑 Request changes — …`.
-- **The facts row is two lines, never a paragraph.** Range and counts on the first, machine results on the second, separated by `·`. Include only the checks that ran — drop `🖥️ live check` when there was none, add the findings tally to it when step 6b ran (`🖥️ live check **passed** (staging), 2 of 3 findings reproduced`), and write `🧪 tests **not run**` or `📐 tripwires **not checked**` rather than leaving either out. `🔌 counterpart` appears only when step 4b had one: **read** when the verdicts that turn on it cite its source, **not read** when any of them rest on a mock or mirror instead — an Approve must not hide that. `🎯 worst outcomes` appears only when the backwards finder ran; when it traced fewer than all of them, one line under the verdict names the rest. Outcomes the PR's own words leave open are counted apart: `**4 of 5 traced**, 1 left open by the PR`. `🔬 verify` appears only when code was fixed (the loop's verify): **passed** at the SHA it ran on, with the checks that ran, or **failed** with what broke — and an Approve that follows a fix without it is not an Approve, unless the fix only changed comments or docs. Mark a failure with ❌ and keep the same line.
+- **The facts row is two lines, never a paragraph.** Range and counts on the first, machine results on the second, separated by `·`. Include only the checks that ran — drop `🖥️ live check` when there was none, add the findings tally to it when step 6b ran (`🖥️ live check **passed** (staging), 2 of 3 findings reproduced`), and write `🧪 tests **not run**` or `📐 tripwires **not checked**` rather than leaving either out. `🔌 counterpart` appears only when step 4b had one: **read** when the verdicts that turn on it cite its source, **not read** when any of them rest on a mock or mirror instead — an Approve must not hide that. `🎯 worst outcomes` appears only when the backwards finder ran; when it traced fewer than all of them, **Not checked** names the rest. Outcomes the PR's own words leave open are counted apart: `**4 of 5 traced**, 1 left open by the PR`. `🔬 verify` appears only when code was fixed (the loop's verify): **passed** at the SHA it ran on, with the checks that ran, or **failed** with what broke — and an Approve that follows a fix without it is not an Approve, unless the fix only changed comments or docs. Mark a failure with ❌ and keep the same line.
 - **Findings are H3 and numbered**, so `#2` is a thing a person can say in a reply.
 - **No tables anywhere in the report.** Most of this is read in a terminal, where a markdown table wraps into rubble at the first long sentence. Labelled bullets say the same thing and survive any width.
 - **The labelled bullets are the finding**, exactly as the template shows: `What happens`, `Why`, `Repro`, `Fix` always; `Repro` is the finding's `REPRO`, copied. `Decided` only when step 6c chose among real alternatives; `PR says` only when the PR declared the behaviour. No other labels, nothing outside the bullets.
@@ -124,7 +124,7 @@ Rules for the shape:
 - **A Noted entry is two lines**: what happens, and the fix. Its Repro waits in the noted log. It is listed by the run that finds it, like a **Worth its own PR** one; later runs only count it, in the footer, which drops that part when the log held nothing before this run. That count is the entries step 3 read that are still in the log, in the loop's report too. A decided one adds `↳ *decided:* <decision>`.
 - **Titles are plain language** — "The drag springs back half the time", not "Non-atomic reorder chain".
 - **`---` between sections only**, never between findings.
-- **The emoji vocabulary is closed**: the template's, 🛑 and ❌ as the rules above use them, plus 🔁 and 🔧 after the fix loop, ⚠️ on a `↳` line flagging an unproved fix, and ❓ and 👍 in the closing question. One per heading, none in a finding's sentences.
+- **The emoji vocabulary is closed**: the template's, 🛑 and ❌ as the rules above use them, plus 🔁 and 🔧 after the fix loop, ⚠️ on a `↳` line flagging an unproved fix, and 🏁 and ⚠️ in **Where it stands**. One per heading, none in a finding's sentences.
 
 Omit any heading whose list is empty, and its rule with it. **Approve** when nothing Blocks: **Change before merge** is empty, and no **Needs your decision** item about this PR's own code would Block if the answer went the wrong way. A **Noted**, **Worth its own PR** or **Decided for you** list, however long, does not hold it back. Say what backs the approve in the same sentence — build green, tests green, nothing that blocks. That is a stronger statement than an empty list, and it is the honest one.
 
@@ -132,34 +132,50 @@ Nothing else goes in the report. No counts of what was dropped, no refuted claim
 
 A **Noted** or **Worth its own PR** entry clears the same bar as any other: name what breaks, name who meets it. Those sections are for defects the reading turned up, not a home for the observations the bar already rejected.
 
-**If the repo's profile says no emoji, drop them and change nothing else.** The structure does the work; the markers only help the eye find it. Same headings, same bullets, same rules — plain `Approve` and `Request changes`, `passed` / `failed` in the facts row, and `recommended` for 👍 in the question.
+**If the repo's profile says no emoji, drop them and change nothing else.** The structure does the work; the markers only help the eye find it. Same headings, same bullets, same rules — plain `Approve` and `Request changes`, and `passed` / `failed` in the facts row.
 
-##### Your call
+##### Where it stands
 
-**Every choice this step asks about has a line at the end of the message**, since the end is what the user reads first. It is always this block:
+**The report ends with this block, and so does each later message that says how something ended**: CI, or what an answer asked for. The end is what the user reads first, so somebody who reads nothing else knows what this run did, what it didn't check, and what is theirs to decide:
 
 ```
-## ❓ Your call
+## 🏁 Where it stands
 
-Reply with the numbers you want, **y** for the ones marked 👍, or **n** for none.
+**✅ Approve.** CI is green on `<sha>`.
 
-- **1. Change the design:** one shared read returns the id and the data together, so no page can mix them up · here, in one more round · 👍
-- **2.** Add the two missing tests for the read order · 👍
+- **Pushed:** 6 fixes in 3 commits. The PR is still a draft.
+- **PR description:** updated, where it said how the reads work.
+- **⚠️ Not checked:** nobody has run the live check again since the last fix.
+
+Still open:
+
+- **1.** Change the design: one shared read returns the id and the data together, so no page can mix them up · one more round here
+- **2.** Add the two missing tests for the read order
 - **3.** Stop a large offline edit from overwriting a newer small one · older than this PR · new code in two files
-- **4.** When the file is gone: **4a** say so and stop · **4b** make a new one · 👍 4a
+- **4.** When the file is gone: **4a** say so and stop · **4b** make a new one
 - **5–9.** Fix the rest of **Noted**
-- **10.** Push to `<branch>`, and bring the PR's description in line
+
+I'd take 1, 2 and 4a. 3 is bigger than the rest of this PR. Which do you want?
 ```
+
+**What this run did** stands here and nowhere else in the message:
+
+- **The branch**: pushed, or committed and not pushed, and why. Then whether the PR is a draft.
+- **The PR**: its description updated, and where, read and still true, or left alone, and why. A comment that was posted.
+- **Nothing changed** → one line that says so.
+- **⚠️ Not checked**: whatever makes the verdict weaker than it sounds. A check that ran before the last change, an outcome nobody traced, a finding without a skeptic, a pass that was skipped. Nothing → no line.
+
+**Still open** has a line for every choice this step asks about, and in later messages for each one that is left:
 
 - **Each line stands alone**: what the user gets by picking it, clear to somebody who skipped the report.
 - **The numbers are the report's.** A choice with no entry, like the push, takes the next free one. Several ways to settle one entry get letters.
 - **A fix says what it adds to the PR** when that is more than a few lines. Read the code it touches first: the size is what the user weighs it by.
-- **👍 marks what you would do**, with a short reason when it isn't obvious. A fix that doesn't block has to be small to get it. None marked → leave **y** out.
 - **Past eight lines**, the **Noted** and **Worth its own PR** entries you don't recommend share one line per section.
-- **Still open → ask again.** The block, with what is left of it, ends every message that closes a round, verify or CI, or restates the verdict after an answer.
 
-**Reading the answer.** Numbers, letters, "fix 5", "fold 7, 9" and plain words all count. A bare number on an entry with letters means its 👍 option; none marked → ask which. One that comes while a round runs gets the round after it (loop.md L6).
+**The last line** says in words which you would take, and why when it isn't obvious, and asks. A fix that doesn't block has to be small to be recommended. Work still running → it says what, and that nothing is needed from the user. Neither → it is the user's next step, like marking the PR ready.
 
-- **Turned down, by number or by `n`** → a no, noted in the ledger, and later questions in this run leave it out. For a **Step back** entry it means carry on.
+**Reading the answer.** Numbers, letters, "fix 5", "fold 7, 9" and plain words all count, and a bare yes takes what the last line recommends, or the only line when it recommends nothing. A number without its letter means the recommended one. Can't tell which they mean → ask. One that comes while a round runs gets the round after it (loop.md L6).
+
+- **Turned down, by number or by a plain no** → noted in the ledger, and later questions in this run leave it out. For a **Step back** entry it means carry on.
 - **On a line of the block, and not mentioned** → the same, except a **Step back** entry, which stays open.
-- **Needs your decision**, and a fix that broke something (loop.md L8, item 2), close only on an answer to their question. `n` and silence leave them open.
+- **Needs your decision**, and a fix that broke something (loop.md L8, item 2), close only on an answer to their question. A plain no and silence leave them open.
